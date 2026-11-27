@@ -29,6 +29,8 @@ export interface EncounterDef {
   blocked: [number, number][];
   playerStart: [number, number];
   enemies: UnitData[];
+  /** Signature spells you can learn by beating this foe. */
+  teaches?: string[];
 }
 
 /** Battle stats for the player, from abilities, race, run HP, spells and boons. */
@@ -130,6 +132,7 @@ export function parseEncounter(raw: unknown): EncounterDef {
     for (const s of u.spells ?? []) if (!SPELLS[s]) throw new Error(`Encounter ${e.id}: unknown spell ${s}`);
     if (!u.icon && !u.look) throw new Error(`Encounter ${e.id}: ${u.id} has no look`);
   }
+  for (const s of e.teaches ?? []) if (!SPELLS[s]) throw new Error(`Encounter ${e.id}: teaches unknown spell ${s}`);
   return e;
 }
 

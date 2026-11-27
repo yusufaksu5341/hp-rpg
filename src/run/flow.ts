@@ -1,4 +1,4 @@
-import { chooseEncounter } from '../combat/encounters';
+import { ENCOUNTERS, chooseEncounter } from '../combat/encounters';
 import { RACES } from '../content/races';
 import { spell } from '../content/spells';
 import { changeGalleons, changeHp, type GameState, type Pending } from '../core/state';
@@ -45,7 +45,7 @@ export function enterNode(state: GameState, row: number, col: number): GameState
           : { type: 'battle', tier: 'battle', encounterId: chooseEncounter(rng, 'battle', row).id };
       }
       case 'rest':
-        return { type: 'rest', spells: spellChoices(moved, rng, 3).map((x) => x.id) };
+        return { type: 'rest', spells: spellChoices(moved, rng, 2).map((x) => x.id) };
       case 'shop':
         return { type: 'shop', spells: spellChoices(moved, rng, 3).map((x) => x.id), boon: randomBoon(moved, rng), sold: [] };
       case 'treasure':
@@ -68,7 +68,11 @@ export function finishBattle(state: GameState, result: 'won' | 'lost', hp: Recor
   const after = afterBattle(withParty, hp.player ?? state.hp);
   const { state: s, value } = withRng(after, (rng) => ({
     gold: battleGold(rng, p.tier),
-    spells: spellChoices(after, rng, 3).map((x) => x.id),
+    // Named foes teach their own spell; only elites also leave spellbooks behind.
+    spells: [
+      ...(ENCOUNTERS[p.encounterId]?.teaches ?? []).filter((id) => !after.spells.includes(id)),
+      ...(p.tier === 'elite' ? spellChoices(after, rng, 2).map((x) => x.id) : []),
+    ],
     boon: p.tier === 'battle' ? null : randomBoon(after, rng),
   }));
   return { ...s, pending: { type: 'reward', tier: p.tier, ...value, fallen } };

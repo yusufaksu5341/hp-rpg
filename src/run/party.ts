@@ -1,7 +1,7 @@
 import { companion } from '../content/companions';
 import type { GameState } from '../core/state';
 
-export const MAX_COMPANIONS = 2;
+export const MAX_COMPANIONS = 3;
 /** Battle unit id for a companion. */
 export const companionUnitId = (id: string) => `companion:${id}`;
 

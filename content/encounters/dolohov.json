@@ -103,5 +103,8 @@
  "playerStart": [
   1,
   2
+ ],
+ "teaches": [
+  "dolohov_curse"
  ]
 }

@@ -204,8 +204,8 @@ Wands come up all along the bridge. # battle:ministry_patrol:ministry_patrol.aft
 === abandoned_library ===
 # bg:event
 A manor house with no roof. The library is still standing, and the books on the top shelves are still dry.
-* [Study the spellbooks #check:lore:12]
-    ~ temp r = check("lore", 12)
+* [Study the spellbooks #check:lore:13]
+    ~ temp r = check("lore", 13)
     { r >= 1:
         One of the books was written for exactly someone like you.
         ~ learn_spell("random")
@@ -213,8 +213,22 @@ A manor house with no roof. The library is still standing, and the books on the 
         The book bites. Some of them do.
         ~ gain("hp", -4)
     }
+* [Open the battered Potions book marked "Property of the Half-Blood Prince" #check:potions:14]
+    ~ temp r2 = check("potions", 14)
+    { r2 >= 1:
+        The margins are full of tiny, cramped spells. Two of them are underlined.
+        -> prince
+    - else:
+        You can't read the cramped handwriting. One word, Sectumsempra, has "for enemies" beside it.
+    }
 * [Take the ones worth selling]
     ~ gain("galleons", 18)
+- -> END
+= prince
+* [Levicorpus, "(nvbl)"]
+    ~ learn_spell("levicorpus")
+* [Sectumsempra, "for enemies"]
+    ~ learn_spell("sectumsempra")
 - -> END
 
 === boggart_wardrobe ===
@@ -392,18 +406,19 @@ Smoke from a camp ahead. Snatchers, by the sound of it, and at least one prisone
 # bg:map
 A huge black dog has been trotting behind you for an hour. When you stop, it sits. When you look away, it is suddenly a thin man with long black hair and a wanted poster's face.
 Sirius: Don't scream. Sirius Black. Yes, that one. I've been locked in my mother's house for months and I'd rather be useful.
-* {not party_full()} [Keep his secret and let him come #check:insight:12]
-    ~ temp r = check("insight", 12)
+* {not party_full()} [Look him in the eye and decide #check:insight:14]
+    ~ temp r = check("insight", 14)
     { r >= 1:
-        You look him in the eye and believe him. He grins like a boy let out of school.
+        You believe him, and you say so. He grins like a boy let out of school.
+        Sirius: Padfoot's at your service. Mind the fleas.
+        ~ recruit("sirius")
     - else:
-        You aren't sure. He comes anyway, and spends the first mile proving he's on your side.
+        You hesitate a second too long. He sees it, and the dog is gone into the bracken before you can call him back.
         ~ gain("hp", -2)
     }
-    ~ recruit("sirius")
-* {not party_full() && galleons() >= 10} [Buy him a meal first (10 Galleons)]
-    ~ gain("galleons", -10)
-    Sirius: First hot food in weeks. Right, then. Where are we going?
+* {not party_full() && galleons() >= 25} [Pay for a safe house on the way (25 Galleons)]
+    ~ gain("galleons", -25)
+    Sirius: Somewhere that isn't Grimmauld Place? I'd follow you anywhere for that.
     ~ recruit("sirius")
 * {party_full()} [Share news, and send him home before he's seen]
     He presses a heavy purse on you. "Kreacher won't miss it."
@@ -454,23 +469,25 @@ Two masked Death Eaters wait behind him, wands out.
 # bg:rest
 At the edge of the Forbidden Forest a huge man in a moleskin coat is limping about, covered in bruises and calling softly into the trees.
 Hagrid: Grawpy? Grawp! Oh, hello. Yeh haven't seen a... very big lad, have yeh? He's my brother. Bit shy. Bit strong.
-* {not party_full()} [Help him look #check:creatures:12]
-    ~ temp r = check("creatures", 12)
+* [Help him look #check:creatures:14]
+    ~ temp r = check("creatures", 14)
     { r >= 1:
         You find Grawp pulling up a pine tree to look underneath it. He lets Hagrid lead him back.
+        { party_full():
+            Hagrid gives you a bag of rock cakes. You lose a tooth, but the cakes keep you going.
+            ~ gain("max_hp", 3)
+        - else:
+            Hagrid: Dumbledore wants someone on the north road. Reckon I'll walk with yeh. Got me umbrella.
+            ~ recruit("hagrid")
+        }
     - else:
-        Grawp finds you first and picks you up to see what you are. It hurts. Hagrid is overjoyed anyway.
-        ~ gain("hp", -3)
+        Grawp finds you first and picks you up to see what you are. It hurts. Hagrid thanks you and goes after him alone.
+        ~ gain("hp", -4)
     }
-    Hagrid: Dumbledore wants someone on the north road. Reckon I'll walk with yeh.
+* {not party_full() && galleons() >= 30} [Pay for a cartload of food for Grawp (30 Galleons)]
+    ~ gain("galleons", -30)
+    Hagrid: That'll keep him quiet a week! Right. I'm with yeh.
     ~ recruit("hagrid")
-* {not party_full()} [Share your food and ask him to come along]
-    Hagrid: Rock cakes, eh? Bless yeh. Go on then, I'll walk with yeh a while.
-    ~ gain("hp", -3)
-    ~ recruit("hagrid")
-* {party_full()} [Help him and go on]
-    He gives you a bag of rock cakes. You lose a tooth, but the cakes keep you going.
-    ~ gain("max_hp", 3)
 * [Keep walking]
 - -> END
 
@@ -483,63 +500,90 @@ Two tall red-haired twins have set up a stall at the Hogsmeade crossroads, selli
     Fred: Is that a dog? George: That's a very large dog. Sirius winks at them.
 }
 George: Skiving Snackboxes, half price for anyone fighting You-Know-Who. Fred: Or full price. We're not fussy.
-* [Help them test a new product #check:endurance:12]
-    ~ temp r = check("endurance", 12)
+* {not party_full()} [Talk them into a real fight #check:persuasion:15]
+    ~ temp r = check("persuasion", 15)
     { r >= 1:
+        Fred: Umbridge, Death Eaters... George: ...same thing, really. Fred: We're in.
+        ~ recruit("twins")
+    - else:
+        George: Tempting. Fred: But Mum would actually kill us. They give you a Puking Pastille as a consolation prize.
+        ~ gain("hp", -2)
+    }
+* {galleons() >= 35 && not has_spell("whizbang")} [Buy a crate of Wildfire Whiz-bangs and learn to set them off (35 Galleons)]
+    ~ gain("galleons", -35)
+    Fred shows you the flick. George shows you how to run.
+    ~ learn_spell("whizbang")
+* [Help them test a new product #check:endurance:12]
+    ~ temp r2 = check("endurance", 12)
+    { r2 >= 1:
         Your nose bleeds for exactly ten seconds and then stops. The twins take notes and pay you well.
         ~ gain("galleons", 20)
     - else:
-        You come out in purple boils for an hour. They apologise and give you a Puking Pastille for the road.
+        You come out in purple boils for an hour.
         ~ gain("hp", -3)
     }
-* {galleons() >= 15} [Buy a box of Shield Hats (15 Galleons)]
-    ~ gain("galleons", -15)
-    ~ boon("dragonhide_coat")
-* [Just say hello]
-    Fred: Tell Mum we're eating properly.
-    ~ gain("hp", 4)
 - -> END
 
 === order_moody ===
 # bg:event
 A man with a scarred face and a wooden leg steps out of the shadows. His wand is already pointing at your heart.
 Moody: Alastor Moody. Dumbledore says you can be trusted. I say prove it. What did you see on this road that you shouldn't have?
-* [Answer him straight #check:insight:13]
-    ~ temp r = check("insight", 13)
+* [Answer him straight #check:insight:14]
+    ~ temp r = check("insight", 14)
     { r >= 1:
         You tell him everything, and you notice the second wand he is hiding up his sleeve. He almost smiles.
         Moody: Good. Constant vigilance. Welcome to the Order of the Phoenix.
-        ~ boon("constant_vigilance")
+        ~ set_flag("order_member", true)
+        -> passed
     - else:
         You miss the second wand. It hexes you before you finish your sentence.
-        Moody: Lesson one. You're in anyway. We're short of people.
+        Moody: Lesson one. Come back when you've learned it.
         ~ gain("hp", -4)
     }
-    ~ set_flag("order_member", true)
 * [Refuse to answer a man pointing a wand at you]
     Moody: Hm. Not stupid, at least.
     He vanishes with a crack.
 - -> END
+= passed
+* {not party_full()} [Ask him to come with you]
+    Moody: Somebody has to keep you alive. Walk in front. No, behind. No... I'll walk where I can see you.
+    ~ recruit("moody")
+* {not has_spell("vigilance")} [Ask him to train you]
+    He hexes you eleven times in an hour until you stop flinching.
+    ~ gain("hp", -3)
+    ~ learn_spell("vigilance")
+- -> END
 
 === lupin_patronus ===
 # bg:rest
-A thin young man in a shabby coat is sitting by a campfire. There are scars on his face, and the moon is nearly full.
+A thin man in a shabby coat is sitting by a campfire. There are scars on his face, and the moon is nearly full.
 Lupin: Remus Lupin. You're heading north? There are Dementors on the moors. Do you know the Patronus Charm?
-{ has_spell("patronus"):
-    Lupin: Ah, you do. Then let me at least share my chocolate.
-    ~ gain("hp", 8)
-    -> END
-}
-* [Ask him to teach you #check:charms:13]
+* {not has_spell("patronus")} [Ask him to teach you the Patronus #check:charms:13]
     ~ temp r = check("charms", 13)
     { r >= 1:
         You think of the happiest thing you know. Silver light pours out of your wand and takes shape.
+        ~ learn_spell("patronus")
     - else:
-        Only silver mist, at first. It takes all night. Lupin is very patient.
+        Only silver mist, all night. Lupin says it took him years. He gives you chocolate.
+        ~ gain("hp", 4)
+    }
+* {not has_spell("riddikulus")} [Ask about the boggart in his old classroom #check:charms:12]
+    ~ temp r2 = check("charms", 12)
+    { r2 >= 1:
+        He conjures a wardrobe that rattles. You laugh at what comes out, and it bursts into smoke.
+        ~ learn_spell("riddikulus")
+    - else:
+        What comes out of the wardrobe is worse than you thought. You don't laugh.
         ~ gain("hp", -3)
     }
-    ~ learn_spell("patronus")
-    Lupin: Remember: a happy memory, a real one.
+* {not party_full()} [Ask him to travel with you #check:persuasion:15]
+    ~ temp r3 = check("persuasion", 15)
+    { r3 >= 1:
+        Lupin: The full moon is three days off. Until then... yes. I'd like that.
+        ~ recruit("lupin")
+    - else:
+        Lupin: People get hurt around me. Not this month.
+    }
 * [Thank him and move on]
     He hands you a bar of chocolate anyway.
     ~ gain("hp", 4)
@@ -719,8 +763,8 @@ On the seventh floor, across from a tapestry of trolls learning ballet, there is
 # bg:rest
 In the back room of the Hog's Head, a handful of students are practising spells under a sign that just says DA.
 Neville: We're keeping it up even though Harry's not here. Want to join in?
-* [Practise with them #check:dark_arts_defense:12]
-    ~ temp r = check("dark_arts_defense", 12)
+* [Practise with them #check:dark_arts_defense:13]
+    ~ temp r = check("dark_arts_defense", 13)
     { r >= 1:
         You disarm Neville three times in a row. He laughs, and teaches you something back.
         ~ learn_spell("random")
@@ -728,9 +772,29 @@ Neville: We're keeping it up even though Harry's not here. Want to join in?
         Luna Lovegood disarms you, kindly. She gives you a pair of strange spectacles to make up for it.
         ~ boon("random")
     }
-* [Teach them what you know instead]
-    They listen like it matters. It does.
-    ~ gain("max_hp", 3)
+* {not has_spell("bat_bogey")} [Duel Ginny Weasley #check:dark_arts_defense:15]
+    ~ temp r2 = check("dark_arts_defense", 15)
+    { r2 >= 1:
+        You last long enough that she shows you how she does it. Bats, everywhere.
+        ~ learn_spell("bat_bogey")
+    - else:
+        The bats find you first.
+        ~ gain("hp", -4)
+    }
+* {not party_full()} [Ask who will come and fight on the road #check:persuasion:14]
+    ~ temp r3 = check("persuasion", 14)
+    { r3 >= 1:
+        Neville stands up before anyone else. Then Ginny does, glaring at him for being first.
+        -> volunteers
+    - else:
+        Neville: We'd love to. But they'll notice if we're gone from school.
+    }
+- -> END
+= volunteers
+* [Take Neville]
+    ~ recruit("neville")
+* [Take Ginny]
+    ~ recruit("ginny")
 - -> END
 
 === quibbler_lovegood ===
@@ -741,6 +805,14 @@ Luna: It has the real story this month. Nobody believes it, but that doesn't mak
     ~ gain("galleons", -2)
     Between the Crumple-Horned Snorkacks, there is an interview that tells the truth about who has returned.
     ~ gain("max_hp", 2)
+* {not party_full()} [Believe her about the Nargles #check:insight:14]
+    ~ temp r = check("insight", 14)
+    { r >= 1:
+        You listen properly, which almost nobody does. Luna decides to come along and look for Heliopaths on the way.
+        ~ recruit("luna")
+    - else:
+        She can tell you're humouring her. She wanders off, humming.
+    }
 * [Ask her about Nargles]
     She explains for twenty minutes. You feel oddly cheered.
     ~ gain("hp", 5)
@@ -802,4 +874,65 @@ Draco: Inquisitorial Squad. We're allowed to search anyone we like. And dock poi
         Draco hexes your boots together and they laugh all the way back to the castle.
         ~ gain("hp", -4)
     }
+- -> END
+
+=== tonks_auror ===
+# bg:event
+An old witch knocks over the umbrella stand in the Leaky Cauldron, apologises to it, and winks at you. Her hair flickers bubblegum pink for half a second.
+Tonks: Wotcher. Don't say my name. I'm tailing a Death Eater, and he's just walked out the back.
+* [See through her disguise first #check:perception:15]
+    ~ temp r = check("perception", 15)
+    { r >= 1:
+        You spot her real face under the wrinkles before she drops the act. She's delighted.
+        Tonks: Mad-Eye would like you. Want to come on a proper job?
+        -> partner
+    - else:
+        You don't see it until she shows you. She laughs and pays for your drink.
+        ~ gain("hp", 4)
+    }
+* [Follow the Death Eater with her]
+    You go out the back together. He isn't alone. # battle:death_eater_patrol:tonks_auror.after_fight
+    -> DONE
+* [Finish your drink]
+- -> END
+= after_fight
+{ battle_result == "won":
+    Tonks: Not bad! Not bad at all.
+    -> partner
+- else:
+    Tonks drags you out before it gets worse.
+    -> END
+}
+= partner
+{ party_full():
+    Tonks: Your lot looks full. Here, take this from the evidence locker.
+    ~ boon("random")
+- else:
+    Tonks: I'm coming with you. Don't argue, I outrank you.
+    ~ recruit("tonks")
+}
+-> END
+
+=== kingsley_atrium ===
+# bg:event
+In the Ministry atrium, under the golden fountain, a tall Auror in purple robes is telling a crowd of reporters that Sirius Black was last seen in Tibet.
+He catches your eye and doesn't stop talking.
+Kingsley: ...which is why the Department is confident. Excuse me. (Quietly) You. Over here. Walk with me.
+* [Tell him what you've seen on the road #check:persuasion:14]
+    ~ temp r = check("persuasion", 14)
+    { r >= 1:
+        He listens without blinking. Kingsley: Then the Ministry is wrong, and I'm going to need to be somewhere else for a while.
+        -> trust
+    - else:
+        Kingsley: Not here. Too many ears. He walks away, and the reporters swarm you instead.
+    }
+* [Keep your head down]
+- -> END
+= trust
+* {not party_full()} [Ask him to come with you]
+    Kingsley: Tell the Minister I'm in Tibet.
+    ~ recruit("kingsley")
+* {not has_spell("protego_maxima")} [Ask him how he shields a whole room]
+    He shows you, slowly, twice. The air in the corridor hums.
+    ~ learn_spell("protego_maxima")
 - -> END

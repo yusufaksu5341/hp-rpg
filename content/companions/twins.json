@@ -1,0 +1,49 @@
+{
+ "id": "twins",
+ "race": "human_wizard",
+ "name": {
+  "en": "Fred and George Weasley",
+  "tr": "Fred ve George Weasley"
+ },
+ "role": {
+  "en": "Joke-shop owners and walking explosions. They fight as one, laughing.",
+  "tr": "Şaka dükkanı sahipleri ve yürüyen patlamalar. Gülerek, tek kişi gibi dövüşürler."
+ },
+ "maxHp": 20,
+ "ac": 13,
+ "move": 4,
+ "attackBonus": 5,
+ "damage": "1d6+2",
+ "range": 4,
+ "spellAttack": 6,
+ "saveDc": 14,
+ "saves": {
+  "str": 1,
+  "dex": 2,
+  "con": 1,
+  "int": 1,
+  "wis": 0,
+  "cha": 3
+ },
+ "spells": [
+  "whizbang",
+  "tarantallegra",
+  "stupefy"
+ ],
+ "look": {
+  "body": "male",
+  "skin": "light",
+  "head": "human_male",
+  "hair": {
+   "style": "messy1",
+   "color": "ginger"
+  },
+  "outfit": {
+   "kind": "frock",
+   "color": "purple"
+  },
+  "scarf": "maroon",
+  "legs": "brown",
+  "feet": "brown"
+ }
+}

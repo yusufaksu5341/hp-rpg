@@ -25,14 +25,15 @@ describe('run flow', () => {
     expect(() => enterNode(s, 7, 0)).toThrow(/current step/);
   });
 
-  it('winning gives gold and three spell choices; claiming applies them once', () => {
-    const won = finishBattle(at('battle'), 'won', { player: 12 });
-    expect(won.hp).toBe(12 + Math.ceil(won.maxHp * 0.15));
+  it('ordinary fights give gold but no spells; elites leave two spellbooks to choose from', () => {
+    const plain = finishBattle(at('battle'), 'won', { player: 12 });
+    expect(plain.hp).toBe(12 + Math.ceil(plain.maxHp * 0.15));
+    expect(plain.pending?.type === 'reward' && plain.pending.spells).toEqual([]);
+    const won = finishBattle(at('elite'), 'won', { player: 12 });
     const p = won.pending;
     expect(p?.type).toBe('reward');
     if (p?.type !== 'reward') return;
-    expect(p.spells).toHaveLength(3);
-    expect(p.boon).toBeNull();
+    expect(p.spells).toHaveLength(2);
     const claimed = claimReward(won, p.spells[0]!);
     expect(claimed.spells).toContain(p.spells[0]);
     expect(claimed.galleons).toBe(won.galleons + p.gold);

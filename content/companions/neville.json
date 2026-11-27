@@ -1,0 +1,49 @@
+{
+ "id": "neville",
+ "race": "human_wizard",
+ "name": {
+  "en": "Neville Longbottom",
+  "tr": "Neville Longbottom"
+ },
+ "role": {
+  "en": "Gryffindor who is braver than anyone expects, and better with plants than anyone alive.",
+  "tr": "Herkesin sandığından cesur, bitkilerde ise yaşayan herkesten iyi bir Gryffindor."
+ },
+ "maxHp": 21,
+ "ac": 12,
+ "move": 4,
+ "attackBonus": 4,
+ "damage": "1d6+1",
+ "range": 3,
+ "spellAttack": 5,
+ "saveDc": 13,
+ "saves": {
+  "str": 2,
+  "dex": 0,
+  "con": 2,
+  "int": 1,
+  "wis": 2,
+  "cha": 0
+ },
+ "spells": [
+  "herbivicus",
+  "stupefy",
+  "impedimenta"
+ ],
+ "look": {
+  "body": "male",
+  "skin": "light",
+  "head": "human_male",
+  "hair": {
+   "style": "plain",
+   "color": "dark_brown"
+  },
+  "outfit": {
+   "kind": "frock",
+   "color": "maroon"
+  },
+  "scarf": "maroon",
+  "legs": "black",
+  "feet": "black"
+ }
+}

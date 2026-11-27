@@ -1,0 +1,48 @@
+{
+ "id": "kingsley",
+ "race": "human_wizard",
+ "name": {
+  "en": "Kingsley Shacklebolt",
+  "tr": "Kingsley Shacklebolt"
+ },
+ "role": {
+  "en": "Senior Auror who leads the Ministry's hunt for Sirius in the wrong direction. Deep voice, steady shield.",
+  "tr": "Bakanlığın Sirius avını yanlış yöne çeken kıdemli Seherbaz. Derin sesli, sağlam kalkanlı."
+ },
+ "maxHp": 23,
+ "ac": 14,
+ "move": 4,
+ "attackBonus": 5,
+ "damage": "1d8+1",
+ "range": 4,
+ "spellAttack": 6,
+ "saveDc": 15,
+ "saves": {
+  "str": 2,
+  "dex": 1,
+  "con": 2,
+  "int": 1,
+  "wis": 2,
+  "cha": 2
+ },
+ "spells": [
+  "protego_maxima",
+  "stupefy",
+  "expelliarmus"
+ ],
+ "look": {
+  "body": "male",
+  "skin": "brown",
+  "head": "human_male",
+  "hair": {
+   "style": "buzzcut",
+   "color": "black"
+  },
+  "outfit": {
+   "kind": "frock",
+   "color": "purple"
+  },
+  "legs": "black",
+  "feet": "black"
+ }
+}

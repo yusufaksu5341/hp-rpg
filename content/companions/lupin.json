@@ -1,0 +1,48 @@
+{
+ "id": "lupin",
+ "race": "human_wizard",
+ "name": {
+  "en": "Remus Lupin",
+  "tr": "Remus Lupin"
+ },
+ "role": {
+  "en": "Former Defence teacher and a werewolf. Calm, tired and the best teacher you will ever have.",
+  "tr": "Eski Karanlık Sanatlara Karşı Savunma öğretmeni ve kurt adam. Sakin, yorgun ve olabilecek en iyi öğretmen."
+ },
+ "maxHp": 19,
+ "ac": 13,
+ "move": 4,
+ "attackBonus": 5,
+ "damage": "1d6+2",
+ "range": 4,
+ "spellAttack": 6,
+ "saveDc": 14,
+ "saves": {
+  "str": 0,
+  "dex": 2,
+  "con": 1,
+  "int": 3,
+  "wis": 3,
+  "cha": 1
+ },
+ "spells": [
+  "patronus",
+  "riddikulus",
+  "expelliarmus"
+ ],
+ "look": {
+  "body": "male",
+  "skin": "light",
+  "head": "human_male_gaunt",
+  "hair": {
+   "style": "parted",
+   "color": "light_brown"
+  },
+  "outfit": {
+   "kind": "frock",
+   "color": "brown"
+  },
+  "legs": "brown",
+  "feet": "brown"
+ }
+}

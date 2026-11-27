@@ -9,7 +9,7 @@
   "en": "A house-elf of the Malfoys who wants very badly to be free. Fast, fragile, fiercely loyal.",
   "tr": "Özgür olmayı çok isteyen bir Malfoy ev cini. Hızlı, kırılgan ve çok sadık."
  },
- "maxHp": 12,
+ "maxHp": 14,
  "ac": 14,
  "move": 5,
  "attackBonus": 4,
@@ -26,8 +26,9 @@
   "cha": 0
  },
  "spells": [
-  "depulso",
-  "impedimenta"
+  "elf_magic",
+  "impedimenta",
+  "episkey"
  ],
  "size": 0.75,
  "look": {

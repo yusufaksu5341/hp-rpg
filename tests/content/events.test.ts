@@ -85,7 +85,7 @@ describe('event battles', () => {
 describe('companion events', () => {
   const party = (locale: 'en' | 'tr', knot: string, pick: number, battle: 'won' | 'lost', full = false) => {
     const base = run('goblin', 1);
-    const state = full ? recruit(recruit(base, 'sirius'), 'hagrid') : base;
+    const state = full ? recruit(recruit(recruit(base, 'sirius'), 'hagrid'), 'lupin') : base;
     const runner = new StoryRunner(storyFor(locale), state);
     runner.goTo(knot);
     for (let guard = 0; guard < 40 && !runner.ended; guard++) {
@@ -100,15 +100,28 @@ describe('companion events', () => {
     return runner.state;
   };
 
-  it.each(['en', 'tr'] as const)('%s: buying Sirius a meal brings him along for 10 Galleons', (locale) => {
+  it.each(['en', 'tr'] as const)('%s: paying for a safe house brings Sirius along for 25 Galleons', (locale) => {
     const s = party(locale, 'sirius_snuffles', 1, 'won');
     expect(s.party.map((c) => c.id)).toEqual(['sirius']);
-    expect(s.galleons).toBe(40);
+    expect(s.galleons).toBe(25);
   });
 
-  it.each(['en', 'tr'] as const)('%s: Moody makes you an Order member, which unlocks Dumbledore', (locale) => {
-    const s = party(locale, 'order_moody', 0, 'won');
-    expect(s.flags.order_member).toBe(true);
+  it.each(['en', 'tr'] as const)('%s: passing the Moody test makes you an Order member, which unlocks Dumbledore', (locale) => {
+    const passed = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((seed) => {
+      const runner = new StoryRunner(storyFor(locale), run('goblin', seed));
+      runner.goTo('order_moody');
+      for (let guard = 0; guard < 20 && !runner.ended; guard++) {
+        runner.next();
+        const choices = runner.choices();
+        if (choices.length) runner.choose(choices[0]!.index);
+      }
+      return runner.state;
+    });
+    const s = passed.find((x) => x.flags.order_member)!;
+    expect(s).toBeDefined();
+    // Passing lets Moody join (the first choice after the test).
+    expect(s.party.map((c) => c.id)).toEqual(['moody']);
+    expect(passed.some((x) => !x.flags.order_member)).toBe(true);
     const rng = new Rng(1);
     const ids = new Set<string>();
     for (let i = 0; i < 200; i++) ids.add(chooseEvent(s, rng, 6)!.id);
@@ -118,15 +131,17 @@ describe('companion events', () => {
     for (let i = 0; i < 200; i++) expect(chooseEvent(outsider, rng, 6)!.id).not.toBe('dumbledore_hogshead');
   });
 
-  it.each(['en', 'tr'] as const)('%s: Lupin always teaches the Patronus Charm', (locale) => {
-    for (const seed of [1, 2, 3]) {
+  it.each(['en', 'tr'] as const)('%s: Lupin teaches the Patronus Charm to those who manage it', (locale) => {
+    const learned = [1, 2, 3, 4, 5, 6, 7, 8].map((seed) => {
       const runner = new StoryRunner(storyFor(locale), run('goblin', seed));
       runner.goTo('lupin_patronus');
       runner.next();
       runner.choose(0);
       runner.next();
-      expect(runner.state.spells).toContain('patronus');
-    }
+      return runner.state.spells.includes('patronus');
+    });
+    expect(learned).toContain(true);
+    expect(learned).toContain(false);
   });
 
   it.each(['en', 'tr'] as const)('%s: beating the guards frees Dobby; losing does not', (locale) => {
@@ -136,10 +151,10 @@ describe('companion events', () => {
 
   it.each(['en', 'tr'] as const)('%s: with a full party, companion events give something else', (locale) => {
     const dobby = party(locale, 'dobby_carriage', 1, 'won', true);
-    expect(dobby.party.map((c) => c.id)).toEqual(['sirius', 'hagrid']);
+    expect(dobby.party.map((c) => c.id)).toEqual(['sirius', 'hagrid', 'lupin']);
     expect(dobby.boons.length).toBe(2);
     const giant = party(locale, 'hagrid_forest', 0, 'won', true);
-    expect(giant.party).toHaveLength(2);
+    expect(giant.party).toHaveLength(3);
   });
 });
 

@@ -153,7 +153,7 @@
   {
     "id": "quibbler_lovegood",
     "minRow": 1,
-    "weight": 2
+    "weight": 3
   },
   {
     "id": "godrics_memorial",
@@ -168,6 +168,16 @@
   {
     "id": "inquisitorial_squad",
     "minRow": 2,
+    "weight": 3
+  },
+  {
+    "id": "tonks_auror",
+    "minRow": 2,
+    "weight": 3
+  },
+  {
+    "id": "kingsley_atrium",
+    "minRow": 3,
     "weight": 3
   }
 ]

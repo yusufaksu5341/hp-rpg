@@ -1,0 +1,49 @@
+{
+ "id": "moody",
+ "race": "human_wizard",
+ "name": {
+  "en": "Alastor Moody",
+  "tr": "Alastor Moody"
+ },
+ "role": {
+  "en": "Retired Auror with a magical eye and a wooden leg. Half the cells in Azkaban are his work.",
+  "tr": "Sihirli gözlü, tahta bacaklı emekli Seherbaz. Azkaban'daki hücrelerin yarısı onun eseri."
+ },
+ "maxHp": 24,
+ "ac": 14,
+ "move": 3,
+ "attackBonus": 6,
+ "damage": "1d8+2",
+ "range": 4,
+ "spellAttack": 7,
+ "saveDc": 15,
+ "saves": {
+  "str": 1,
+  "dex": 0,
+  "con": 2,
+  "int": 2,
+  "wis": 3,
+  "cha": 0
+ },
+ "spells": [
+  "vigilance",
+  "stupefy",
+  "reducto"
+ ],
+ "look": {
+  "body": "male",
+  "skin": "light",
+  "head": "human_male_elderly",
+  "hair": {
+   "style": "unkempt",
+   "color": "gray"
+  },
+  "outfit": {
+   "kind": "frock",
+   "color": "charcoal"
+  },
+  "cape": "black",
+  "legs": "black",
+  "feet": "brown"
+ }
+}

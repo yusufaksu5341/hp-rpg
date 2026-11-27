@@ -6,10 +6,10 @@
   "tr": "Sirius Black"
  },
  "role": {
-  "en": "Seventh-year Gryffindor and reckless duellist. Laughs when the curses start flying.",
-  "tr": "Yedinci sınıf Gryffindor ve pervasız bir düellocu. Lanetler uçuşmaya başlayınca güler."
+  "en": "Escaped from Azkaban, hiding in his mother's house, desperate to be useful. Turns into Padfoot when the fight gets close.",
+  "tr": "Azkaban'dan kaçmış, annesinin evinde saklanan ve işe yaramak için can atan biri. Dövüş yaklaşınca Patiayak'a dönüşür."
  },
- "maxHp": 18,
+ "maxHp": 20,
  "ac": 13,
  "move": 4,
  "attackBonus": 5,
@@ -27,7 +27,8 @@
  },
  "spells": [
   "stupefy",
-  "expelliarmus"
+  "expelliarmus",
+  "animagus"
  ],
  "look": {
   "body": "male",

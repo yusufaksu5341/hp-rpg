@@ -1,0 +1,49 @@
+{
+ "id": "luna",
+ "race": "human_wizard",
+ "name": {
+  "en": "Luna Lovegood",
+  "tr": "Luna Lovegood"
+ },
+ "role": {
+  "en": "Ravenclaw who believes in Nargles and sees the things others miss. Her Reductor Curse is no joke.",
+  "tr": "Nargıllara inanan ve başkalarının kaçırdığını gören Ravenclaw. Ufalama Laneti şaka değil."
+ },
+ "maxHp": 15,
+ "ac": 13,
+ "move": 4,
+ "attackBonus": 5,
+ "damage": "1d6+1",
+ "range": 4,
+ "spellAttack": 6,
+ "saveDc": 14,
+ "saves": {
+  "str": -1,
+  "dex": 2,
+  "con": 0,
+  "int": 2,
+  "wis": 4,
+  "cha": 1
+ },
+ "spells": [
+  "reducto",
+  "stupefy",
+  "lumos_maxima"
+ ],
+ "look": {
+  "body": "female",
+  "skin": "light",
+  "head": "human_female",
+  "hair": {
+   "style": "xlong",
+   "color": "platinum"
+  },
+  "outfit": {
+   "kind": "robe",
+   "color": "blue"
+  },
+  "scarf": "navy",
+  "legs": "blue",
+  "feet": "brown"
+ }
+}

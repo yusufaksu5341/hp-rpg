@@ -196,17 +196,31 @@ Köprü boyunca asalar kalkıyor. # battle:ministry_patrol:ministry_patrol.after
 === abandoned_library ===
 # bg:event
 Çatısı olmayan bir malikâne. Kütüphane hâlâ ayakta ve üst raflardaki kitaplar hâlâ kuru.
-* [Büyü kitaplarını incele #check:lore:12]
-    ~ temp r = check("lore", 12)
+* [Büyü kitaplarını incele #check:lore:13]
+    ~ temp r = check("lore", 13)
     { r >= 1:
-        Kitaplardan biri tam olarak senin gibi biri için yazılmış.
+        Kitaplardan biri tam senin gibi biri için yazılmış.
         ~ learn_spell("random")
     - else:
         Kitap ısırıyor. Bazıları ısırır.
         ~ gain("hp", -4)
     }
+* ["Melez Prens'in malıdır" yazan yıpranmış İksir kitabını aç #check:potions:14]
+    ~ temp r2 = check("potions", 14)
+    { r2 >= 1:
+        Kenar boşlukları minicik, sıkışık büyülerle dolu. İkisinin altı çizili.
+        -> prince
+    - else:
+        Sıkışık el yazısını okuyamıyorsun. Bir kelimenin, Sectumsempra'nın yanında "düşmanlar için" yazıyor.
+    }
 * [Satmaya değer olanları al]
     ~ gain("galleons", 18)
+- -> END
+= prince
+* [Levicorpus, "(svs)"]
+    ~ learn_spell("levicorpus")
+* [Sectumsempra, "düşmanlar için"]
+    ~ learn_spell("sectumsempra")
 - -> END
 
 === boggart_wardrobe ===
@@ -382,22 +396,23 @@ Bir asa ustasının arabasının tekerleği çamura gömülmüş. İçerideki ya
 
 === sirius_snuffles ===
 # bg:map
-Kocaman siyah bir köpek bir saattir arkandan geliyor. Durunca oturuyor. Başını çevirince birden uzun siyah saçlı, aranan suçlu afişlerindeki yüzü taşıyan zayıf bir adama dönüşüyor.
-Sirius: Çığlık atma. Sirius Black. Evet, o. Aylardır annemin evine kapatılmış durumdayım ve işe yarar olmayı tercih ederim.
-* {not party_full()} [Sırrını sakla ve gelmesine izin ver #check:insight:12]
-    ~ temp r = check("insight", 12)
+Bir saattir arkandan kocaman siyah bir köpek tırısla geliyor. Durunca o da oturuyor. Gözünü kaçırdığın an, uzun siyah saçlı, aranan afişlerindeki yüze sahip zayıf bir adama dönüşüyor.
+Sirius: Bağırma. Sirius Black. Evet, o. Aylardır annemin evine kapalıyım, işe yaramayı tercih ederim.
+* {not party_full()} [Gözünün içine bak ve karar ver #check:insight:14]
+    ~ temp r = check("insight", 14)
     { r >= 1:
-        Gözlerinin içine bakıyor ve ona inanıyorsun. Okuldan kaçmış bir çocuk gibi sırıtıyor.
+        Ona inanıyorsun ve bunu söylüyorsun. Okuldan yeni çıkmış bir çocuk gibi sırıtıyor.
+        Sirius: Patiayak emrinde. Pirelere dikkat.
+        ~ recruit("sirius")
     - else:
-        Emin değilsin. Yine de geliyor ve ilk kilometreyi senin tarafında olduğunu kanıtlamakla geçiriyor.
+        Bir saniye fazla tereddüt ediyorsun. Bunu görüyor; seslenemeden köpek eğreltiotlarının arasında kayboluyor.
         ~ gain("hp", -2)
     }
+* {not party_full() && galleons() >= 25} [Yol üstünde güvenli bir ev tut (25 Galleon)]
+    ~ gain("galleons", -25)
+    Sirius: Grimmauld Meydanı olmayan bir yer mi? Bunun için seni her yere takip ederim.
     ~ recruit("sirius")
-* {not party_full() && galleons() >= 10} [Önce ona bir yemek ısmarla (10 Galleon)]
-    ~ gain("galleons", -10)
-    Sirius: Haftalardır ilk sıcak yemek. Peki. Nereye gidiyoruz?
-    ~ recruit("sirius")
-* {party_full()} [Haber ver ve görülmeden onu eve gönder]
+* {party_full()} [Haber ver ve görülmeden evine gönder]
     Eline ağır bir kese tutuşturuyor. "Kreacher fark etmez."
     ~ gain("galleons", 20)
 * [Yürümeye devam et]
@@ -444,25 +459,27 @@ Arkasında asaları ellerinde iki maskeli Ölüm Yiyen bekliyor.
 
 === hagrid_forest ===
 # bg:rest
-Yasak Orman'ın kenarında köstebek derisi paltolu kocaman bir adam, morluklar içinde topallayarak ağaçlara yumuşak bir sesle sesleniyor.
-Hagrid: Grawpy? Grawp! Ah, merhaba. Görmedin değil mi... çok iri bir delikanlı? Kardeşim. Biraz utangaç. Biraz güçlü.
-* {not party_full()} [Aramasına yardım et #check:creatures:12]
-    ~ temp r = check("creatures", 12)
+Yasak Orman'ın kıyısında köstebek derisi paltolu dev bir adam topallayarak dolaşıyor; her yeri morarmış, ağaçların arasına usulca sesleniyor.
+Hagrid: Grawpy? Grawp! Ah, merhaba. Çok... iri bir delikanlı görmedin, di mi? Kardeşim. Biraz utangaç. Biraz güçlü.
+* [Aramasına yardım et #check:creatures:14]
+    ~ temp r = check("creatures", 14)
     { r >= 1:
         Grawp'ı altına bakmak için bir çam ağacını sökerken buluyorsun. Hagrid'in onu geri götürmesine izin veriyor.
+        { party_full():
+            Hagrid sana bir torba kaya kurabiyesi veriyor. Bir dişini kaybediyorsun ama kurabiyeler seni ayakta tutuyor.
+            ~ gain("max_hp", 3)
+        - else:
+            Hagrid: Dumbledore kuzey yolunda birini istiyor. Seninle yürürüm herhalde. Şemsiyem de yanımda.
+            ~ recruit("hagrid")
+        }
     - else:
-        Önce Grawp seni buluyor ve ne olduğuna bakmak için seni havaya kaldırıyor. Acıyor. Hagrid yine de çok seviniyor.
-        ~ gain("hp", -3)
+        Grawp seni önce buluyor ve ne olduğuna bakmak için havaya kaldırıyor. Canın yanıyor. Hagrid teşekkür edip onun peşinden tek başına gidiyor.
+        ~ gain("hp", -4)
     }
-    Hagrid: Dumbledore kuzey yolunda birini istiyor. Seninle yürürüm herhalde.
+* {not party_full() && galleons() >= 30} [Grawp için bir araba dolusu yiyecek al (30 Galleon)]
+    ~ gain("galleons", -30)
+    Hagrid: Bu onu bir hafta sakin tutar! Tamam. Seninleyim.
     ~ recruit("hagrid")
-* {not party_full()} [Yiyeceğini paylaş ve gelmesini iste]
-    Hagrid: Kaya kek mi? Sağ ol. Peki, bir süre seninle yürürüm.
-    ~ gain("hp", -3)
-    ~ recruit("hagrid")
-* {party_full()} [Ona yardım et ve devam et]
-    Sana bir torba kaya kek veriyor. Bir dişin kırılıyor ama kekler seni ayakta tutuyor.
-    ~ gain("max_hp", 3)
 * [Yürümeye devam et]
 - -> END
 
@@ -470,68 +487,95 @@ Hagrid: Grawpy? Grawp! Ah, merhaba. Görmedin değil mi... çok iri bir delikanl
 
 === weasley_twins ===
 # bg:rest
-Uzun boylu, kızıl saçlı iki ikiz Hogsmeade kavşağına tezgâh kurmuş; insanı bilerek hasta eden şekerler satıyorlar.
+Uzun boylu, kızıl saçlı iki ikiz Hogsmeade kavşağında bir tezgâh kurmuş; insanı bilerek hasta eden şekerler satıyorlar.
 { has_companion("sirius"):
-    Fred: O bir köpek mi? George: Çok iri bir köpek. Sirius onlara göz kırpıyor.
+    Fred: Bu bir köpek mi? George: Çok büyük bir köpek. Sirius onlara göz kırpıyor.
 }
 George: Kaytarma Kutuları, Bilinmeyen Kişi'yle savaşan herkese yarı fiyat. Fred: Ya da tam fiyat. Seçici değiliz.
-* [Yeni bir ürünü denemelerine yardım et #check:endurance:12]
-    ~ temp r = check("endurance", 12)
+* {not party_full()} [Onları gerçek bir kavgaya ikna et #check:persuasion:15]
+    ~ temp r = check("persuasion", 15)
     { r >= 1:
-        Burnun tam on saniye kanıyor, sonra duruyor. İkizler not alıyor ve sana iyi para veriyor.
+        Fred: Umbridge, Ölüm Yiyenler... George: ...aynı şey zaten. Fred: Varız.
+        ~ recruit("twins")
+    - else:
+        George: Cazip. Fred: Ama annem bizi gerçekten öldürür. Teselli ödülü olarak sana bir Kusturan Pastil veriyorlar.
+        ~ gain("hp", -2)
+    }
+* {galleons() >= 35 && not has_spell("whizbang")} [Bir sandık Yangın Fişeği al ve ateşlemeyi öğren (35 Galleon)]
+    ~ gain("galleons", -35)
+    Fred sana bilek hareketini gösteriyor. George da nasıl kaçacağını.
+    ~ learn_spell("whizbang")
+* [Yeni bir ürünü denemelerine yardım et #check:endurance:12]
+    ~ temp r2 = check("endurance", 12)
+    { r2 >= 1:
+        Burnun tam on saniye kanıyor, sonra duruyor. İkizler not alıyor ve sana iyi para ödüyor.
         ~ gain("galleons", 20)
     - else:
-        Bir saat boyunca mor çıbanlar içinde kalıyorsun. Özür diliyorlar ve yol için bir Kusma Pastili veriyorlar.
+        Bir saat boyunca mor sivilceler içinde kalıyorsun.
         ~ gain("hp", -3)
     }
-* {galleons() >= 15} [Bir kutu Kalkan Şapka satın al (15 Galleon)]
-    ~ gain("galleons", -15)
-    ~ boon("dragonhide_coat")
-* [Sadece merhaba de]
-    Fred: Anneme düzgün yemek yediğimizi söyle.
-    ~ gain("hp", 4)
 - -> END
 
 === order_moody ===
 # bg:event
 Yüzü yara izleriyle dolu, tahta bacaklı bir adam gölgelerden çıkıyor. Asası çoktan kalbine doğrultulmuş.
 Moody: Alastor Moody. Dumbledore sana güvenilebileceğini söylüyor. Ben kanıtla diyorum. Bu yolda görmemen gereken ne gördün?
-* [Ona dürüstçe cevap ver #check:insight:13]
-    ~ temp r = check("insight", 13)
+* [Dürüstçe cevap ver #check:insight:14]
+    ~ temp r = check("insight", 14)
     { r >= 1:
-        Ona her şeyi anlatıyorsun ve yeninde sakladığı ikinci asayı fark ediyorsun. Neredeyse gülümsüyor.
-        Moody: Güzel. Daimi tetikte ol. Zümrüdüanka Yoldaşlığı'na hoş geldin.
-        ~ boon("constant_vigilance")
+        Her şeyi anlatıyorsun ve kolunda sakladığı ikinci asayı fark ediyorsun. Neredeyse gülümsüyor.
+        Moody: Güzel. Daima tetikte. Zümrüdüanka Yoldaşlığı'na hoş geldin.
+        ~ set_flag("order_member", true)
+        -> passed
     - else:
         İkinci asayı kaçırıyorsun. Cümleni bitirmeden seni lanetliyor.
-        Moody: Birinci ders. Yine de içeridesin. Adamımız az.
+        Moody: Birinci ders. Öğrenince geri gel.
         ~ gain("hp", -4)
     }
-    ~ set_flag("order_member", true)
-* [Sana asa doğrultan birine cevap vermeyi reddet]
+* [Sana asa doğrultan bir adama cevap vermeyi reddet]
     Moody: Hm. En azından aptal değilsin.
     Bir çatırtıyla kayboluyor.
+- -> END
+= passed
+* {not party_full()} [Seninle gelmesini iste]
+    Moody: Birinin seni hayatta tutması lazım. Önden yürü. Hayır, arkadan. Hayır... seni görebileceğim yerden yürürüm.
+    ~ recruit("moody")
+* {not has_spell("vigilance")} [Seni eğitmesini iste]
+    Bir saat içinde seni on bir kez lanetliyor, ta ki irkilmeyi bırakana kadar.
+    ~ gain("hp", -3)
+    ~ learn_spell("vigilance")
 - -> END
 
 === lupin_patronus ===
 # bg:rest
-Eski paltolu zayıf bir genç adam bir kamp ateşinin başında oturuyor. Yüzünde yara izleri var ve ay neredeyse dolunay.
+Yıpranmış paltolu zayıf bir adam bir kamp ateşinin başında oturuyor. Yüzünde yara izleri var ve ay neredeyse dolunay.
 Lupin: Remus Lupin. Kuzeye mi gidiyorsun? Bozkırlarda Ruh Emiciler var. Patronus Tılsımı'nı biliyor musun?
-{ has_spell("patronus"):
-    Lupin: Ah, biliyorsun. O zaman bari çikolatamı paylaşayım.
-    ~ gain("hp", 8)
-    -> END
-}
-* [Sana öğretmesini iste #check:charms:13]
+* {not has_spell("patronus")} [Patronus'u öğretmesini iste #check:charms:13]
     ~ temp r = check("charms", 13)
     { r >= 1:
-        Bildiğin en mutlu şeyi düşünüyorsun. Asandan gümüş bir ışık akıyor ve bir şekle bürünüyor.
+        Bildiğin en mutlu şeyi düşünüyorsun. Asandan gümüş bir ışık dökülüp şekil alıyor.
+        ~ learn_spell("patronus")
     - else:
-        Önce yalnızca gümüş bir sis. Bütün gece sürüyor. Lupin çok sabırlı.
+        Bütün gece sadece gümüş bir sis. Lupin bunun ona yıllar sürdüğünü söylüyor. Sana çikolata veriyor.
+        ~ gain("hp", 4)
+    }
+* {not has_spell("riddikulus")} [Eski sınıfındaki böcürdü sor #check:charms:12]
+    ~ temp r2 = check("charms", 12)
+    { r2 >= 1:
+        Takırdayan bir gardırop çağırıyor. İçinden çıkana gülüyorsun ve o dumana dönüşüyor.
+        ~ learn_spell("riddikulus")
+    - else:
+        Gardıroptan çıkan şey sandığından kötü. Gülemiyorsun.
         ~ gain("hp", -3)
     }
-    ~ learn_spell("patronus")
-    Lupin: Unutma: mutlu bir anı, gerçek bir anı.
+* {not party_full()} [Seninle yolculuk etmesini iste #check:persuasion:15]
+    ~ temp r3 = check("persuasion", 15)
+    { r3 >= 1:
+        Lupin: Dolunaya üç gün var. O zamana kadar... evet. Bunu isterim.
+        ~ recruit("lupin")
+    - else:
+        Lupin: Yanımda insanlar zarar görür. Bu ay olmaz.
+    }
 * [Teşekkür et ve yoluna devam et]
     Yine de eline bir çikolata tutuşturuyor.
     ~ gain("hp", 4)
@@ -709,31 +753,59 @@ Yedinci katta, bale öğrenen troller duvar halısının karşısında boş bir 
 
 === dumbledores_army ===
 # bg:rest
-Domuz Kafası'nın arka odasında bir avuç öğrenci, üzerinde sadece DO yazan bir tabelanın altında büyü çalışıyor.
+Domuz Kafası'nın arka odasında bir avuç öğrenci, üstünde sadece DO yazan bir tabelanın altında büyü çalışıyor.
 Neville: Harry burada olmasa da devam ediyoruz. Katılmak ister misin?
-* [Onlarla çalış #check:dark_arts_defense:12]
-    ~ temp r = check("dark_arts_defense", 12)
+* [Onlarla çalış #check:dark_arts_defense:13]
+    ~ temp r = check("dark_arts_defense", 13)
     { r >= 1:
         Neville'i üst üste üç kez silahsızlandırıyorsun. Gülüyor ve karşılığında sana bir şey öğretiyor.
         ~ learn_spell("random")
     - else:
-        Luna Lovegood seni nazikçe silahsızlandırıyor. Telafi etmek için sana tuhaf bir gözlük veriyor.
+        Luna Lovegood seni nazikçe silahsızlandırıyor. Telafi olsun diye sana tuhaf bir gözlük veriyor.
         ~ boon("random")
     }
-* [Onun yerine onlara bildiklerini öğret]
-    Önemliymiş gibi dinliyorlar. Önemli.
-    ~ gain("max_hp", 3)
+* {not has_spell("bat_bogey")} [Ginny Weasley ile düello yap #check:dark_arts_defense:15]
+    ~ temp r2 = check("dark_arts_defense", 15)
+    { r2 >= 1:
+        Yeterince dayanıyorsun ve sana nasıl yaptığını gösteriyor. Her yerde yarasalar.
+        ~ learn_spell("bat_bogey")
+    - else:
+        Yarasalar seni önce buluyor.
+        ~ gain("hp", -4)
+    }
+* {not party_full()} [Yolda kim savaşmaya gelir, sor #check:persuasion:14]
+    ~ temp r3 = check("persuasion", 14)
+    { r3 >= 1:
+        Neville herkesten önce ayağa kalkıyor. Sonra Ginny kalkıyor ve önce davrandığı için ona ters ters bakıyor.
+        -> volunteers
+    - else:
+        Neville: Çok isteriz. Ama okulda olmadığımızı fark ederler.
+    }
+- -> END
+= volunteers
+* [Neville'i al]
+    ~ recruit("neville")
+* [Ginny'yi al]
+    ~ recruit("ginny")
 - -> END
 
 === quibbler_lovegood ===
 # bg:map
-Turp küpeli bir kız yol kenarında Dönek Gazetesi dağıtıyor.
-Luna: Bu ay gerçek hikâye var. Kimse inanmıyor ama bu onu doğru olmaktan çıkarmıyor.
+Küpe yerine turp takmış bir kız yol kenarında Dönek Dergisi dağıtıyor.
+Luna: Bu ay gerçek haber bunda. Kimse inanmıyor ama bu onu yalan yapmaz.
 * {galleons() >= 2} [Bir tane al (2 Galleon)]
     ~ gain("galleons", -2)
-    Buruşuk Boynuzlu Snorkaklar'ın arasında, kimin geri döndüğü hakkında gerçeği anlatan bir röportaj var.
+    Buruşuk Boynuzlu Snorkaklar'ın arasında kimin geri döndüğünü dürüstçe anlatan bir röportaj var.
     ~ gain("max_hp", 2)
-* [Ona Nargıllar'ı sor]
+* {not party_full()} [Nargıllar konusunda ona inan #check:insight:14]
+    ~ temp r = check("insight", 14)
+    { r >= 1:
+        Gerçekten dinliyorsun; bunu neredeyse kimse yapmaz. Luna seninle gelip yolda Heliopat aramaya karar veriyor.
+        ~ recruit("luna")
+    - else:
+        Onu idare ettiğini anlıyor. Mırıldanarak uzaklaşıyor.
+    }
+* [Ona Nargılları sor]
     Yirmi dakika anlatıyor. Garip bir şekilde neşeleniyorsun.
     ~ gain("hp", 5)
 - -> END
@@ -794,4 +866,65 @@ Draco: Engizisyon Timi. İstediğimiz herkesi arayabiliriz. Puan da kesebiliriz.
         Draco çizmelerini birbirine yapıştırıyor ve şatoya kadar gülerek gidiyorlar.
         ~ gain("hp", -4)
     }
+- -> END
+
+=== tonks_auror ===
+# bg:event
+Yaşlı bir cadı Çatlak Kazan'daki şemsiyeliği deviriyor, ondan özür diliyor ve sana göz kırpıyor. Saçı yarım saniyeliğine sakız pembesine dönüyor.
+Tonks: Selam. Adımı söyleme. Bir Ölüm Yiyen'i takip ediyorum, az önce arka kapıdan çıktı.
+* [Önce kılığını çöz #check:perception:15]
+    ~ temp r = check("perception", 15)
+    { r >= 1:
+        O rolü bırakmadan kırışıkların altındaki gerçek yüzü görüyorsun. Çok seviniyor.
+        Tonks: Deli-Göz seni severdi. Gerçek bir işe gelmek ister misin?
+        -> partner
+    - else:
+        O gösterene kadar göremiyorsun. Gülüyor ve içkini ısmarlıyor.
+        ~ gain("hp", 4)
+    }
+* [Onunla birlikte Ölüm Yiyen'i takip et]
+    Birlikte arka kapıdan çıkıyorsunuz. Adam yalnız değil. # battle:death_eater_patrol:tonks_auror.after_fight
+    -> DONE
+* [İçkini bitir]
+- -> END
+= after_fight
+{ battle_result == "won":
+    Tonks: Fena değil! Hiç fena değil.
+    -> partner
+- else:
+    Tonks daha kötüye gitmeden seni sürükleyip çıkarıyor.
+    -> END
+}
+= partner
+{ party_full():
+    Tonks: Ekibin dolu görünüyor. Al, bunu kanıt dolabından aldım.
+    ~ boon("random")
+- else:
+    Tonks: Seninle geliyorum. Tartışma, rütbem seninkinden yüksek.
+    ~ recruit("tonks")
+}
+-> END
+
+=== kingsley_atrium ===
+# bg:event
+Bakanlık atriyumunda, altın çeşmenin altında, mor cübbeli uzun boylu bir Seherbaz bir grup muhabire Sirius Black'in en son Tibet'te görüldüğünü anlatıyor.
+Seninle göz göze geliyor ve konuşmayı bırakmıyor.
+Kingsley: ...bu yüzden Departman emin. Afedersiniz. (Alçak sesle) Sen. Buraya. Benimle yürü.
+* [Yolda gördüklerini anlat #check:persuasion:14]
+    ~ temp r = check("persuasion", 14)
+    { r >= 1:
+        Gözünü kırpmadan dinliyor. Kingsley: O halde Bakanlık yanılıyor ve bir süre başka bir yerde olmam gerekecek.
+        -> trust
+    - else:
+        Kingsley: Burada olmaz. Çok fazla kulak var. Uzaklaşıyor; muhabirler bu kez sana üşüşüyor.
+    }
+* [Başını eğ ve geç]
+- -> END
+= trust
+* {not party_full()} [Seninle gelmesini iste]
+    Kingsley: Bakana Tibet'te olduğumu söyle.
+    ~ recruit("kingsley")
+* {not has_spell("protego_maxima")} [Bütün bir odayı nasıl koruduğunu sor]
+    Sana yavaşça, iki kez gösteriyor. Koridordaki hava uğulduyor.
+    ~ learn_spell("protego_maxima")
 - -> END
