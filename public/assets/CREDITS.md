@@ -13,3 +13,11 @@ Background paintings are public-domain works downloaded from Wikimedia Commons (
 
 Icons in `icons/` are from https://game-icons.net, licensed CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/).
 Authors: Carl Olsen, Delapouite, Lorc.
+
+## Avatars
+
+Character faces are generated with DiceBear (https://www.dicebear.com, code MIT) using the "Adventurer" style by Lisa Wischofsky, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+
+## Spell data
+
+Spell names, incantations and effects come from Potter DB (https://potterdb.com, MIT), which draws on the Harry Potter Wiki. Snapshot in `content/data/potterdb-spells.json`. Harry Potter is © Warner Bros. and J.K. Rowling; this is a non-commercial fan project.
