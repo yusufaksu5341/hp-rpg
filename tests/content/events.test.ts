@@ -100,8 +100,8 @@ describe('companion events', () => {
     return runner.state;
   };
 
-  it.each(['en', 'tr'] as const)('%s: buying Sirius a butterbeer brings him along for 10 Galleons', (locale) => {
-    const s = party(locale, 'sirius_motorbike', 1, 'won');
+  it.each(['en', 'tr'] as const)('%s: buying Sirius a meal brings him along for 10 Galleons', (locale) => {
+    const s = party(locale, 'sirius_snuffles', 1, 'won');
     expect(s.party.map((c) => c.id)).toEqual(['sirius']);
     expect(s.galleons).toBe(40);
   });

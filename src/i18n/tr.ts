@@ -112,7 +112,7 @@ export const tr: Partial<Record<StringKey, string>> = {
   'house.ravenclaw': 'Ravenclaw',
   'house.hufflepuff': 'Hufflepuff',
   'prophet.masthead': 'Gelecek Postası',
-  'prophet.dateline': '1977 sonbaharı · Fiyatı: bir Knut',
+  'prophet.dateline': '1996 baharı · Fiyatı: bir Knut',
   'map.subtitle': 'Adımlarını izleyen mürekkeple çizildi',
   'road.fork': 'Yol ikiye ayrılıyor. Hangi yöne?',
   'road.onward': 'Yol devam ediyor.',

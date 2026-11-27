@@ -32,7 +32,7 @@ VAR battle_result = ""
 
 === origin_human_wizard ===
 # bg:title
-Autumn, 1977. Masked men are taking people from the northern villages, and the Ministry has run out of Aurors to send.
+Spring, 1996. Ten Death Eaters have broken out of Azkaban, masked men are taking people from the northern villages, and the Ministry still insists nothing is wrong.
 You have a wand, a trunk, and a letter from your old Head of House. It says: go north, and come back alive.
 Before you leave Diagon Alley, you have time for one errand.
 * [Spend your savings on a better wand core]
@@ -251,20 +251,20 @@ An old witch is cooking stew for anyone who comes down the road. She doesn't ask
 
 === travelling_duelist ===
 # bg:map
-A young wizard in Slytherin green is blocking the road, twirling his wand. Wizard duels are illegal now, which seems to be the point.
-Rosier: Evan Rosier. You'll have heard of me. One bout. Win, and I'll teach you something.
+A pockmarked wizard in a stolen cloak is blocking the road, twirling his wand. Wizard duels are illegal now, which seems to be the point.
+Rookwood: Augustus Rookwood. Fresh out of Azkaban. One bout. Win, and I'll teach you something.
 * [Accept the duel]
     You both bow. Neither of you means it. # battle:duelist:travelling_duelist.after_duel
     -> DONE
 * [Refuse]
-    Rosier: Pity. The Dark Lord will be so disappointed in you.
+    Rookwood: Pity. The Dark Lord will be so disappointed in you.
 - -> END
 = after_duel
 { battle_result == "won":
-    Rosier: Fair. Watch my wand hand, then.
+    Rookwood: Fair. Watch my wand hand, then.
     ~ learn_spell("random")
 - else:
-    Rosier bows, takes ten Galleons from your purse for the trouble, and walks away whistling.
+    Rookwood bows, takes ten Galleons from your purse for the trouble, and walks away whistling.
     ~ gain("galleons", -10)
 }
 -> END
@@ -388,119 +388,116 @@ Smoke from a camp ahead. Snatchers, by the sound of it, and at least one prisone
 
 // ───────────────────────────────────────────── Companions ──
 
-=== sirius_motorbike ===
+=== sirius_snuffles ===
 # bg:map
-A roar overhead. A huge black motorbike drops out of the clouds, coughs, and ploughs into a hedge.
-A young man with long black hair climbs out of the hawthorn, laughing.
-Sirius: Sirius Black. Don't tell McGonagall. Know anything about Reparo?
-* {not party_full()} [Fix the bike for him #check:charms:12]
-    ~ temp r = check("charms", 12)
+A huge black dog has been trotting behind you for an hour. When you stop, it sits. When you look away, it is suddenly a thin man with long black hair and a wanted poster's face.
+Sirius: Don't scream. Sirius Black. Yes, that one. I've been locked in my mother's house for months and I'd rather be useful.
+* {not party_full()} [Keep his secret and let him come #check:insight:12]
+    ~ temp r = check("insight", 12)
     { r >= 1:
-        The engine purrs back to life. Sirius whoops.
-        Sirius: Brilliant. You're coming north with me, then. Someone has to keep me out of trouble.
+        You look him in the eye and believe him. He grins like a boy let out of school.
     - else:
-        The headlamp falls off. Sirius laughs so hard he has to sit down.
-        Sirius: Fine, we walk. You're interesting, at least.
+        You aren't sure. He comes anyway, and spends the first mile proving he's on your side.
         ~ gain("hp", -2)
     }
     ~ recruit("sirius")
-* {not party_full() && galleons() >= 10} [Buy him a butterbeer while he fixes it himself (10 Galleons)]
+* {not party_full() && galleons() >= 10} [Buy him a meal first (10 Galleons)]
     ~ gain("galleons", -10)
-    Sirius: A person of taste. James would like you. Mind if I tag along?
+    Sirius: First hot food in weeks. Right, then. Where are we going?
     ~ recruit("sirius")
-* {party_full()} [Help him and wave him off]
-    He throws you a pouch from the saddlebag before he roars away.
+* {party_full()} [Share news, and send him home before he's seen]
+    He presses a heavy purse on you. "Kreacher won't miss it."
     ~ gain("galleons", 20)
-* [Leave him in the hedge]
+* [Walk on]
 - -> END
 
 === dobby_carriage ===
 # bg:event
-A black carriage with a silver M on the door has stopped on the road. A tall man with white-blond hair is beating a house-elf with a cane.
-Lucius: Clumsy creature. You will iron your hands for this.
-Two masked guards sit on the box, wands out, bored.
-* [Trick Malfoy into dropping a sock #check:deception:14]
+In a crooked side street of Knockturn Alley, a house-elf in a tea cosy and odd socks is being cornered by a tall man with white-blond hair.
+Lucius: You. The thieving elf who cost me so much. You will learn what happens to creatures who forget their place.
+Two masked Death Eaters wait behind him, wands out.
+* [Distract Malfoy so the elf can slip away #check:deception:14]
     ~ temp r = check("deception", 14)
     { r >= 1:
-        You stumble into him, apologise, and press an old sock into the folds of his cloak. He flings it off in disgust, and the elf catches it.
+        You shout that the Aurors are coming. Malfoy turns for one second, and the elf vanishes with a crack, then reappears at your elbow.
         -> freed
     - else:
-        Lucius: Do you take me for a fool?
-        He signals the guards. # battle:death_eater_patrol:dobby_carriage.after_fight
+        Lucius: A friend of Potter's, I suppose.
+        He signals the Death Eaters. # battle:death_eater_patrol:dobby_carriage.after_fight
         -> DONE
     }
-* [Attack the guards]
-    You step into the road with your wand raised. # battle:death_eater_patrol:dobby_carriage.after_fight
+* [Attack the Death Eaters]
+    You step into the alley with your wand raised. # battle:death_eater_patrol:dobby_carriage.after_fight
     -> DONE
 * [Look away]
-    The cane rises and falls behind you for a long time.
+    The shouting follows you all the way back to Diagon Alley.
     -> END
 = after_fight
 { battle_result == "won":
-    Malfoy drives off without his elf, shouting threats. The elf picks up a fallen glove and holds it like treasure.
+    Malfoy Disapparates, swearing revenge. The elf straightens his tea cosy.
     -> freed
 - else:
-    The carriage rolls on. The elf looks back at you through the window.
+    The elf Disapparates on his own. You hope he got away.
     -> END
 }
 = freed
 { party_full():
-    Dobby: Dobby is free! Dobby has nothing to give but this, which Dobby found in Master's coat.
+    Dobby: Dobby is grateful! Dobby has nothing but this, which Dobby took from bad Master Malfoy.
     ~ boon("random")
 - else:
-    Dobby: Dobby is free! Dobby will go with the kind witch or wizard, wherever they go!
+    Dobby: Dobby is a free elf, and Dobby was following the Malfoys for Harry Potter! Dobby will help you now, sir!
     ~ recruit("dobby")
 }
 -> END
 
 === hagrid_forest ===
 # bg:rest
-At the edge of a dark wood a huge man in a moleskin coat is crashing about in the undergrowth, calling softly.
-Hagrid: Here, girl. C'mon. Oh, hello. You haven't seen a thestral, have yeh? Black, skinny, wings? Only she got spooked.
+At the edge of the Forbidden Forest a huge man in a moleskin coat is limping about, covered in bruises and calling softly into the trees.
+Hagrid: Grawpy? Grawp! Oh, hello. Yeh haven't seen a... very big lad, have yeh? He's my brother. Bit shy. Bit strong.
 * {not party_full()} [Help him look #check:creatures:12]
     ~ temp r = check("creatures", 12)
     { r >= 1:
-        You find her in a clearing, eating something you don't look at too closely. Hagrid is overjoyed.
+        You find Grawp pulling up a pine tree to look underneath it. He lets Hagrid lead him back.
     - else:
-        You find her by walking into her. It hurts. Hagrid is overjoyed anyway.
+        Grawp finds you first and picks you up to see what you are. It hurts. Hagrid is overjoyed anyway.
         ~ gain("hp", -3)
     }
-    Hagrid: Dumbledore asked me to keep an eye on the road north. Reckon I'll keep an eye on you while I'm at it.
+    Hagrid: Dumbledore wants someone on the north road. Reckon I'll walk with yeh.
     ~ recruit("hagrid")
 * {not party_full()} [Share your food and ask him to come along]
     Hagrid: Rock cakes, eh? Bless yeh. Go on then, I'll walk with yeh a while.
     ~ gain("hp", -3)
     ~ recruit("hagrid")
 * {party_full()} [Help him and go on]
-    He gives you a dragon egg he "found in a pub". You give it back. He gives you some of his rock cakes instead.
+    He gives you a bag of rock cakes. You lose a tooth, but the cakes keep you going.
     ~ gain("max_hp", 3)
 * [Keep walking]
 - -> END
 
 // ───────────────────────────────────────────── Canon moments ──
 
-=== marauders_broomsticks ===
+=== weasley_twins ===
 # bg:rest
-The Three Broomsticks is warm and loud. In the corner booth, four boys in Gryffindor scarves are whispering over a battered piece of parchment.
+Two tall red-haired twins have set up a stall at the Hogsmeade crossroads, selling sweets that make you sick on purpose.
 { has_companion("sirius"):
-    Sirius waves you over and slides into the booth next to his friends. James Potter grins at you over his glasses.
-- else:
-    One of them, a boy with messy black hair and round glasses, catches your eye and winks.
+    Fred: Is that a dog? George: That's a very large dog. Sirius winks at them.
 }
-James: We need a lookout. Rosmerta mustn't see what goes in Filch's pint.
-* [Help with the prank #check:sleight_of_hand:12]
-    ~ temp r = check("sleight_of_hand", 12)
+George: Skiving Snackboxes, half price for anyone fighting You-Know-Who. Fred: Or full price. We're not fussy.
+* [Help them test a new product #check:endurance:12]
+    ~ temp r = check("endurance", 12)
     { r >= 1:
-        Filch's ears turn bright purple and start to sing. The whole pub cheers. James slips you a bag of winnings.
+        Your nose bleeds for exactly ten seconds and then stops. The twins take notes and pay you well.
         ~ gain("galleons", 20)
     - else:
-        You knock the pint into Filch's lap. You spend the evening hiding in a cellar.
+        You come out in purple boils for an hour. They apologise and give you a Puking Pastille for the road.
         ~ gain("hp", -3)
     }
-* [Just have a butterbeer (3 Galleons)]
-    ~ gain("galleons", -3)
-    It is warm, sweet, and exactly what you needed.
-    ~ gain("hp", 6)
+* {galleons() >= 15} [Buy a box of Shield Hats (15 Galleons)]
+    ~ gain("galleons", -15)
+    ~ boon("dragonhide_coat")
+* [Just say hello]
+    Fred: Tell Mum we're eating properly.
+    ~ gain("hp", 4)
 - -> END
 
 === order_moody ===

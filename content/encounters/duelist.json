@@ -14,10 +14,10 @@
  ],
  "enemies": [
   {
-   "id": "rosier",
+   "id": "rookwood",
    "name": {
-    "en": "Evan Rosier",
-    "tr": "Evan Rosier"
+    "en": "Augustus Rookwood",
+    "tr": "Augustus Rookwood"
    },
    "x": 6,
    "y": 2,
@@ -29,17 +29,21 @@
    "range": 1,
    "look": {
     "body": "male",
-    "skin": "light",
-    "head": "human_male",
+    "skin": "taupe",
+    "head": "human_male_gaunt",
     "hair": {
-     "style": "parted",
-     "color": "blonde"
+     "style": "unkempt",
+     "color": "gray"
+    },
+    "beard": {
+     "style": "beard",
+     "color": "gray"
     },
     "outfit": {
      "kind": "frock",
-     "color": "forest"
+     "color": "charcoal"
     },
-    "scarf": "forest",
+    "cape": "black",
     "legs": "black",
     "feet": "black"
    },

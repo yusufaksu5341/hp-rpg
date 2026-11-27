@@ -112,7 +112,7 @@ export const en = {
   'house.ravenclaw': 'Ravenclaw',
   'house.hufflepuff': 'Hufflepuff',
   'prophet.masthead': 'The Daily Prophet',
-  'prophet.dateline': 'Autumn 1977 · Price: one Knut',
+  'prophet.dateline': 'Spring 1996 · Price: one Knut',
   'map.subtitle': 'Drawn in ink that follows your steps',
   'road.fork': 'The road forks. Which way?',
   'road.onward': 'The road goes on.',
