@@ -89,14 +89,16 @@ export class DiceRoller3D {
 
   private init(): WebGLRenderer {
     if (this.renderer) return this.renderer;
-    const renderer = new WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    // Rendered at low resolution and scaled up without smoothing, to match the pixel art.
+    const renderer = new WebGLRenderer({ antialias: false, alpha: true });
+    renderer.setPixelRatio(0.3);
     renderer.outputColorSpace = SRGBColorSpace;
     Object.assign(renderer.domElement.style, {
       position: 'absolute',
       inset: '0',
       pointerEvents: 'none',
       zIndex: '10',
+      imageRendering: 'pixelated',
     });
     renderer.domElement.setAttribute('aria-hidden', 'true');
     this.host.style.position ||= 'relative';

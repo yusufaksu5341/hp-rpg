@@ -77,12 +77,12 @@ export class Button extends Phaser.GameObjects.Container {
     const y = -this.boxH / 2;
     if (this.variant === 'primary') {
       g.fillStyle(hex(active ? palette.umber : palette.slate), 0.95);
-      g.fillRoundedRect(x, y, this.boxW, this.boxH, 4);
+      g.fillRect(x, y, this.boxW, this.boxH);
       g.lineStyle(2, hex(palette.gold), active ? 1 : 0.7);
-      g.strokeRoundedRect(x, y, this.boxW, this.boxH, 4);
+      g.strokeRect(x, y, this.boxW, this.boxH);
     } else {
       g.fillStyle(hex(palette.slate), active ? 0.75 : 0.35);
-      g.fillRoundedRect(x, y, this.boxW, this.boxH, 4);
+      g.fillRect(x, y, this.boxW, this.boxH);
       if (active) {
         g.fillStyle(hex(palette.gold), 1);
         g.fillRect(x, y + 6, 3, this.boxH - 12);

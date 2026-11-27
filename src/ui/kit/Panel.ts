@@ -12,11 +12,12 @@ export function drawPanel(
 ): void {
   const border = hex(opts.border ?? palette.gold);
   g.fillStyle(hex(palette.night), opts.alpha ?? 0.92);
-  g.fillRoundedRect(x, y, w, h, 6);
-  g.lineStyle(2, border, 0.9);
-  g.strokeRoundedRect(x, y, w, h, 6);
-  g.lineStyle(1, border, 0.35);
-  g.strokeRoundedRect(x + 6, y + 6, w - 12, h - 12, 4);
+  g.fillRect(x, y, w, h);
+  // Chunky pixel frame: a 3px outer line and a 1px inner one.
+  g.lineStyle(3, border, 0.95);
+  g.strokeRect(x, y, w, h);
+  g.lineStyle(1, border, 0.4);
+  g.strokeRect(x + 6, y + 6, w - 12, h - 12);
   g.fillStyle(border, 1);
   for (const [cx, cy] of [
     [x, y],
@@ -24,8 +25,7 @@ export function drawPanel(
     [x, y + h],
     [x + w, y + h],
   ] as const) {
-    g.fillTriangle(cx - 6, cy, cx, cy - 6, cx + 6, cy);
-    g.fillTriangle(cx - 6, cy, cx, cy + 6, cx + 6, cy);
+    g.fillRect(cx - 5, cy - 5, 10, 10);
   }
 }
 

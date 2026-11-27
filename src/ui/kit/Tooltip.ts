@@ -29,8 +29,8 @@ export class Tooltip {
     this.body.setText(c.lines.join('\n'));
     const w = Math.max(this.title.width, this.body.width) + 24;
     const h = 38 + this.body.height + 12;
-    this.bg.clear().fillStyle(hex(palette.ink), 0.96).fillRoundedRect(0, 0, w, h, 4);
-    this.bg.lineStyle(1, hex(palette.gold), 0.8).strokeRoundedRect(0, 0, w, h, 4);
+    this.bg.clear().fillStyle(hex(palette.ink), 0.96).fillRect(0, 0, w, h);
+    this.bg.lineStyle(2, hex(palette.gold), 0.9).strokeRect(0, 0, w, h);
     this.box.setSize(w, h).setVisible(true);
     this.place(x, y);
   }
