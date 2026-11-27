@@ -1,26 +1,31 @@
 import Phaser from 'phaser';
+import { companion } from '../content/companions';
 import type { MapNode } from '../core/state';
 import { advance, getState, setState } from '../game/session';
 import { t } from '../i18n';
 import { enterNode } from '../run/flow';
 import { nextNodes } from '../run/map';
+import { placeName } from '../run/places';
+import { addCharacter } from '../ui/lpc/composer';
+import { Tooltip } from '../ui/kit/Tooltip';
 import { prophetFor, showProphet } from '../ui/kit/Prophet';
 import { drawRunHud } from '../ui/kit/RunHud';
-import { Tooltip } from '../ui/kit/Tooltip';
+import { drawPanel } from '../ui/kit/Panel';
+import { RACES } from '../content/races';
 import { fonts, hex, palette } from '../ui/theme';
 
-const NODE_INK: Record<MapNode['kind'], string> = {
-  battle: palette.mapInk,
-  elite: palette.inkRed,
-  boss: palette.inkRed,
-  event: palette.mapInk,
-  rest: palette.mapInk,
-  shop: palette.mapInk,
-  treasure: palette.mapInk,
-};
+const DANGER: Record<MapNode['kind'], number> = { rest: 0, shop: 0, treasure: 0, event: 1, battle: 2, elite: 3, boss: 4 };
 
-/** The branching road, drawn in ink on old parchment like a charmed map. */
+/**
+ * The road north, Banner Saga style: the party walks across a painting and
+ * reaches a fork. Each signpost names a place, hints at what waits there, and
+ * shows how dangerous it looks. Pick one and the party walks on.
+ */
 export class MapScene extends Phaser.Scene {
+  private walkers: Phaser.GameObjects.Sprite[] = [];
+  private bg!: Phaser.GameObjects.TileSprite;
+  private choosing = true;
+
   constructor() {
     super('Map');
   }
@@ -28,106 +33,116 @@ export class MapScene extends Phaser.Scene {
   create(): void {
     const state = getState();
     const { width, height } = this.scale;
-    const paper = this.add.image(width / 2, height / 2, 'art-parchment').setDepth(-10);
-    paper.setScale(Math.max(width / paper.width, height / paper.height));
-    // Darken the edges a little, like a folded, much-handled map.
-    const edge = this.add.graphics().setDepth(-9);
-    for (let i = 0; i < 10; i++) {
-      edge.lineStyle(14, 0x2a1a0c, 0.05);
-      edge.strokeRect(i * 7, i * 7, width - i * 14, height - i * 14);
-    }
+    this.walkers = [];
+    this.choosing = true;
+
+    // Painted landscape that scrolls slowly while the party walks.
+    this.bg = this.add.tileSprite(0, 0, width, height, 'art-map').setOrigin(0).setDepth(-10);
+    const src = this.textures.get('art-map').getSourceImage() as HTMLImageElement;
+    const scale = Math.max(width / src.width, height / src.height);
+    this.bg.setTileScale(scale, scale);
+    this.add.rectangle(0, 0, width, height, 0x07060b, 0.35).setOrigin(0).setDepth(-9);
+    this.add.rectangle(0, height - 150, width, 150, 0x07060b, 0.55).setOrigin(0).setDepth(-8);
+
     const tooltip = new Tooltip(this);
     drawRunHud(this, state, tooltip);
+    this.drawJourney(state.position?.row ?? -1, state.map.rows);
 
-    const map = state.map;
-    const top = 120;
-    const bottom = height - 44;
-    const left = width / 2 - ((map.cols - 1) * 120) / 2;
-    const pos = (n: { row: number; col: number }): [number, number] => [
-      left + n.col * 120,
-      bottom - (n.row * (bottom - top)) / (map.rows - 1),
+    // The party, walking right along the bottom of the painting.
+    const sized = (race: keyof typeof RACES) => 2.6 * RACES[race].size;
+    const party = [
+      { look: state.player.look, size: sized(state.player.race) },
+      ...state.party.map((c) => ({ look: companion(c.id).look, size: 2.6 * (companion(c.id).size ?? 1) })),
     ];
+    party.forEach((p, i) => {
+      const sprite = addCharacter(this, 250 - i * 95, height - 70, p.look, 'right', p.size).setOrigin(0.5, 0.9);
+      this.walkers.push(sprite);
+    });
+    this.time.delayedCall(50, () => this.walk(true));
+    this.time.delayedCall(1400, () => this.walk(false));
 
-    const here = state.position;
-    const options = nextNodes(map, here);
-    const isOption = (n: MapNode) => options.some((o) => o.row === n.row && o.col === n.col);
-    const visited = state.visited ?? (here ? [[here.row, here.col] as [number, number]] : []);
-    const wasVisited = (n: MapNode) => visited.some(([r, c]) => r === n.row && c === n.col);
-
-    // Dashed ink roads.
-    const g = this.add.graphics();
-    const dashed = (x1: number, y1: number, x2: number, y2: number, color: string, alpha: number, w: number) => {
-      const len = Math.hypot(x2 - x1, y2 - y1);
-      const steps = Math.floor(len / 9);
-      g.lineStyle(w, hex(color), alpha);
-      for (let i = 0; i < steps; i += 2) {
-        const a = i / steps;
-        const b = Math.min(1, (i + 1) / steps);
-        g.lineBetween(x1 + (x2 - x1) * a, y1 + (y2 - y1) * a, x1 + (x2 - x1) * b, y1 + (y2 - y1) * b);
-      }
-    };
-    for (const n of map.nodes) {
-      const [x1, y1] = pos(n);
-      for (const c of n.next) {
-        const [x2, y2] = pos({ row: n.row + 1, col: c });
-        const fromHere = here && n.row === here.row && n.col === here.col;
-        dashed(x1, y1, x2, y2, fromHere ? palette.inkRed : palette.mapInk, fromHere ? 0.85 : 0.35, fromHere ? 3 : 2);
-      }
-    }
-
-    // Footsteps along the road already walked.
-    for (let i = 1; i < visited.length; i++) {
-      const [ax, ay] = pos({ row: visited[i - 1]![0], col: visited[i - 1]![1] });
-      const [bx, by] = pos({ row: visited[i]![0], col: visited[i]![1] });
-      const angle = Phaser.Math.Angle.Between(ax, ay, bx, by) + Math.PI / 2;
-      for (const f of [0.33, 0.66]) {
-        this.add
-          .image(ax + (bx - ax) * f, ay + (by - ay) * f, 'icon-map-steps')
-          .setDisplaySize(20, 20)
-          .setRotation(angle)
-          .setTint(hex(palette.mapInk))
-          .setAlpha(0.8);
-      }
-    }
-
-    // Nodes as inked symbols.
-    for (const n of map.nodes) {
-      const [x, y] = pos(n);
-      const current = here && n.row === here.row && n.col === here.col;
-      const option = isOption(n);
-      const size = n.kind === 'boss' ? 60 : 36;
-      if (current || option) {
-        this.add.circle(x, y, size / 2 + 8).setStrokeStyle(current ? 3 : 2, hex(current ? palette.inkRed : palette.mapInk), current ? 1 : 0.7);
-      }
-      const icon = this.add
-        .image(x, y, `icon-node-${n.kind}`)
-        .setDisplaySize(size, size)
-        .setTint(hex(NODE_INK[n.kind]))
-        .setAlpha(wasVisited(n) && !current ? 0.35 : option || !here ? 0.95 : 0.6);
-      if (option) {
-        this.tweens.add({ targets: icon, scale: icon.scale * 1.15, duration: 650, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
-        icon.setInteractive({ useHandCursor: true }).on('pointerup', () => advance(this, enterNode(getState(), n.row, n.col)));
-      }
-      tooltip.attach(icon, () => ({ title: t(`node.${n.kind}`), lines: [t('map.floor', { n: n.row + 1, total: map.rows })] }));
-    }
-
-    this.add.text(width - 28, 84, t('map.title'), { fontFamily: fonts.hand, fontSize: '34px', color: palette.mapInk }).setOrigin(1, 0);
+    // Signposts for the fork in the road.
+    const options = nextNodes(state.map, state.position);
     this.add
-      .text(width - 28, 126, `${t('map.subtitle')}\n${t('map.floor', { n: (here?.row ?? -1) + 1, total: map.rows })}\n${t('map.choose')}`, {
-        fontFamily: fonts.hand,
-        fontSize: '19px',
-        fontStyle: 'italic',
-        color: palette.mapInk,
-        align: 'right',
-        lineSpacing: 4,
-      })
-      .setOrigin(1, 0);
+      .text(width / 2, 120, options.length > 1 ? t('road.fork') : t('road.onward'), { fontFamily: fonts.hand, fontSize: '30px', color: palette.bone, stroke: palette.ink, strokeThickness: 4 })
+      .setOrigin(0.5);
+    const cardW = 290;
+    const gap = 30;
+    const total = options.length * cardW + (options.length - 1) * gap;
+    options.forEach((node, i) => this.signpost(node, width / 2 - total / 2 + i * (cardW + gap), 170, cardW, state.seed, tooltip));
 
-    // Now and then, an owl brings the Daily Prophet.
     const news = prophetFor(state);
     if (news) {
       setState({ ...state, flags: { ...state.flags, [news.flag]: news.id } });
-      showProphet(this, news);
+      this.time.delayedCall(900, () => void showProphet(this, news));
     }
+  }
+
+  update(_t: number, dt: number): void {
+    if (this.walkers.some((w) => w.anims.isPlaying && w.anims.currentAnim?.key.includes('walk'))) {
+      this.bg.tilePositionX += dt * 0.03;
+    }
+  }
+
+  private walk(on: boolean): void {
+    for (const w of this.walkers) {
+      const key = w.getData('lpcKey') as string | undefined;
+      if (key) w.play(on ? `${key}-walk-right` : `${key}-idle-right`, true);
+    }
+  }
+
+  /** Twelve stones along the top: where you have been, where you are, and the boss at the end. */
+  private drawJourney(row: number, rows: number): void {
+    const { width } = this.scale;
+    const left = width / 2 - 330;
+    const g = this.add.graphics();
+    g.lineStyle(2, hex(palette.gold), 0.5).lineBetween(left, 92, left + 660, 92);
+    for (let r = 0; r < rows; r++) {
+      const x = left + (r * 660) / (rows - 1);
+      const done = r <= row;
+      const boss = r === rows - 1;
+      g.fillStyle(hex(boss ? palette.critFailure : done ? palette.goldBright : palette.slate), 1);
+      g.fillCircle(x, 92, boss ? 9 : r === row ? 8 : 5);
+      if (r === row) g.lineStyle(2, hex(palette.bone), 1).strokeCircle(x, 92, 12);
+    }
+  }
+
+  private signpost(node: MapNode, x: number, y: number, w: number, seed: number, tooltip: Tooltip): void {
+    const h = 300;
+    const g = this.add.graphics();
+    const draw = (hover: boolean) => {
+      g.clear();
+      // A wooden sign on a post.
+      g.fillStyle(hex(palette.umber), 1).fillRect(x + w / 2 - 8, y + h - 10, 16, 60);
+      drawPanel(g, x, y, w, h, { alpha: 0.95, border: hover ? palette.goldBright : palette.gold });
+    };
+    draw(false);
+    const place = placeName(node, seed);
+    this.add.image(x + w / 2, y + 62, `icon-node-${node.kind}`).setDisplaySize(64, 64).setTint(hex(node.kind === 'elite' || node.kind === 'boss' ? palette.critFailure : palette.parchment));
+    this.add.text(x + w / 2, y + 112, place, { fontFamily: fonts.hand, fontSize: '25px', color: palette.goldBright, align: 'center', wordWrap: { width: w - 30 } }).setOrigin(0.5, 0);
+    this.add.text(x + w / 2, y + 170, t(`road.hint.${node.kind}`), { fontFamily: fonts.body, fontSize: '18px', color: palette.bone, align: 'center', wordWrap: { width: w - 36 }, fontStyle: 'italic' }).setOrigin(0.5, 0);
+    // Danger: up to four skulls.
+    const danger = DANGER[node.kind];
+    for (let i = 0; i < 4; i++) {
+      this.add.image(x + w / 2 - 45 + i * 30, y + h - 34, 'icon-spell-skull').setDisplaySize(22, 22).setTint(hex(i < danger ? palette.critFailure : palette.slate)).setAlpha(i < danger ? 1 : 0.5);
+    }
+    const zone = this.add.zone(x, y, w, h).setOrigin(0).setInteractive({ useHandCursor: true });
+    zone.on('pointerover', () => draw(true)).on('pointerout', () => draw(false)).on('pointerup', () => this.choose(node));
+    tooltip.attach(zone, () => ({ title: `${place} · ${t(`node.${node.kind}`)}`, lines: [t('map.floor', { n: node.row + 1, total: getState().map.rows })] }));
+  }
+
+  /** Walk off the right edge of the screen, then step into the chosen place. */
+  private choose(node: MapNode): void {
+    if (!this.choosing) return;
+    this.choosing = false;
+    this.walk(true);
+    this.tweens.add({
+      targets: this.walkers,
+      x: `+=${this.scale.width}`,
+      duration: 1600,
+      ease: 'Linear',
+      onComplete: () => advance(this, enterNode(getState(), node.row, node.col)),
+    });
+    this.cameras.main.fadeOut(1500, 7, 6, 11);
   }
 }

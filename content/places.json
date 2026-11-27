@@ -1,0 +1,9 @@
+{
+  "battle": ["Mould-on-the-Wold", "Little Hangleton", "Upper Flagley", "Tinworth Lanes", "Hangleton Moor", "Black Tarn Crossing"],
+  "elite": ["The Riddle House", "Gaunt Shack", "Malfoy Manor Road", "Knockturn Alley"],
+  "event": ["Hogsmeade", "Godric's Hollow", "Ottery St Catchpole", "Leaky Cauldron Road", "Stoatshead Hill"],
+  "rest": ["Hagrid's Hut", "The Burrow Orchard", "A Muggle Barn", "The Hog's Head"],
+  "shop": ["Diagon Alley Stall", "Zonko's Cart", "Knockturn Pedlar"],
+  "treasure": ["Fallen Auror's Camp", "Abandoned Order Safehouse", "Ruined Gringotts Vault"],
+  "boss": ["Lestrange Hideout"]
+}
