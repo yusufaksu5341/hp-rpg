@@ -38,9 +38,9 @@ export function drawBackdrop(scene: Phaser.Scene, id: string, existing?: Phaser.
   }
   if (def.moon) {
     g.fillStyle(hex(def.moon), 0.12);
-    g.fillCircle(w * 0.78, h * 0.2, 90);
+    g.fillCircle(w * 0.86, h * 0.36, 90);
     g.fillStyle(hex(def.moon), 0.9);
-    g.fillCircle(w * 0.78, h * 0.2, 42);
+    g.fillCircle(w * 0.86, h * 0.36, 42);
   }
   def.hills.forEach((color, i) => {
     if (def.castle && i === 1) {

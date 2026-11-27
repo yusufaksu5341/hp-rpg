@@ -3,6 +3,7 @@ import { BattleScene } from './scenes/BattleScene';
 import { RaceSelectScene } from './scenes/RaceSelectScene';
 import { StoryScene } from './scenes/StoryScene';
 import { TitleScene } from './scenes/TitleScene';
+import { installDisplayCaps } from './ui/displayCaps';
 import { palette } from './ui/theme';
 
 export const GAME_WIDTH = 1280;
@@ -16,7 +17,8 @@ async function start(): Promise<void> {
     document.fonts.load('italic 400 20px "EB Garamond"'),
   ]);
   document.documentElement.lang = (await import('./i18n')).i18n.locale;
-  new Phaser.Game({
+  installDisplayCaps();
+  const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent: 'game',
     width: GAME_WIDTH,
@@ -28,6 +30,8 @@ async function start(): Promise<void> {
     },
     scene: [TitleScene, RaceSelectScene, StoryScene, BattleScene],
   });
+  // Dev-only handle for debugging in the browser console; stripped from production builds.
+  if (import.meta.env.DEV) (window as unknown as { __game: Phaser.Game }).__game = game;
 }
 
 void start();

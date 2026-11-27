@@ -88,7 +88,8 @@ export class RaceSelectScene extends Phaser.Scene {
       });
     }
     this.detailName.setText(t(`race.${id}.name`));
-    this.detailFate.setText(t(`race.${id}.fate`));
+    // Long names wrap to two lines; keep the fate text below them.
+    this.detailFate.setY(this.detailName.y + this.detailName.height + 14).setText(t(`race.${id}.fate`));
     const skills = RACES[id].proficiencies.map((s) => t(`skill.${s}`)).join(', ');
     this.detailSkills.setText(t('race.proficient', { skills }));
   }
