@@ -53,7 +53,7 @@ function bestAction(s: BattleState, u: Unit, rng: Rng): { state: BattleState; ev
 /** Longest reach this unit has right now (basic attack or any ready offensive spell). */
 function reach(u: Unit): number {
   const spells = (u.spells ?? [])
-    .filter((id) => !(u.cooldowns[id] > 0) && spell(id).target === 'enemy')
+    .filter((id) => !((u.cooldowns[id] ?? 0) > 0) && spell(id).target === 'enemy')
     .map((id) => spell(id).range + (u.mods?.range ?? 0));
   return Math.max(u.statuses.disarmed ? 0 : u.range, ...spells, 1);
 }
