@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SaveSystem, type KeyValueStorage } from '../../src/core/save';
-import { SAVE_VERSION, createNewGame } from '../../src/core/state';
+import { SAVE_VERSION } from '../../src/core/state';
+import { newGame } from '../helpers';
 
 class MemoryStorage implements KeyValueStorage {
   data = new Map<string, string>();
@@ -15,7 +16,7 @@ class MemoryStorage implements KeyValueStorage {
   }
 }
 
-const game = () => createNewGame({ name: 'Elara', race: 'human_wizard', seed: 9, now: 500 });
+const game = () => newGame({ name: 'Elara', race: 'human_wizard', seed: 9, now: 500 });
 
 describe('SaveSystem', () => {
   it('round-trips a game through a slot', () => {
@@ -56,21 +57,21 @@ describe('SaveSystem', () => {
     const storage = new MemoryStorage();
     const saves = new SaveSystem(storage, {
       migrations: {
-        // v0 saves had no factions field.
-        0: (old) => ({ ...(old as object), version: 1, factions: {} }),
+        // Pretend v1 saves had no factions field.
+        1: (old) => ({ ...(old as object), version: 2, factions: {} }),
       },
     });
-    const { factions: _drop, ...v0 } = { ...game(), version: 0 };
-    storage.setItem(saves.keyFor(2), JSON.stringify({ version: 0, savedAt: 0, state: v0 }));
+    const { factions: _drop, ...v1 } = { ...game(), version: 1 };
+    storage.setItem(saves.keyFor(2), JSON.stringify({ version: 1, savedAt: 0, state: v1 }));
     const result = saves.load(2);
     expect(result.ok && result.state.factions).toEqual({});
-    expect(result.ok && result.state.version).toBe(1);
+    expect(result.ok && result.state.version).toBe(2);
   });
 
   it('reports a missing migration as corrupt', () => {
     const storage = new MemoryStorage();
     const saves = new SaveSystem(storage, { migrations: {} });
-    storage.setItem(saves.keyFor(2), JSON.stringify({ version: 0, savedAt: 0, state: game() }));
+    storage.setItem(saves.keyFor(2), JSON.stringify({ version: 1, savedAt: 0, state: game() }));
     expect(saves.load(2)).toEqual({ ok: false, reason: 'corrupt' });
   });
 
@@ -87,7 +88,9 @@ describe('SaveSystem', () => {
     saves.save('auto', game());
     const list = saves.list();
     expect(list.map((s) => s.slot)).toEqual(['auto', 1, 2, 3]);
-    expect(list[0]).toEqual({ slot: 'auto', empty: false, savedAt: 42, name: 'Elara', chapter: 'origin' });
+    expect(list[0]).toEqual({
+      slot: 'auto', empty: false, savedAt: 42, name: 'Elara', race: 'human_wizard', floor: 0, status: 'active',
+    });
     expect(list[1]).toEqual({ slot: 1, empty: true });
   });
 

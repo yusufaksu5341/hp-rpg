@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { SKILLS, isSkillId, skillModifier } from '../../src/core/skills';
-import { createNewGame } from '../../src/core/state';
+import { newGame } from '../helpers';
 
 describe('skills', () => {
-  const base = createNewGame({ name: 'A', race: 'goblin', seed: 1, now: 0 }).player;
+  const base = newGame({ name: 'A', race: 'goblin', seed: 1, now: 0 }).player;
 
   it('maps every skill to a valid ability', () => {
     for (const ability of Object.values(SKILLS)) {

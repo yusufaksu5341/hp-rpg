@@ -1,5 +1,5 @@
 /** Bump when the shape of GameState changes, and add a migration in save.ts. */
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 export const RACE_IDS = [
   'human_wizard',
@@ -15,6 +15,20 @@ export const ABILITY_IDS = ['str', 'dex', 'con', 'int', 'wis', 'cha'] as const;
 export type AbilityId = (typeof ABILITY_IDS)[number];
 export type Abilities = Record<AbilityId, number>;
 
+/** DiceBear "adventurer" options picked in the character creator. */
+export interface Avatar {
+  seed: string;
+  skinColor: string;
+  hair: string;
+  hairColor: string;
+  eyes: string;
+  eyebrows: string;
+  mouth: string;
+  glasses: string | null;
+  earrings: string | null;
+  features: string | null;
+}
+
 export interface Character {
   id: string;
   name: string;
@@ -23,40 +37,62 @@ export interface Character {
   abilities: Abilities;
   /** Skill ids the character adds their proficiency bonus to. */
   proficiencies: string[];
+  avatar: Avatar;
 }
 
+/** A companion who joined during this run. Fights next to the player. */
 export interface Companion extends Character {
-  /** 0..100; low loyalty can lead to leaving or betrayal. */
-  loyalty: number;
-  injuredDays: number;
+  hp: number;
+  maxHp: number;
+  spells: string[];
 }
-
-export interface Resources {
-  supplies: number;
-  galleons: number;
-  /** -10..10, feeds combat bonuses and penalties. */
-  morale: number;
-  renown: number;
-}
-export type ResourceKey = keyof Resources;
 
 export type FlagValue = boolean | number | string;
 
+export type NodeKind = 'battle' | 'elite' | 'event' | 'rest' | 'shop' | 'treasure' | 'boss';
+
+export interface MapNode {
+  row: number;
+  col: number;
+  kind: NodeKind;
+  /** Columns on row + 1 this node connects to. */
+  next: number[];
+}
+
+export interface RunMap {
+  rows: number;
+  cols: number;
+  nodes: MapNode[];
+}
+
+export type RunStatus = 'active' | 'won' | 'dead';
+
+/** Everything about the current run. A new run starts a new GameState. */
 export interface GameState {
   version: number;
   seed: number;
   /** Current Rng state; restored on load so rerolling by reloading is impossible. */
   rngState: number;
-  player: Character;
-  party: Companion[];
-  resources: Resources;
-  flags: Record<string, FlagValue>;
-  /** Standing with each faction, e.g. { ministry: 10 }. */
-  factions: Record<string, number>;
-  chapter: string;
   createdAt: number;
-  /** Serialised Ink state for the current chapter, if one is in progress. */
+  player: Character;
+  hp: number;
+  maxHp: number;
+  galleons: number;
+  /** Spell ids known this run, in the order learned. */
+  spells: string[];
+  /** Boon ids (passive bonuses) held this run, including the race's innate one. */
+  boons: string[];
+  party: Companion[];
+  flags: Record<string, FlagValue>;
+  factions: Record<string, number>;
+  map: RunMap;
+  /** Node the player stands on; null before the first step. */
+  position: { row: number; col: number } | null;
+  status: RunStatus;
+  /** Serialised Ink state while an event is in progress. */
   storyState?: string;
+  /** Event knot in progress, if any. */
+  eventId?: string;
 }
 
 export function abilityModifier(score: number): number {
@@ -69,28 +105,47 @@ export function proficiencyBonus(level: number): number {
 
 export const BASE_ABILITIES: Abilities = { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 };
 
-const STARTING_RESOURCES: Resources = { supplies: 20, galleons: 10, morale: 0, renown: 0 };
-
 export function isRaceId(value: unknown): value is RaceId {
   return typeof value === 'string' && (RACE_IDS as readonly string[]).includes(value);
 }
+
+export const DEFAULT_AVATAR: Avatar = {
+  seed: 'default',
+  skinColor: 'f2d3b1',
+  hair: 'short01',
+  hairColor: '562306',
+  eyes: 'variant01',
+  eyebrows: 'variant01',
+  mouth: 'variant01',
+  glasses: null,
+  earrings: null,
+  features: null,
+};
 
 export function createNewGame(opts: {
   name: string;
   race: RaceId;
   seed: number;
   now: number;
+  map: RunMap;
   abilities?: Abilities;
   proficiencies?: string[];
   factions?: Record<string, number>;
+  avatar?: Avatar;
+  maxHp?: number;
+  galleons?: number;
+  spells?: string[];
+  boons?: string[];
 }): GameState {
   const name = opts.name.trim();
   if (!name) throw new Error('Character name must not be empty');
   if (!isRaceId(opts.race)) throw new Error(`Unknown race: ${String(opts.race)}`);
+  const maxHp = opts.maxHp ?? 20;
   return {
     version: SAVE_VERSION,
     seed: opts.seed >>> 0,
     rngState: opts.seed >>> 0,
+    createdAt: opts.now,
     player: {
       id: 'player',
       name,
@@ -98,25 +153,33 @@ export function createNewGame(opts: {
       level: 1,
       abilities: { ...(opts.abilities ?? BASE_ABILITIES) },
       proficiencies: [...(opts.proficiencies ?? [])],
+      avatar: { ...(opts.avatar ?? DEFAULT_AVATAR) },
     },
+    hp: maxHp,
+    maxHp,
+    galleons: opts.galleons ?? 0,
+    spells: [...(opts.spells ?? [])],
+    boons: [...(opts.boons ?? [])],
     party: [],
-    resources: { ...STARTING_RESOURCES },
     flags: {},
     factions: { ...(opts.factions ?? {}) },
-    chapter: 'origin',
-    createdAt: opts.now,
+    map: opts.map,
+    position: null,
+    status: 'active',
   };
 }
 
-const RESOURCE_LIMITS: Record<ResourceKey, [number, number]> = {
-  supplies: [0, Number.MAX_SAFE_INTEGER],
-  galleons: [0, Number.MAX_SAFE_INTEGER],
-  morale: [-10, 10],
-  renown: [0, Number.MAX_SAFE_INTEGER],
-};
+export function changeGalleons(state: GameState, delta: number): GameState {
+  return { ...state, galleons: Math.max(0, state.galleons + delta) };
+}
 
-export function changeResource(state: GameState, key: ResourceKey, delta: number): GameState {
-  const [min, max] = RESOURCE_LIMITS[key];
-  const value = Math.min(max, Math.max(min, state.resources[key] + delta));
-  return { ...state, resources: { ...state.resources, [key]: value } };
+/** Positive heals, negative hurts. Hitting 0 ends the run. */
+export function changeHp(state: GameState, delta: number): GameState {
+  const hp = Math.min(state.maxHp, Math.max(0, state.hp + delta));
+  return { ...state, hp, status: hp === 0 ? 'dead' : state.status };
+}
+
+export function changeMaxHp(state: GameState, delta: number): GameState {
+  const maxHp = Math.max(1, state.maxHp + delta);
+  return { ...state, maxHp, hp: Math.min(maxHp, Math.max(1, state.hp + Math.max(0, delta))) };
 }

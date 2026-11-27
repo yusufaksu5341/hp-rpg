@@ -21,7 +21,7 @@ export type SaveResult = { ok: true } | { ok: false; reason: 'storage_error' };
 
 export type SlotInfo =
   | { slot: SlotId; empty: true }
-  | { slot: SlotId; empty: false; savedAt: number; name: string; chapter: string };
+  | { slot: SlotId; empty: false; savedAt: number; name: string; race: string; floor: number; status: string };
 
 interface Envelope {
   version: number;
@@ -81,7 +81,15 @@ export class SaveSystem {
       const loaded = this.readEnvelope(slot);
       if (!loaded.ok || !isGameState(loaded.envelope.state)) return { slot, empty: true };
       const { savedAt, state } = loaded.envelope;
-      return { slot, empty: false, savedAt, name: state.player.name, chapter: state.chapter };
+      return {
+        slot,
+        empty: false,
+        savedAt,
+        name: state.player.name,
+        race: state.player.race,
+        floor: state.position ? state.position.row + 1 : 0,
+        status: state.status,
+      };
     });
   }
 
@@ -125,21 +133,26 @@ function isEnvelope(v: unknown): v is Envelope {
 /** Structural check: enough to trust the fields the game reads first. */
 function isGameState(v: unknown): v is GameState {
   if (!isObject(v)) return false;
-  const { player, resources } = v;
+  const { player, map } = v;
   return (
     v.version === SAVE_VERSION &&
     typeof v.seed === 'number' &&
     typeof v.rngState === 'number' &&
-    typeof v.chapter === 'string' &&
+    typeof v.hp === 'number' &&
+    typeof v.maxHp === 'number' &&
+    typeof v.galleons === 'number' &&
+    Array.isArray(v.spells) &&
+    Array.isArray(v.boons) &&
     Array.isArray(v.party) &&
+    ['active', 'won', 'dead'].includes(v.status as string) &&
     isObject(v.flags) &&
     isObject(v.factions) &&
+    isObject(map) &&
+    Array.isArray(map.nodes) &&
     isObject(player) &&
     typeof player.name === 'string' &&
     isRaceId(player.race) &&
     isObject(player.abilities) &&
-    isObject(resources) &&
-    ['supplies', 'galleons', 'morale', 'renown'].every((k) => typeof resources[k] === 'number')
+    isObject(player.avatar)
   );
 }
-
