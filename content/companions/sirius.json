@@ -1,0 +1,48 @@
+{
+ "id": "sirius",
+ "race": "human_wizard",
+ "name": {
+  "en": "Sirius Black",
+  "tr": "Sirius Black"
+ },
+ "role": {
+  "en": "Seventh-year Gryffindor and reckless duellist. Laughs when the curses start flying.",
+  "tr": "Yedinci sınıf Gryffindor ve pervasız bir düellocu. Lanetler uçuşmaya başlayınca güler."
+ },
+ "maxHp": 18,
+ "ac": 13,
+ "move": 4,
+ "attackBonus": 5,
+ "damage": "1d6+2",
+ "range": 4,
+ "spellAttack": 6,
+ "saveDc": 13,
+ "saves": {
+  "str": 1,
+  "dex": 3,
+  "con": 1,
+  "int": 1,
+  "wis": 0,
+  "cha": 2
+ },
+ "spells": [
+  "stupefy",
+  "expelliarmus"
+ ],
+ "look": {
+  "body": "male",
+  "skin": "light",
+  "head": "human_male",
+  "hair": {
+   "style": "long_straight",
+   "color": "black"
+  },
+  "outfit": {
+   "kind": "frock",
+   "color": "black"
+  },
+  "scarf": "maroon",
+  "legs": "black",
+  "feet": "black"
+ }
+}

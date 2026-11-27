@@ -1,5 +1,5 @@
 import type { UnitSpec } from '../combat/battle';
-import type { Avatar, RaceId } from '../core/state';
+import type { Look, RaceId } from '../core/state';
 import { isRaceId } from '../core/state';
 import type { Locale } from '../i18n/i18n';
 import { SPELLS } from './spells';
@@ -14,7 +14,8 @@ export interface CompanionDef
   name: Localized;
   role: Localized;
   spells: string[];
-  avatar: Avatar;
+  look: Look;
+  size?: number;
 }
 
 export function parseCompanion(raw: unknown): CompanionDef {
@@ -22,7 +23,7 @@ export function parseCompanion(raw: unknown): CompanionDef {
   if (!c.id || !isRaceId(c.race)) throw new Error(`Companion ${c.id}: bad id or race`);
   if (!(c.maxHp > 0) || !(c.ac > 0) || !(c.move > 0)) throw new Error(`Companion ${c.id}: bad stats`);
   for (const s of c.spells) if (!SPELLS[s]) throw new Error(`Companion ${c.id}: unknown spell ${s}`);
-  if (!c.avatar?.skinColor) throw new Error(`Companion ${c.id}: missing avatar`);
+  if (!c.look?.head) throw new Error(`Companion ${c.id}: missing look`);
   return c;
 }
 

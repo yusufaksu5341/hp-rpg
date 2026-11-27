@@ -1,0 +1,51 @@
+{
+ "id": "hagrid",
+ "race": "half_giant",
+ "name": {
+  "en": "Rubeus Hagrid",
+  "tr": "Rubeus Hagrid"
+ },
+ "role": {
+  "en": "Keeper of Keys at Hogwarts. Stands in front, takes the hits, and worries about the creatures.",
+  "tr": "Hogwarts'ın Anahtarlar Muhafızı. Önde durur, darbeleri karşılar ve yaratıklar için endişelenir."
+ },
+ "maxHp": 32,
+ "ac": 11,
+ "move": 3,
+ "attackBonus": 5,
+ "damage": "2d6+1",
+ "range": 1,
+ "spellAttack": 3,
+ "saveDc": 11,
+ "saves": {
+  "str": 4,
+  "dex": -1,
+  "con": 4,
+  "int": -1,
+  "wis": 1,
+  "cha": 1
+ },
+ "spells": [
+  "depulso"
+ ],
+ "size": 1.35,
+ "look": {
+  "body": "male",
+  "skin": "taupe",
+  "head": "human_male",
+  "hair": {
+   "style": "curly_long",
+   "color": "black"
+  },
+  "beard": {
+   "style": "beard",
+   "color": "black"
+  },
+  "outfit": {
+   "kind": "frock",
+   "color": "brown"
+  },
+  "legs": "brown",
+  "feet": "brown"
+ }
+}

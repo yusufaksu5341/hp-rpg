@@ -1,0 +1,43 @@
+{
+ "id": "dobby",
+ "race": "house_elf",
+ "name": {
+  "en": "Dobby",
+  "tr": "Dobby"
+ },
+ "role": {
+  "en": "A house-elf of the Malfoys who wants very badly to be free. Fast, fragile, fiercely loyal.",
+  "tr": "Özgür olmayı çok isteyen bir Malfoy ev cini. Hızlı, kırılgan ve çok sadık."
+ },
+ "maxHp": 12,
+ "ac": 14,
+ "move": 5,
+ "attackBonus": 4,
+ "damage": "1d4+2",
+ "range": 4,
+ "spellAttack": 5,
+ "saveDc": 13,
+ "saves": {
+  "str": -2,
+  "dex": 3,
+  "con": 0,
+  "int": 1,
+  "wis": 2,
+  "cha": 0
+ },
+ "spells": [
+  "depulso",
+  "impedimenta"
+ ],
+ "size": 0.75,
+ "look": {
+  "body": "male",
+  "skin": "pale_green",
+  "head": "goblin",
+  "outfit": {
+   "kind": "shirt",
+   "color": "white"
+  },
+  "legs": "tan"
+ }
+}
