@@ -29,6 +29,7 @@ import { advance, getState } from '../game/session';
 import { i18n, t } from '../i18n';
 import { finishBattle } from '../run/flow';
 import { addCharacter, playCast, type Facing } from '../ui/lpc/composer';
+import { castFx, ensureWandTexture } from '../ui/vfx';
 import { paintingBackdrop } from '../ui/Backdrop';
 import { describeSpell } from '../ui/describe';
 import { Button } from '../ui/kit/Button';
@@ -99,6 +100,7 @@ export class BattleScene extends Phaser.Scene {
     const { width, height } = this.scale;
     paintingBackdrop(this, def.tier === 'boss' ? 'boss' : 'battle', 0.5);
     this.tooltip = new Tooltip(this);
+    ensureWandTexture(this);
     this.ox = Math.round((width - def.width * TILE) / 2);
     this.oy = 100;
 
@@ -132,6 +134,45 @@ export class BattleScene extends Phaser.Scene {
     return [this.ox + x * TILE + TILE / 2, this.oy + y * TILE + TILE / 2];
   }
 
+  /** People hold wands; Dementors, Inferi, werewolves and spiders do not. */
+  private holdsWand(u: Unit): boolean {
+    const l = u.look;
+    return !!l && l.body !== 'zombie' && l.body !== 'skeleton' && l.head !== 'wolf';
+  }
+
+  /** World position of the wand tip (or the chest, for creatures without one). */
+  private wandTip(id: string): [number, number] {
+    const c = this.tokens.get(id)!;
+    const wand = c.getData('wand') as Phaser.GameObjects.Image | undefined;
+    if (!wand) return [c.x, c.y - 20];
+    const len = wand.displayHeight;
+    const a = Phaser.Math.DegToRad(wand.angle);
+    return [c.x + wand.x + Math.sin(a) * len, c.y + wand.y - Math.cos(a) * len];
+  }
+
+  /** Flick the wand forward and back while the body plays its cast animation. */
+  private swingWand(id: string): void {
+    const c = this.tokens.get(id);
+    const wand = c?.getData('wand') as Phaser.GameObjects.Image | undefined;
+    if (!wand) return;
+    const base = wand.angle;
+    const dir = Math.sign(base) || 1;
+    this.tweens.add({ targets: wand, angle: base + dir * 35, duration: 120, yoyo: true, ease: 'Quad.Out' });
+    const [tx, ty] = this.wandTip(id);
+    const glow = this.add.circle(tx, ty, 6, 0xffffff, 0.9).setDepth(61);
+    this.tweens.add({ targets: glow, scale: 2.2, alpha: 0, duration: 300, onComplete: () => glow.destroy() });
+  }
+
+  /** Body animation, wand flick and the spell's own effect flying to the target. */
+  private async castVisual(actorId: string, targetId: string, effect: string): Promise<void> {
+    const body = this.animateCast(actorId);
+    this.swingWand(actorId);
+    await new Promise((r) => this.time.delayedCall(150, r));
+    const t = this.tokens.get(targetId)!;
+    await castFx(this, effect, this.wandTip(actorId), [t.x, t.y - 22], t);
+    await body;
+  }
+
   private facing(u: Unit): Facing {
     return u.side === 'player' ? 'right' : 'left';
   }
@@ -146,6 +187,14 @@ export class BattleScene extends Phaser.Scene {
       const sprite = addCharacter(this, 0, 0, u.look, this.facing(u), 1.45 * (u.size ?? 1)).setOrigin(0.5, 0.78);
       c.add(sprite);
       c.setData('sprite', sprite);
+      if (this.holdsWand(u)) {
+        // A wand in the leading hand, tilted forward.
+        const scale = 1.45 * (u.size ?? 1);
+        const dir = this.facing(u) === 'right' ? 1 : -1;
+        const wand = this.add.image(dir * 8 * scale, -7 * scale, 'fx-wand').setOrigin(0.5, 1).setScale(scale * 1.4).setAngle(dir * 55);
+        c.add(wand);
+        c.setData('wand', wand);
+      }
     } else {
       c.add(this.add.image(0, 0, `icon-${u.icon ?? 'foe-hood'}`).setDisplaySize(52, 52).setTint(hex(palette.failure)));
     }
@@ -484,7 +533,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private async playAttack(o: AttackOutcome): Promise<void> {
-    await this.animateCast(o.attackerId);
+    await this.castVisual(o.attackerId, o.targetId, 'strike');
     const target = this.unit(o.targetId);
     this.updateToken({ ...target, hp: Math.max(0, target.hp - o.damage) });
     this.flinch(o.targetId);
@@ -497,7 +546,7 @@ export class BattleScene extends Phaser.Scene {
     const target = this.unit(o.targetId);
     const name = spellName(o.spellId, i18n.locale);
     const def = spell(o.spellId);
-    await this.animateCast(o.casterId);
+    await this.castVisual(o.casterId, o.targetId, o.spellId);
     if (o.check && def.kind !== 'save') {
       const verdict = o.landed ? (o.check.outcome === 'critical_success' ? t('battle.critHit') : t('battle.hit')) : t('battle.miss');
       await showDiceRoll(this, t('battle.castTitle', { caster: c.name, spell: name }), o.check, (c.spellAttack ?? 0) + (target.mods?.enemyAttack ?? 0), verdict, 'ac', this.verdictColor(o.landed, c));
