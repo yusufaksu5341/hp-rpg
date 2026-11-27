@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { getState, saves } from '../game/session';
+import { getState, go, saves } from '../game/session';
 import { t } from '../i18n';
 import { paintingBackdrop } from '../ui/Backdrop';
 import { avatarTexture } from '../ui/avatar';
@@ -29,7 +29,7 @@ export class RunEndScene extends Phaser.Scene {
       .setOrigin(0.5);
     new Button(this, width / 2, height - 120, t('end.again'), () => {
       saves.delete('auto');
-      this.scene.start('Title');
+      go(this, 'Title');
     }, { width: 300 });
   }
 }

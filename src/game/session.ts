@@ -60,8 +60,17 @@ export function sceneFor(state: GameState): string {
   }
 }
 
+/**
+ * Start a scene with fresh data. Phaser keeps a scene's previous start data
+ * when none is given, which once made a map battle reuse an event battle's
+ * encounter, so every switch goes through here with explicit data.
+ */
+export function go(scene: Phaser.Scene, key: string, data: object = {}): void {
+  scene.scene.start(key, data);
+}
+
 /** Save `next` and switch to the scene that should show it. */
 export function advance(scene: Phaser.Scene, next: GameState): void {
   setState(next);
-  scene.scene.start(sceneFor(next));
+  go(scene, sceneFor(next));
 }

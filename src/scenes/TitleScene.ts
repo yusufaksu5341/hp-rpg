@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { continueGame, hasActiveRun, savesArePersistent, sceneFor } from '../game/session';
+import { continueGame, go, hasActiveRun, savesArePersistent, sceneFor } from '../game/session';
 import { cycleLocale, i18n, t } from '../i18n';
 import { paintingBackdrop } from '../ui/Backdrop';
 import { Button } from '../ui/kit/Button';
@@ -29,11 +29,11 @@ export class TitleScene extends Phaser.Scene {
     if (hasActiveRun()) {
       new Button(this, width / 2, y, t('menu.continue'), () => {
         const state = continueGame();
-        if (state) this.scene.start(sceneFor(state));
+        if (state) go(this, sceneFor(state));
       }, { width: 280 });
       y += 70;
     }
-    new Button(this, width / 2, y, t('menu.newRun'), () => this.scene.start('Creator'), { width: 280 });
+    new Button(this, width / 2, y, t('menu.newRun'), () => go(this, 'Creator'), { width: 280 });
 
     if (!savesArePersistent) {
       this.add
