@@ -13,6 +13,10 @@ export const en = {
   'outcome.failure': 'Failure',
   'outcome.critical_failure': 'Critical failure!',
   'skill.charms': 'Charms',
+  'ui.continue': 'Click to continue',
+  'dice.maths': 'Rolled {natural} {sign} {mod} = {total}   vs   DC {dc}',
+  'dice.checkTitle': '{skill} check',
+  'choice.badge': '{skill} · DC {dc} · {chance}% chance',
 } as const;
 
 export type StringKey = keyof typeof en;

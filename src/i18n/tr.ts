@@ -13,4 +13,8 @@ export const tr: Partial<Record<StringKey, string>> = {
   'outcome.failure': 'Başarısız',
   'outcome.critical_failure': 'Kritik başarısızlık!',
   'skill.charms': 'Tılsımlar',
+  'ui.continue': 'Devam etmek için tıkla',
+  'dice.maths': 'Zar {natural} {sign} {mod} = {total}   vs   DC {dc}',
+  'dice.checkTitle': '{skill} kontrolü',
+  'choice.badge': '{skill} · DC {dc} · şans %{chance}',
 };
