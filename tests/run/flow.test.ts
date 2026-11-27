@@ -26,7 +26,7 @@ describe('run flow', () => {
   });
 
   it('winning gives gold and three spell choices; claiming applies them once', () => {
-    const won = finishBattle(at('battle'), 'won', 12);
+    const won = finishBattle(at('battle'), 'won', { player: 12 });
     expect(won.hp).toBe(12);
     const p = won.pending;
     expect(p?.type).toBe('reward');
@@ -42,13 +42,13 @@ describe('run flow', () => {
 
   it('rewards are fixed once rolled (reloading cannot reroll them)', () => {
     const s = at('elite');
-    expect(finishBattle(s, 'won', 10).pending).toEqual(finishBattle(s, 'won', 10).pending);
-    expect(finishBattle(s, 'won', 10).pending).toMatchObject({ tier: 'elite' });
+    expect(finishBattle(s, 'won', { player: 10 }).pending).toEqual(finishBattle(s, 'won', { player: 10 }).pending);
+    expect(finishBattle(s, 'won', { player: 10 }).pending).toMatchObject({ tier: 'elite' });
   });
 
   it('losing ends the run; beating the boss wins it', () => {
-    expect(finishBattle(at('battle'), 'lost', 0).status).toBe('dead');
-    const boss = finishBattle(at('boss'), 'won', 5);
+    expect(finishBattle(at('battle'), 'lost', { player: 0 }).status).toBe('dead');
+    const boss = finishBattle(at('boss'), 'won', { player: 5 });
     expect(claimReward(boss, null).status).toBe('won');
   });
 

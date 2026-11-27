@@ -1,9 +1,11 @@
 import { totalMods } from '../content/boons';
+import { companion } from '../content/companions';
 import { RACES } from '../content/races';
 import { SPELLS } from '../content/spells';
 import type { Rng } from '../core/rng';
 import { ABILITY_IDS, abilityModifier, proficiencyBonus, type GameState } from '../core/state';
 import type { Locale } from '../i18n/i18n';
+import { companionUnitId } from '../run/party';
 import { createBattle, type BattleState, type UnitSpec } from './battle';
 
 type LocalName = Partial<Record<Locale, string>> & { en: string };
@@ -59,15 +61,57 @@ export function playerUnit(state: GameState, x: number, y: number): UnitSpec & {
   };
 }
 
+/** Free tiles around the player's start, nearest first, for companions to stand on. */
+function startTiles(def: EncounterDef): [number, number][] {
+  const [px, py] = def.playerStart;
+  const taken = new Set([...def.blocked.map(([x, y]) => `${x},${y}`), ...def.enemies.map((u) => `${u.x},${u.y}`), `${px},${py}`]);
+  const out: [number, number][] = [];
+  for (let d = 1; d <= 3; d++) {
+    for (const [dx, dy] of [[0, -d], [0, d], [-d, 0], [-d, -d], [-d, d], [d, 0]] as const) {
+      const x = px + dx;
+      const y = py + dy;
+      if (x < 0 || y < 0 || x >= def.width || y >= def.height || taken.has(`${x},${y}`)) continue;
+      taken.add(`${x},${y}`);
+      out.push([x, y]);
+    }
+  }
+  return out;
+}
+
 export function buildBattle(def: EncounterDef, state: GameState, locale: Locale): BattleState {
   const name = (n: LocalName) => n[locale] ?? n.en;
   const [px, py] = def.playerStart;
+  const tiles = startTiles(def);
+  const allies: UnitSpec[] = state.party.map((c, i) => {
+    const d = companion(c.id);
+    const [x, y] = tiles[i]!;
+    return {
+      id: companionUnitId(c.id),
+      name: name(d.name),
+      side: 'player',
+      x,
+      y,
+      maxHp: c.maxHp,
+      hp: c.hp,
+      ac: d.ac,
+      move: d.move,
+      attackBonus: d.attackBonus,
+      damage: d.damage,
+      range: d.range,
+      spells: [...d.spells],
+      spellAttack: d.spellAttack,
+      saveDc: d.saveDc,
+      saves: d.saves,
+      avatar: d.avatar,
+    };
+  });
   return createBattle({
     width: def.width,
     height: def.height,
     blocked: def.blocked,
     units: [
       playerUnit(state, px, py),
+      ...allies,
       ...def.enemies.map((u) => ({ ...u, name: name(u.name), side: 'enemy' as const })),
     ],
   });

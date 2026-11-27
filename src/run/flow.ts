@@ -4,6 +4,7 @@ import { spell } from '../content/spells';
 import { changeGalleons, changeHp, type GameState, type Pending } from '../core/state';
 import { chooseEvent, markSeen } from './events';
 import { nodeAt } from './map';
+import { applyBattleHp } from './party';
 import {
   BOON_PRICE,
   POTION_PRICE,
@@ -55,18 +56,22 @@ export function enterNode(state: GameState, row: number, col: number): GameState
   return { ...marked, pending };
 }
 
-/** Apply a battle result from a map node. Wins lead to a reward screen. */
-export function finishBattle(state: GameState, result: 'won' | 'lost', playerHp: number): GameState {
+/**
+ * Apply a battle result from a map node. `hp` maps battle unit ids
+ * ('player', 'companion:<id>') to HP left. Wins lead to a reward screen.
+ */
+export function finishBattle(state: GameState, result: 'won' | 'lost', hp: Record<string, number>): GameState {
   const p = state.pending;
   if (p?.type !== 'battle') throw new Error('No battle in progress');
   if (result === 'lost') return { ...state, hp: 0, status: 'dead', pending: undefined };
-  const after = afterBattle(state, playerHp);
+  const { state: withParty, fallen } = applyBattleHp(state, hp);
+  const after = afterBattle(withParty, hp.player ?? state.hp);
   const { state: s, value } = withRng(after, (rng) => ({
     gold: battleGold(rng, p.tier),
     spells: spellChoices(after, rng, 3).map((x) => x.id),
     boon: p.tier === 'battle' ? null : randomBoon(after, rng),
   }));
-  return { ...s, pending: { type: 'reward', tier: p.tier, ...value } };
+  return { ...s, pending: { type: 'reward', tier: p.tier, ...value, fallen } };
 }
 
 /** Take the reward: gold always, the chosen spell (or none), and the boon if there is one. */

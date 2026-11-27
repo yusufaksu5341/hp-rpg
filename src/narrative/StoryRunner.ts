@@ -4,12 +4,13 @@ import { Rng } from '../core/rng';
 import { isSkillId, skillModifier, type SkillId } from '../core/skills';
 import { changeGalleons, changeHp, changeMaxHp, type FlagValue, type GameState } from '../core/state';
 import { addBoon, gainGalleons, learnSpell, randomBoon, spellChoices } from '../run/run';
+import { MAX_COMPANIONS, canRecruit, recruit } from '../run/party';
 
 export type Beat =
   | { kind: 'text'; speaker?: string; text: string; tags: string[] }
   | { kind: 'roll'; skill: SkillId; modifier: number; check: SkillCheckResult }
   | { kind: 'battle'; id: string }
-  | { kind: 'reward'; reward: 'spell' | 'boon' | 'galleons' | 'hp' | 'max_hp'; id?: string; amount?: number };
+  | { kind: 'reward'; reward: 'spell' | 'boon' | 'companion' | 'galleons' | 'hp' | 'max_hp'; id?: string; amount?: number };
 
 export interface ChoiceView {
   index: number;
@@ -220,6 +221,18 @@ export class StoryRunner {
       },
       false,
     );
+    this.story.BindExternalFunction(
+      'recruit',
+      (id: unknown) => {
+        const cid = String(id);
+        if (!canRecruit(this.gameState, cid)) return false;
+        this.gameState = recruit(this.gameState, cid);
+        this.pending.push({ kind: 'reward', reward: 'companion', id: cid });
+        return true;
+      },
+      false,
+    );
+    this.story.BindExternalFunction('party_full', () => this.gameState.party.length >= MAX_COMPANIONS, true);
     this.story.BindExternalFunction('has_spell', (id: unknown) => this.gameState.spells.includes(String(id)), true);
     this.story.BindExternalFunction('galleons', () => this.gameState.galleons, true);
     this.story.BindExternalFunction(

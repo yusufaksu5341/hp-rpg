@@ -7,6 +7,8 @@ import { advance, getState, setState } from '../game/session';
 import { i18n, t } from '../i18n';
 import { StoryRunner, type BattleResult, type Beat } from '../narrative/StoryRunner';
 import { leaveStep } from '../run/flow';
+import { applyBattleHp } from '../run/party';
+import { companionName } from '../content/companions';
 import { artForTag, paintingBackdrop } from '../ui/Backdrop';
 import { DialogueBox } from '../ui/kit/DialogueBox';
 import { showDiceRoll } from '../ui/kit/DicePanel';
@@ -18,7 +20,8 @@ export const BATTLE_DONE = 'battle:done';
 
 export interface BattleDone {
   result: BattleResult;
-  playerHp: number;
+  /** HP left per battle unit id ('player', 'companion:<id>'). */
+  hp: Record<string, number>;
   rngState: number;
 }
 
@@ -94,9 +97,11 @@ export class EventScene extends Phaser.Scene {
       case 'battle': {
         this.persist();
         const done = await this.runBattle(beat.id);
-        // Losing an event fight leaves you beaten, not dead.
-        const hp = done.result === 'lost' ? 1 : done.playerHp;
-        this.runner.setState({ ...changeHp({ ...this.runner.state, hp }, 0), rngState: done.rngState });
+        // Losing an event fight leaves you beaten, not dead. Fallen companions are gone either way.
+        const playerHp = done.result === 'lost' ? 1 : (done.hp.player ?? this.runner.state.hp);
+        const { state: withParty, fallen } = applyBattleHp(this.runner.state, done.hp);
+        this.runner.setState({ ...changeHp({ ...withParty, hp: playerHp }, 0), rngState: done.rngState });
+        for (const id of fallen) await this.banner(t('party.fallen', { name: companionName(id, i18n.locale) }), 'foe-hood', palette.failure);
         this.runner.resumeAfterBattle(done.result);
         this.persist();
         return;
@@ -106,10 +111,12 @@ export class EventScene extends Phaser.Scene {
 
   /** Short gold banner for a gain or loss coming out of the event. */
   private toast(beat: Extract<Beat, { kind: 'reward' }>): Promise<void> {
-    const { width } = this.scale;
     let text = '';
     let icon = 'boon';
-    if (beat.reward === 'spell') {
+    if (beat.reward === 'companion') {
+      text = t('party.joined', { name: companionName(beat.id!, i18n.locale) });
+      icon = 'boon';
+    } else if (beat.reward === 'spell') {
       text = t('event.spell', { name: spellName(beat.id!, i18n.locale) });
       icon = spell(beat.id!).icon;
     } else if (beat.reward === 'boon') {
@@ -120,8 +127,13 @@ export class EventScene extends Phaser.Scene {
       text = t(`event.${beat.reward}`, { n: n > 0 ? `+${n}` : String(n) });
       icon = beat.reward === 'galleons' ? 'node-shop' : 'hp';
     }
-    const good = beat.reward === 'spell' || beat.reward === 'boon' || (beat.amount ?? 0) > 0;
-    const color = good ? palette.goldBright : palette.failure;
+    const good = beat.reward === 'spell' || beat.reward === 'boon' || beat.reward === 'companion' || (beat.amount ?? 0) > 0;
+    return this.banner(text, icon, good ? palette.goldBright : palette.failure);
+  }
+
+  /** Short banner at the top of the screen for gains, losses and party changes. */
+  private banner(text: string, icon: string, color: string): Promise<void> {
+    const { width } = this.scale;
     const label = this.add.text(0, 0, text, { fontFamily: fonts.display, fontSize: '24px', color, stroke: palette.ink, strokeThickness: 5 }).setOrigin(0, 0.5);
     const img = this.add.image(-28, 0, `icon-${icon}`).setDisplaySize(40, 40).setTint(hex(color));
     const box = this.add.container(width / 2 - label.width / 2, 120, [img, label]).setDepth(40).setAlpha(0);

@@ -386,7 +386,7 @@ export class BattleScene extends Phaser.Scene {
     if (this.finished) return;
     this.finished = true;
     const won = this.state.result === 'won';
-    const playerHp = this.unit('player').hp;
+    const hp = Object.fromEntries(this.state.units.filter((u) => u.side === 'player').map((u) => [u.id, u.hp]));
     const rngState = this.rng.getState();
     this.endTurnBtn.setEnabled(false);
     this.drawBar(undefined);
@@ -395,10 +395,10 @@ export class BattleScene extends Phaser.Scene {
     const { width, height } = this.scale;
     new Button(this, width / 2, height - 52, t('battle.continue'), () => {
       if (this.fromEvent) {
-        const done: BattleDone = { result: won ? 'won' : 'lost', playerHp, rngState };
+        const done: BattleDone = { result: won ? 'won' : 'lost', hp, rngState };
         this.game.events.emit(BATTLE_DONE, done);
       } else {
-        advance(this, finishBattle({ ...getState(), rngState }, won ? 'won' : 'lost', playerHp));
+        advance(this, finishBattle({ ...getState(), rngState }, won ? 'won' : 'lost', hp));
       }
     }, { width: 260 }).setDepth(20);
   }
