@@ -95,6 +95,12 @@ export class StoryRunner {
     });
   }
 
+  /** Jump to a knot, e.g. the race's origin chapter. */
+  goTo(path: string): void {
+    this.story.ChoosePathString(path);
+    this.waitingBattle = false;
+  }
+
   choose(index: number): void {
     this.story.ChooseChoiceIndex(index);
   }
