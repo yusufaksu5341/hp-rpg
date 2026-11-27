@@ -1,34 +1,47 @@
 import Phaser from 'phaser';
-import { RACES } from '../content/races';
+import { boon, localized } from '../content/boons';
+import { spell, spellName } from '../content/spells';
 import { storyFor } from '../content/stories';
-import { getState, setState } from '../game/session';
+import { changeHp } from '../core/state';
+import { advance, getState, setState } from '../game/session';
 import { i18n, t } from '../i18n';
 import { StoryRunner, type BattleResult, type Beat } from '../narrative/StoryRunner';
-import { drawBackdrop } from '../ui/Backdrop';
-import { Button } from '../ui/kit/Button';
+import { leaveStep } from '../run/flow';
+import { artForTag, paintingBackdrop } from '../ui/Backdrop';
 import { DialogueBox } from '../ui/kit/DialogueBox';
 import { showDiceRoll } from '../ui/kit/DicePanel';
-import { fonts, palette } from '../ui/theme';
+import { drawRunHud } from '../ui/kit/RunHud';
+import { Tooltip } from '../ui/kit/Tooltip';
+import { fonts, hex, palette } from '../ui/theme';
 
 export const BATTLE_DONE = 'battle:done';
 
-/** Plays the current chapter's Ink story: narration, choices, dice and battles. */
-export class StoryScene extends Phaser.Scene {
+export interface BattleDone {
+  result: BattleResult;
+  playerHp: number;
+  rngState: number;
+}
+
+/** Plays the pending Ink event: narration, choices, dice, rewards and event battles. */
+export class EventScene extends Phaser.Scene {
   private runner!: StoryRunner;
   private dialogue!: DialogueBox;
-  private backdrop?: Phaser.GameObjects.Graphics;
+  private backdrop?: Phaser.GameObjects.Image;
 
   constructor() {
-    super('Story');
+    super('Event');
   }
 
   create(): void {
     const state = getState();
-    this.backdrop = drawBackdrop(this, 'road');
+    const pending = state.pending;
+    if (pending?.type !== 'event') throw new Error('EventScene needs a pending event');
+    this.backdrop = paintingBackdrop(this, 'event', 0.4);
+    drawRunHud(this, state, new Tooltip(this));
     this.dialogue = new DialogueBox(this);
     this.runner = new StoryRunner(storyFor(i18n.locale), state);
     if (state.storyState) this.runner.loadState(state.storyState);
-    else this.runner.goTo(RACES[state.player.race].startKnot);
+    else this.runner.goTo(pending.eventId);
     void this.play();
   }
 
@@ -37,28 +50,24 @@ export class StoryScene extends Phaser.Scene {
   }
 
   private async play(): Promise<void> {
-    // Loaded mid-battle: fight it again before the story continues.
-    const pending = this.runner.pendingBattle;
-    if (pending) await this.playBeat({ kind: 'battle', id: pending });
+    const pendingBattle = this.runner.pendingBattle;
+    if (pendingBattle) await this.playBeat({ kind: 'battle', id: pendingBattle });
     for (;;) {
       const beats = this.runner.next();
       for (const beat of beats) await this.playBeat(beat);
+      if (this.runner.state.status === 'dead') return advance(this, this.runner.state);
       const choices = this.runner.choices();
       if (choices.length === 0) {
-        if (this.runner.ended) return this.showEnd();
-        if (beats.length === 0) throw new Error('Story is stuck: no beats, no choices, not ended');
-        continue; // a battle just resumed the story
+        if (this.runner.ended) return advance(this, leaveStep(this.runner.state));
+        if (beats.length === 0) throw new Error('Event is stuck: no beats, no choices, not ended');
+        continue;
       }
       this.persist();
       const picked = await this.dialogue.showChoices(
         choices.map((c) => ({
           text: c.text,
           badge: c.check
-            ? t('choice.badge', {
-                skill: t(`skill.${c.check.skill}`),
-                dc: c.check.dc,
-                chance: Math.round(c.check.chance * 100),
-              })
+            ? t('choice.badge', { skill: t(`skill.${c.check.skill}`), dc: c.check.dc, chance: Math.round(c.check.chance * 100) })
             : undefined,
         })),
       );
@@ -70,7 +79,7 @@ export class StoryScene extends Phaser.Scene {
     switch (beat.kind) {
       case 'text': {
         const bg = beat.tags.find((tag) => tag.startsWith('bg:'));
-        if (bg) this.backdrop = drawBackdrop(this, bg.slice(3), this.backdrop);
+        if (bg) this.backdrop = paintingBackdrop(this, artForTag(bg.slice(3)), 0.4, this.backdrop);
         if (beat.text) await this.dialogue.showLine(beat.speaker, beat.text);
         return;
       }
@@ -79,43 +88,68 @@ export class StoryScene extends Phaser.Scene {
         await showDiceRoll(this, t('dice.checkTitle', { skill: t(`skill.${beat.skill}`) }), beat.check, beat.modifier);
         this.dialogue.setVisible(true);
         return;
+      case 'reward':
+        await this.toast(beat);
+        return;
       case 'battle': {
         this.persist();
-        const result = await this.runBattle(beat.id);
-        this.runner.resumeAfterBattle(result);
+        const done = await this.runBattle(beat.id);
+        // Losing an event fight leaves you beaten, not dead.
+        const hp = done.result === 'lost' ? 1 : done.playerHp;
+        this.runner.setState({ ...changeHp({ ...this.runner.state, hp }, 0), rngState: done.rngState });
+        this.runner.resumeAfterBattle(done.result);
         this.persist();
         return;
       }
     }
   }
 
-  private runBattle(encounterId: string): Promise<BattleResult> {
+  /** Short gold banner for a gain or loss coming out of the event. */
+  private toast(beat: Extract<Beat, { kind: 'reward' }>): Promise<void> {
+    const { width } = this.scale;
+    let text = '';
+    let icon = 'boon';
+    if (beat.reward === 'spell') {
+      text = t('event.spell', { name: spellName(beat.id!, i18n.locale) });
+      icon = spell(beat.id!).icon;
+    } else if (beat.reward === 'boon') {
+      text = t('event.boon', { name: localized(boon(beat.id!).name, i18n.locale) });
+      icon = boon(beat.id!).icon;
+    } else {
+      const n = beat.amount ?? 0;
+      text = t(`event.${beat.reward}`, { n: n > 0 ? `+${n}` : String(n) });
+      icon = beat.reward === 'galleons' ? 'node-shop' : 'hp';
+    }
+    const good = beat.reward === 'spell' || beat.reward === 'boon' || (beat.amount ?? 0) > 0;
+    const color = good ? palette.goldBright : palette.failure;
+    const label = this.add.text(0, 0, text, { fontFamily: fonts.display, fontSize: '24px', color, stroke: palette.ink, strokeThickness: 5 }).setOrigin(0, 0.5);
+    const img = this.add.image(-28, 0, `icon-${icon}`).setDisplaySize(40, 40).setTint(hex(color));
+    const box = this.add.container(width / 2 - label.width / 2, 120, [img, label]).setDepth(40).setAlpha(0);
     return new Promise((resolve) => {
-      this.game.events.once(BATTLE_DONE, (result: BattleResult) => {
-        this.scene.stop('Battle');
-        this.scene.wake();
-        resolve(result);
+      this.tweens.add({
+        targets: box,
+        alpha: 1,
+        y: 104,
+        duration: 220,
+        hold: 900,
+        yoyo: true,
+        onComplete: () => {
+          box.destroy();
+          resolve();
+        },
       });
-      this.scene.sleep();
-      this.scene.run('Battle', { encounterId });
     });
   }
 
-  private showEnd(): void {
-    const { width, height } = this.scale;
-    setState({ ...this.runner.state, storyState: undefined, chapter: 'chapter1_end' });
-    this.dialogue.setVisible(false);
-    this.add.rectangle(0, 0, width, height, 0x05040a, 0.75).setOrigin(0).setDepth(20);
-    this.add
-      .text(width / 2, height / 2 - 60, t('story.end'), { fontFamily: fonts.display, fontSize: '38px', color: palette.bone })
-      .setOrigin(0.5)
-      .setDepth(21);
-    this.add
-      .text(width / 2, height / 2, t('story.thanks'), { fontFamily: fonts.body, fontSize: '22px', color: palette.muted })
-      .setOrigin(0.5)
-      .setDepth(21);
-    new Button(this, width / 2, height / 2 + 80, t('story.backToTitle'), () => this.scene.start('Title'), {
-      width: 300,
-    }).setDepth(21);
+  private runBattle(encounterId: string): Promise<BattleDone> {
+    return new Promise((resolve) => {
+      this.game.events.once(BATTLE_DONE, (done: BattleDone) => {
+        this.scene.stop('Battle');
+        this.scene.wake();
+        resolve(done);
+      });
+      this.scene.sleep();
+      this.scene.run('Battle', { encounterId, fromEvent: true, state: this.runner.state });
+    });
   }
 }

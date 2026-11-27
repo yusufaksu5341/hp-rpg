@@ -1,48 +1,67 @@
-import { RACES } from '../content/races';
+import type Phaser from 'phaser';
 import { SaveSystem } from '../core/save';
-import { createNewGame, type GameState, type RaceId } from '../core/state';
+import type { Avatar, GameState, RaceId } from '../core/state';
 import { browserStorage } from '../platform/storage';
 import { randomSeed } from '../platform/seed';
+import { startOrigin } from '../run/flow';
+import { startRun } from '../run/run';
 
 const { storage, persistent } = browserStorage();
 
-/** Shared save system and the game currently being played. */
+/** Shared save system and the run currently being played. */
 export const saves = new SaveSystem(storage);
 export const savesArePersistent = persistent;
 
 let current: GameState | null = null;
 
-export function startNewGame(name: string, race: RaceId): GameState {
-  const def = RACES[race];
-  current = createNewGame({
-    name,
-    race,
-    seed: randomSeed(),
-    now: Date.now(),
-    abilities: def.abilities,
-    proficiencies: def.proficiencies,
-    factions: def.factions,
-  });
+export function startNewRun(name: string, race: RaceId, avatar: Avatar): GameState {
+  current = startOrigin(startRun({ name, race, avatar, seed: randomSeed(), now: Date.now() }));
   saves.save('auto', current);
   return current;
 }
 
+/** Load the autosaved run if it is still going. */
 export function continueGame(): GameState | null {
   const loaded = saves.load('auto');
-  current = loaded.ok ? loaded.state : null;
+  current = loaded.ok && loaded.state.status === 'active' ? loaded.state : null;
   return current;
 }
 
-export function hasAutosave(): boolean {
-  return saves.load('auto').ok;
+export function hasActiveRun(): boolean {
+  const loaded = saves.load('auto');
+  return loaded.ok && loaded.state.status === 'active';
 }
 
 export function getState(): GameState {
-  if (!current) throw new Error('No game in progress');
+  if (!current) throw new Error('No run in progress');
   return current;
 }
 
-export function setState(next: GameState, autosave = true): void {
+export function setState(next: GameState): void {
   current = next;
-  if (autosave) saves.save('auto', next);
+  saves.save('auto', next);
+}
+
+/** Which scene shows this state. */
+export function sceneFor(state: GameState): string {
+  if (state.status !== 'active') return 'RunEnd';
+  switch (state.pending?.type) {
+    case 'event':
+      return 'Event';
+    case 'battle':
+      return 'Battle';
+    case 'reward':
+    case 'rest':
+    case 'shop':
+    case 'treasure':
+      return 'Step';
+    default:
+      return 'Map';
+  }
+}
+
+/** Save `next` and switch to the scene that should show it. */
+export function advance(scene: Phaser.Scene, next: GameState): void {
+  setState(next);
+  scene.scene.start(sceneFor(next));
 }

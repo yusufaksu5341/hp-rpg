@@ -1,8 +1,7 @@
 import Phaser from 'phaser';
-import { ASSETS } from '../content/assets';
-import { continueGame, hasAutosave, savesArePersistent } from '../game/session';
+import { continueGame, hasActiveRun, savesArePersistent, sceneFor } from '../game/session';
 import { cycleLocale, i18n, t } from '../i18n';
-import { drawBackdrop, vignette } from '../ui/Backdrop';
+import { paintingBackdrop } from '../ui/Backdrop';
 import { Button } from '../ui/kit/Button';
 import { fonts, palette } from '../ui/theme';
 
@@ -11,18 +10,9 @@ export class TitleScene extends Phaser.Scene {
     super('Title');
   }
 
-  preload(): void {
-    if (ASSETS.titleBg) this.load.image('title-bg', ASSETS.titleBg);
-  }
-
   create(): void {
     const { width, height } = this.scale;
-    if (this.textures.exists('title-bg')) {
-      this.add.image(width / 2, height / 2, 'title-bg').setDisplaySize(width, height).setDepth(-10);
-    } else {
-      drawBackdrop(this, 'title');
-    }
-    vignette(this);
+    paintingBackdrop(this, 'title', 0.35);
 
     this.add
       .text(width / 2, 150, t('game.title'), {
@@ -35,20 +25,30 @@ export class TitleScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setShadow(0, 4, '#000', 12, true, true);
 
-    let y = height - 230;
-    if (hasAutosave()) {
+    let y = height - 250;
+    if (hasActiveRun()) {
       new Button(this, width / 2, y, t('menu.continue'), () => {
-        if (continueGame()) this.scene.start('Story');
+        const state = continueGame();
+        if (state) this.scene.start(sceneFor(state));
       }, { width: 280 });
       y += 70;
     }
-    new Button(this, width / 2, y, t('menu.newGame'), () => this.scene.start('RaceSelect'), { width: 280 });
+    new Button(this, width / 2, y, t('menu.newRun'), () => this.scene.start('Creator'), { width: 280 });
 
     if (!savesArePersistent) {
       this.add
-        .text(width / 2, height - 40, t('menu.noSaves'), { fontFamily: fonts.body, fontSize: '16px', color: palette.muted })
+        .text(width / 2, height - 70, t('menu.noSaves'), { fontFamily: fonts.body, fontSize: '16px', color: palette.muted })
         .setOrigin(0.5);
     }
+    this.add
+      .text(width / 2, height - 22, t('menu.credits'), {
+        fontFamily: fonts.body,
+        fontSize: '13px',
+        color: palette.muted,
+        align: 'center',
+        wordWrap: { width: width - 80 },
+      })
+      .setOrigin(0.5, 1);
 
     new Button(
       this,
