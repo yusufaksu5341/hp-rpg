@@ -52,6 +52,8 @@ export interface Statuses {
   disarmed?: number;
   slowed?: number;
   burning?: number;
+  /** Just shook off a stun or disarm: cannot be stunned or disarmed again for a while. */
+  steadfast?: number;
   /** Temporary hit points that absorb damage first. */
   shield?: number;
 }
@@ -85,7 +87,7 @@ export type TurnEvent =
   | { type: 'stunned'; unitId: string };
 
 /** Why a hit did more (or less) damage than usual, for popups. */
-export type Bonus = 'empowered' | 'exposed' | 'flank' | 'weak' | 'resisted' | 'collision';
+export type Bonus = 'empowered' | 'exposed' | 'flank' | 'weak' | 'resisted' | 'collision' | 'steadfast';
 
 export interface AttackOutcome {
   attackerId: string;
@@ -499,6 +501,10 @@ export function cast(
               state = mapUnit(state, push.into, (u) => hurt(u, COLLISION_DAMAGE));
             }
           }
+        } else if ((st.id === 'stunned' || st.id === 'disarmed') && byId(state, targetId)!.statuses.steadfast) {
+          // Too soon after the last stun or disarm: it slides off.
+          outcome.status = undefined;
+          outcome.bonuses.push('steadfast');
         } else if (st.id !== 'shielded') {
           const key = st.id;
           state = mapUnit(state, targetId, (u) => ({
@@ -520,7 +526,10 @@ export function cast(
 /** Statuses that last "until the end of your next turn" tick down here. */
 function endOfTurn(u: Unit): Unit {
   const dec = (n?: number) => (n && n > 1 ? n - 1 : undefined);
-  return { ...u, statuses: { ...u.statuses, disarmed: dec(u.statuses.disarmed), slowed: dec(u.statuses.slowed) } };
+  // Coming out of a disarm makes you steadfast for your next two turns.
+  const freed = u.statuses.disarmed === 1;
+  const steadfast = freed ? 2 : dec(u.statuses.steadfast);
+  return { ...u, statuses: { ...u.statuses, disarmed: dec(u.statuses.disarmed), slowed: dec(u.statuses.slowed), steadfast } };
 }
 
 /**
@@ -552,7 +561,9 @@ export function endTurn(s: BattleState): BattleState {
     }
     const stunned = alive(u) && !!u.statuses.stunned;
     if (stunned) {
-      u = { ...u, statuses: { ...u.statuses, stunned: u.statuses.stunned! > 1 ? u.statuses.stunned! - 1 : undefined } };
+      const still = u.statuses.stunned! > 1 ? u.statuses.stunned! - 1 : undefined;
+      // Losing a turn to a stun makes you steadfast once it wears off.
+      u = { ...u, statuses: { ...u.statuses, stunned: still, steadfast: still ? u.statuses.steadfast : 2 } };
       log.push({ type: 'stunned', unitId: u.id });
     }
     state = withResult(mapUnit(state, u.id, () => u));

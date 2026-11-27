@@ -216,3 +216,14 @@ describe('walking', () => {
 it('attack ignores the rng entirely', () => {
   expect(() => attack(battle([mage, { ...foe, x: 1 }]), scripted(), 'mage', 'foe')).not.toThrow();
 });
+
+describe('steadfast', () => {
+  it('a unit that just lost a turn to a stun cannot be stunned again right away', () => {
+    let s = cast(battle([mage, foe]), new Rng(1), 'mage', 'stupefy', 'foe').state; // foe stunned and skipped
+    expect(unit(s, 'foe').statuses.steadfast).toBe(2);
+    s = { ...s, units: s.units.map((u) => (u.id === 'mage' ? { ...u, cooldowns: {} } : u)) };
+    const again = cast(s, new Rng(1), 'mage', 'stupefy', 'foe').outcome;
+    expect(again.status).toBeUndefined();
+    expect(again.bonuses).toContain('steadfast');
+  });
+});

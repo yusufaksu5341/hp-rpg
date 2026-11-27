@@ -41,6 +41,7 @@ import { BATTLE_DONE, type BattleDone } from './EventScene';
 
 const TILE = 80;
 const STATUS_ICON: Record<keyof Statuses, string> = {
+  steadfast: 'spell-shield',
   stunned: 'spell-stun',
   disarmed: 'spell-swirl',
   slowed: 'spell-feather',

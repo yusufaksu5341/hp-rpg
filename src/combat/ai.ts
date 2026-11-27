@@ -57,7 +57,7 @@ function bestActionHere(s: BattleState, u: Unit): (Plan['action'] & { score: num
         if (v.hp > v.maxHp / 2) continue;
         consider({ kind: 'cast', targetId: v.id, spellId: id, empower, damage: 0, healed: p.healed, gamble: false, score: p.healed });
       } else if (def.kind === 'ward') {
-        if (v.id !== u.id || u.hp >= u.maxHp) continue;
+        if (v.id !== u.id || u.hp > u.maxHp * 0.6) continue;
         consider({ kind: 'cast', targetId: v.id, spellId: id, empower: 0, damage: 0, healed: 0, gamble: false, score: p.shield / 2 });
       } else {
         // Risky spells only land about half the time; statuses are worth a little extra.
