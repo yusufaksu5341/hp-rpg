@@ -1,0 +1,3107 @@
+[
+ {
+  "slug": "age-line",
+  "name": "Age Line",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Prevented people above or below a certain age from access to a target",
+  "light": "Blue",
+  "wiki": "https://harrypotter.fandom.com/wiki/Age_Line"
+ },
+ {
+  "slug": "alarte-ascendare",
+  "name": "Alarte Ascendare",
+  "incantation": "Alarte Ascendare(a-LAR-tay a-SEN-der-ay)",
+  "category": "Charm",
+  "effect": "Rocketed target upward",
+  "light": "Red",
+  "wiki": "https://harrypotter.fandom.com/wiki/Alarte_Ascendare"
+ },
+ {
+  "slug": "albus-dumbledore-s-forceful-spell",
+  "name": "Albus Dumbledore's forceful spell",
+  "incantation": null,
+  "category": "Spell",
+  "effect": "Great force",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Albus_Dumbledore's_forceful_spell"
+ },
+ {
+  "slug": "alohomora-duo",
+  "name": "Alohomora Duo",
+  "incantation": "Alohomora Duo",
+  "category": "Charm",
+  "effect": "Stronger variation of the Unlocking Charm",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Alohomora_Duo"
+ },
+ {
+  "slug": "altering-spell",
+  "name": "Altering Spell",
+  "incantation": null,
+  "category": "Transfiguration",
+  "effect": "Transformed the physical form or colour of objects",
+  "light": "White",
+  "wiki": "https://harrypotter.fandom.com/wiki/Altering_Spell"
+ },
+ {
+  "slug": "amplificus",
+  "name": "Amplificus",
+  "incantation": "Amplificus",
+  "category": null,
+  "effect": null,
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Amplificus"
+ },
+ {
+  "slug": "amplifying-charm",
+  "name": "Amplifying Charm",
+  "incantation": "Sonorus(soh-NOHR-us)",
+  "category": "Charm",
+  "effect": "Loudens target",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Amplifying_Charm"
+ },
+ {
+  "slug": "anapneo",
+  "name": "Anapneo",
+  "incantation": "Anapneo(ah-NAP-nee-oh)",
+  "category": "Healing spell, Vanishment, Charm",
+  "effect": "Cleared target's airway by vanishing blockages",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Anapneo"
+ },
+ {
+  "slug": "animagus-spell",
+  "name": "Animagus Spell",
+  "incantation": "Amato Animo Animato Animagus(ah-MAH-toh ah-NEE-moh ah-nee-MAH-toh an-ee-MAY-gus)",
+  "category": "Transfiguration",
+  "effect": "Used as part of the ritual to become an Animagus",
+  "light": "Golden",
+  "wiki": "https://harrypotter.fandom.com/wiki/Animagus_Spell"
+ },
+ {
+  "slug": "animation-charm",
+  "name": "Animation Charm",
+  "incantation": "Piertotum Locomotor(peer-TOH-tuhm loh-kuh-MOH-tor)",
+  "category": "Charm",
+  "effect": "Animated target",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Animation_Charm"
+ },
+ {
+  "slug": "anteoculatia",
+  "name": "Anteoculatia",
+  "incantation": "Anteoculatia(an-tee-oh-kyoo-LAY-chee-ah)",
+  "category": "Dark charm",
+  "effect": "Grew antlers on head",
+  "light": "Red or purple",
+  "wiki": "https://harrypotter.fandom.com/wiki/Anteoculatia"
+ },
+ {
+  "slug": "anti-apparition-charm",
+  "name": "Anti-Apparition Charm",
+  "incantation": null,
+  "category": "Jinx",
+  "effect": "Prevented Apparition into an area",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Anti-Apparition_Charm"
+ },
+ {
+  "slug": "anti-cheating-spell",
+  "name": "Anti-Cheating Spell",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Prevented cheating",
+  "light": "Purple",
+  "wiki": "https://harrypotter.fandom.com/wiki/Anti-Cheating_Spell"
+ },
+ {
+  "slug": "anti-disapparition-jinx",
+  "name": "Anti-Disapparition Jinx",
+  "incantation": null,
+  "category": "Jinx",
+  "effect": "Prevented Disapparition within a certain area",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Anti-Disapparition_Jinx"
+ },
+ {
+  "slug": "anti-intruder-jinx",
+  "name": "Anti-intruder jinxes",
+  "incantation": null,
+  "category": "Jinx",
+  "effect": "Repelled intruders",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Anti-intruder_jinx"
+ },
+ {
+  "slug": "antonin-dolohov-s-curse",
+  "name": "Antonin Dolohov's curse",
+  "incantation": null,
+  "category": "Curse",
+  "effect": "Injuries capable of killing",
+  "light": "Purple fire",
+  "wiki": "https://harrypotter.fandom.com/wiki/Antonin_Dolohov's_curse"
+ },
+ {
+  "slug": "apparition",
+  "name": "Apparition/Disapparition",
+  "incantation": "None",
+  "category": "Magical transportation",
+  "effect": "Instantly teleports user",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Apparition"
+ },
+ {
+  "slug": "aqua-eructo",
+  "name": "Aqua Eructo",
+  "incantation": "Aqua Eructo(A-kwa ee-RUCK-toh)",
+  "category": "Charm",
+  "effect": "Jet of water",
+  "light": "Ice-blue",
+  "wiki": "https://harrypotter.fandom.com/wiki/Aqua_Eructo"
+ },
+ {
+  "slug": "aquarius-scarius",
+  "name": "Aquarius Scarius",
+  "incantation": "Aquarius Scarius",
+  "category": "Charm",
+  "effect": null,
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Aquarius_Scarius"
+ },
+ {
+  "slug": "arrow-shooting-spell",
+  "name": "Arrow Shooting Spell",
+  "incantation": null,
+  "category": "Conjuration",
+  "effect": "Conjures a shooting arrow from the caster's wand",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Arrow_Shooting_Spell"
+ },
+ {
+  "slug": "ascendio",
+  "name": "Ascension Charm",
+  "incantation": "Ascendio(ah-SEN-dee-oh)",
+  "category": "Charm",
+  "effect": "Lifted caster in air",
+  "light": "None or blue",
+  "wiki": "https://harrypotter.fandom.com/wiki/Ascendio"
+ },
+ {
+  "slug": "atmospheric-charm",
+  "name": "Atmospheric Charm",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Modified or created certain weather conditions",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Atmospheric_Charm"
+ },
+ {
+  "slug": "avenseguim",
+  "name": "Avenseguim",
+  "incantation": "Avenseguim(ah-ven-SEH-gwim)",
+  "category": "Charm",
+  "effect": "Turned the object into a tracking device",
+  "light": "Orange",
+  "wiki": "https://harrypotter.fandom.com/wiki/Avenseguim"
+ },
+ {
+  "slug": "avifors-spell",
+  "name": "Avifors Spell",
+  "incantation": "Avifors(AH-vi-fors)",
+  "category": "Transfiguration, jinx",
+  "effect": "Turned objects into birds",
+  "light": "Blue",
+  "wiki": "https://harrypotter.fandom.com/wiki/Avifors_Spell"
+ },
+ {
+  "slug": "babbling-curse",
+  "name": "Babbling Curse",
+  "incantation": null,
+  "category": "Curse",
+  "effect": "Uncontrollable babbling",
+  "light": "Yellow",
+  "wiki": "https://harrypotter.fandom.com/wiki/Babbling_Curse"
+ },
+ {
+  "slug": "badgering",
+  "name": "Badgering",
+  "incantation": null,
+  "category": "Transfiguration",
+  "effect": "Turns target human into a badger",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Badgering"
+ },
+ {
+  "slug": "bandaging-charm",
+  "name": "Bandaging Charm",
+  "incantation": "Ferula(fer-ROOL-lah)",
+  "category": "Healing spell, Charm, Conjuration",
+  "effect": "Bandaged target",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Bandaging_Charm"
+ },
+ {
+  "slug": "banishing-charm",
+  "name": "Banishing Charm",
+  "incantation": "Depulso(de-PUHL-so)",
+  "category": "Charm",
+  "effect": "Sent target away",
+  "light": "White, red or yellow",
+  "wiki": "https://harrypotter.fandom.com/wiki/Banishing_Charm"
+ },
+ {
+  "slug": "basic-cast",
+  "name": "Basic Cast",
+  "incantation": null,
+  "category": "Spell",
+  "effect": "Caused damage or harm to targets",
+  "light": "Red",
+  "wiki": "https://harrypotter.fandom.com/wiki/Basic_Cast"
+ },
+ {
+  "slug": "bat-bogey-hex",
+  "name": "Bat-Bogey Hex",
+  "incantation": null,
+  "category": "Hex",
+  "effect": "Transformed target's bogeys into bats that flew out of the victim's nose",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Bat-Bogey_Hex"
+ },
+ {
+  "slug": "baubillious",
+  "name": "Baubillious",
+  "incantation": "Baubillious(baw-BILL-ee-us)",
+  "category": "Charm",
+  "effect": "Jet of white sparks",
+  "light": "White",
+  "wiki": "https://harrypotter.fandom.com/wiki/Baubillious"
+ },
+ {
+  "slug": "bedazzling-hex",
+  "name": "Bedazzling Hex",
+  "incantation": null,
+  "category": "Hex",
+  "effect": "Disguised things",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Bedazzling_Hex"
+ },
+ {
+  "slug": "bewitched-snowballs",
+  "name": "Bewitched Snowballs",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Bewitches snowballs to follow and harass a designated target",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Bewitched_Snowballs"
+ },
+ {
+  "slug": "bird-conjuring-charm",
+  "name": "Bird-Conjuring Charm",
+  "incantation": "Avis(AH-viss)",
+  "category": "Charm, Conjuration",
+  "effect": "Conjures birds",
+  "light": "Blue",
+  "wiki": "https://harrypotter.fandom.com/wiki/Bird-Conjuring_Charm"
+ },
+ {
+  "slug": "blasting-curse",
+  "name": "Blasting Curse",
+  "incantation": "Confringo(con-FRING-go)",
+  "category": "Curse",
+  "effect": "Explosion",
+  "light": "Fiery orange",
+  "wiki": "https://harrypotter.fandom.com/wiki/Blasting_Curse"
+ },
+ {
+  "slug": "bloomus",
+  "name": "Bloomus",
+  "incantation": "Bloomus",
+  "category": "Charm",
+  "effect": null,
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Bloomus"
+ },
+ {
+  "slug": "bluebell-flames",
+  "name": "Bluebell Flames",
+  "incantation": "Unknown (At least two words)",
+  "category": "Charm",
+  "effect": "Conjures bluebell flames",
+  "light": "Bright blue",
+  "wiki": "https://harrypotter.fandom.com/wiki/Bluebell_Flames"
+ },
+ {
+  "slug": "blue-sparks",
+  "name": "Blue Sparks",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Jet of blue sparks",
+  "light": "Blue",
+  "wiki": "https://harrypotter.fandom.com/wiki/Blue_sparks"
+ },
+ {
+  "slug": "boggart-banishing-spell",
+  "name": "Boggart-Banishing Spell",
+  "incantation": "Riddikulus(ri-di-KULL-lis)",
+  "category": "Charm",
+  "effect": "Turned a Boggart into something amusing",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Boggart-Banishing_Spell"
+ },
+ {
+  "slug": "bombarda-maxima",
+  "name": "Bombarda Maxima",
+  "incantation": "Bombarda Maxima(bom-BAR-da MAKS-ee-ma)",
+  "category": "Charm",
+  "effect": "Powerful explosion",
+  "light": "White or yellow",
+  "wiki": "https://harrypotter.fandom.com/wiki/Bombarda_Maxima"
+ },
+ {
+  "slug": "bombardment-spell",
+  "name": "Bombardment Spell",
+  "incantation": "Bombarda(bom-BAR-da)",
+  "category": "Charm",
+  "effect": "Small explosion",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Bombardment_Spell"
+ },
+ {
+  "slug": "bouquet-spell",
+  "name": "Bouquet Spell",
+  "incantation": "Orchideous(or-KID-ee-us)",
+  "category": "Conjuration",
+  "effect": "Conjured flowers",
+  "light": "Pink",
+  "wiki": "https://harrypotter.fandom.com/wiki/Bouquet_Spell"
+ },
+ {
+  "slug": "box-blasting-charm",
+  "name": "Box Blasting Charm",
+  "incantation": "Cistem Aperio (SEES-tem a-PAIR-ee-oh)",
+  "category": "Charm",
+  "effect": "Opened chests",
+  "light": "White",
+  "wiki": "https://harrypotter.fandom.com/wiki/Box_Blasting_Charm"
+ },
+ {
+  "slug": "brackium-emendo",
+  "name": "Brackium Emendo",
+  "incantation": "Brackium Emendo(BRAH-kee-um eh-MEN-doh)",
+  "category": "Healing spell, Charm",
+  "effect": "Removes bones (according to Gilderoy Lockhart, it cures bones)",
+  "light": "Blue",
+  "wiki": "https://harrypotter.fandom.com/wiki/Brackium_Emendo"
+ },
+ {
+  "slug": "bravery-charm",
+  "name": "Bravery Charm",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Enhances teammates against foes",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Bravery_Charm"
+ },
+ {
+  "slug": "bridge-conjuring-spell",
+  "name": "Bridge-conjuring spell",
+  "incantation": null,
+  "category": "Conjuration",
+  "effect": "Conjures bridges",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Bridge-conjuring_spell"
+ },
+ {
+  "slug": "broom-jinx",
+  "name": "Broom jinx",
+  "incantation": null,
+  "category": "Jinx",
+  "effect": "Made a broomstick attempt to buck its rider off",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Broom_jinx"
+ },
+ {
+  "slug": "bubble-head-charm",
+  "name": "Bubble-Head Charm",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Creates bubble protecting the head",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Bubble-Head_Charm"
+ },
+ {
+  "slug": "bubble-spell",
+  "name": "Bubble Spell",
+  "incantation": null,
+  "category": "Conjuration",
+  "effect": "Created a stream of non-bursting bubbles",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Bubble_Spell"
+ },
+ {
+  "slug": "cascading-jinx",
+  "name": "Cascading Jinx",
+  "incantation": null,
+  "category": "Jinx",
+  "effect": "Attacks multiple enemies",
+  "light": "Blue",
+  "wiki": "https://harrypotter.fandom.com/wiki/Cascading_Jinx"
+ },
+ {
+  "slug": "caterwauling-charm",
+  "name": "Caterwauling Charm",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Sets off a high-pitched shriek if entered",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Caterwauling_Charm"
+ },
+ {
+  "slug": "cauldron-to-badger-spell",
+  "name": "Cauldron to badger",
+  "incantation": null,
+  "category": "Transformation",
+  "effect": "Transformed a cauldron into a badger",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Cauldron_to_badger_spell"
+ },
+ {
+  "slug": "cauldron-to-sieve",
+  "name": "Cauldron to Sieve",
+  "incantation": null,
+  "category": "Transfiguration",
+  "effect": "Turned a cauldron into a sieve",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Cauldron_to_Sieve"
+ },
+ {
+  "slug": "cave-inimicum",
+  "name": "Cave inimicum",
+  "incantation": "Cave inimicum(CAH-vay uh-NIM-i-kuhm)",
+  "category": "Charm",
+  "effect": "Concealment",
+  "light": "None (haze)",
+  "wiki": "https://harrypotter.fandom.com/wiki/Cave_inimicum"
+ },
+ {
+  "slug": "cheering-charm",
+  "name": "Cheering Charm",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Created joy and contentment",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Cheering_Charm"
+ },
+ {
+  "slug": "circumrota",
+  "name": "Circumrota",
+  "incantation": "Circumrota(SIR-cum-roh-tuh)",
+  "category": "Charm",
+  "effect": "Rotated an object",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Circumrota"
+ },
+ {
+  "slug": "cleaning-charm",
+  "name": "Cleaning Charm",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Cleans objects",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Cleaning_Charm"
+ },
+ {
+  "slug": "colour-change-charm",
+  "name": "Colour Change Charm",
+  "incantation": "Colovaria(co-loh-VA-ree-ah)",
+  "category": "Charm",
+  "effect": "Changes colour of target",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Colour_Change_Charm"
+ },
+ {
+  "slug": "combat-bolt",
+  "name": "Combat Bolt",
+  "incantation": null,
+  "category": "Spell",
+  "effect": "Offensive spell; injured the target",
+  "light": "Blue",
+  "wiki": "https://harrypotter.fandom.com/wiki/Combat_Bolt"
+ },
+ {
+  "slug": "concealment-charm",
+  "name": "Concealment Charm",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Conceals things from view and obfuscates inherent magical properties of objects",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Concealment_Charm"
+ },
+ {
+  "slug": "confundus-charm",
+  "name": "Confundus Charm",
+  "incantation": "Confundo(con-FUN-doe)",
+  "category": "Charm",
+  "effect": "Confused the target",
+  "light": "Pink",
+  "wiki": "https://harrypotter.fandom.com/wiki/Confundus_Charm"
+ },
+ {
+  "slug": "confusion-hex",
+  "name": "Confusion Hex",
+  "incantation": null,
+  "category": "Hex",
+  "effect": "Significantly impairs foes by weakening their mental awareness",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Confusion_Hex"
+ },
+ {
+  "slug": "conjunctivitis-curse",
+  "name": "Conjunctivitis Curse",
+  "incantation": null,
+  "category": "Curse",
+  "effect": "Irritated eyes",
+  "light": "None or purple",
+  "wiki": "https://harrypotter.fandom.com/wiki/Conjunctivitis_Curse"
+ },
+ {
+  "slug": "cornflake-skin-spell",
+  "name": "Cornflake Skin Jinx",
+  "incantation": null,
+  "category": "Jinx",
+  "effect": "Made skin appear like cornflakes",
+  "light": "Yellow",
+  "wiki": "https://harrypotter.fandom.com/wiki/Cornflake_skin_spell"
+ },
+ {
+  "slug": "cracker-jinx",
+  "name": "Cracker Jinx",
+  "incantation": null,
+  "category": "Jinx, Conjuration",
+  "effect": "Conjured exploding Wizard Crackers",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Cracker_Jinx"
+ },
+ {
+  "slug": "cribbing-spell",
+  "name": "Cribbing Spell",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Assists the caster in cheating on written papers",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Cribbing_Spell"
+ },
+ {
+  "slug": "crinus-muto",
+  "name": "Crinus Muto",
+  "incantation": "Crinus Muto(CREE-nus MYOO-toh)",
+  "category": "Transfiguration",
+  "effect": "Transformed hair",
+  "light": "White",
+  "wiki": "https://harrypotter.fandom.com/wiki/Crinus_Muto"
+ },
+ {
+  "slug": "cruciatus-curse",
+  "name": "Cruciatus Curse",
+  "incantation": "Crucio (KROO-see-oh)",
+  "category": "Curse",
+  "effect": "Excruciating physical pain, insanity if victim was subjected for too long",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Cruciatus_Curse"
+ },
+ {
+  "slug": "curse-of-the-bogies",
+  "name": "Curse of the Bogies",
+  "incantation": "Mucus ad Nauseam(MYOO-kus ahd NAW-zee-um)",
+  "category": "Curse",
+  "effect": "Nasty cold and an extremely runny nose",
+  "light": "Green",
+  "wiki": "https://harrypotter.fandom.com/wiki/Curse_of_the_Bogies"
+ },
+ {
+  "slug": "cushioning-charm",
+  "name": "Cushioning Charm",
+  "incantation": "Molliare(mul-lee-AR-ray)",
+  "category": "Charm",
+  "effect": "Placed a cushioning effect on an object",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Cushioning_Charm"
+ },
+ {
+  "slug": "dancing-feet-spell",
+  "name": "Dancing Feet Spell",
+  "incantation": "Tarantallegra(ta-RON-ta-LEG-gra)",
+  "category": "Charm",
+  "effect": "Sent legs out of control",
+  "light": "Red or purple",
+  "wiki": "https://harrypotter.fandom.com/wiki/Dancing_Feet_Spell"
+ },
+ {
+  "slug": "dangling-jinx",
+  "name": "Dangling Jinx",
+  "incantation": "Levicorpus(leh-vee-COR-pus)",
+  "category": "Jinx",
+  "effect": "Suspends people by the ankles in the air",
+  "light": "Green",
+  "wiki": "https://harrypotter.fandom.com/wiki/Dangling_Jinx"
+ },
+ {
+  "slug": "densaugeo",
+  "name": "Densaugeo",
+  "incantation": "Densaugeo(den-SAU-jee-oh)",
+  "category": "Hex",
+  "effect": "Elongates teeth",
+  "light": "Violet",
+  "wiki": "https://harrypotter.fandom.com/wiki/Densaugeo"
+ },
+ {
+  "slug": "deprimo",
+  "name": "Deprimo Spell",
+  "incantation": "Deprimo(deh-PREEM-oh)",
+  "category": "Charm",
+  "effect": "Blasts holes in ground",
+  "light": "Green or none",
+  "wiki": "https://harrypotter.fandom.com/wiki/Deprimo"
+ },
+ {
+  "slug": "descending-charm",
+  "name": "Descending Charm",
+  "incantation": "Descendo(deh-SEHN-doh)",
+  "category": "Charm",
+  "effect": "Lowered target",
+  "light": "Blue",
+  "wiki": "https://harrypotter.fandom.com/wiki/Descending_Charm"
+ },
+ {
+  "slug": "desk-into-pig",
+  "name": "Desk Into Pig",
+  "incantation": null,
+  "category": "Transfiguration",
+  "effect": "Transfigured desks into pigs",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Desk_Into_Pig"
+ },
+ {
+  "slug": "deterioration-hex",
+  "name": "Deterioration Hex",
+  "incantation": null,
+  "category": "Hex",
+  "effect": "Impairs foes",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Deterioration_Hex"
+ },
+ {
+  "slug": "diminuendo",
+  "name": "Diminuendo",
+  "incantation": "Diminuendo(dim-IN-you-end-oh)",
+  "category": "Charm",
+  "effect": "Shrunk objects and humans",
+  "light": "White or yellow",
+  "wiki": "https://harrypotter.fandom.com/wiki/Diminuendo"
+ },
+ {
+  "slug": "disarming-charm",
+  "name": "Disarming Charm",
+  "incantation": "Expelliarmus(ex-PEL-lee-ar-muss)",
+  "category": "Charm",
+  "effect": "Disarms an opponent",
+  "light": "Scarlet",
+  "wiki": "https://harrypotter.fandom.com/wiki/Disarming_Charm"
+ },
+ {
+  "slug": "surgito",
+  "name": "Disenchantment Charm",
+  "incantation": "Surgito(SUR-jee-toh)",
+  "category": "Charm, Counter-charm",
+  "effect": "Removed enchantments",
+  "light": "White",
+  "wiki": "https://harrypotter.fandom.com/wiki/Surgito"
+ },
+ {
+  "slug": "disillusionment-charm",
+  "name": "Disillusionment Charm",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Disguised target as surroundings",
+  "light": "White",
+  "wiki": "https://harrypotter.fandom.com/wiki/Disillusionment_Charm"
+ },
+ {
+  "slug": "disintegration-spell",
+  "name": "Disintegration spell",
+  "incantation": null,
+  "category": "Dark charm",
+  "effect": "Blew up and disintegrated the target",
+  "light": "Red",
+  "wiki": "https://harrypotter.fandom.com/wiki/Disintegration_spell"
+ },
+ {
+  "slug": "partis-temporus",
+  "name": "Dividing Charm",
+  "incantation": "Partis Temporus(PAR-tus tem-POR-us)",
+  "category": "Charm",
+  "effect": "Parted the target",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Partis_Temporus"
+ },
+ {
+  "slug": "doubling-charm",
+  "name": "Doubling Charm",
+  "incantation": "For the Charm: Geminio(juh-MIN-ee-oh)For the Curse: Gemino(juh-MIN-oh)",
+  "category": "Charm, Curse",
+  "effect": "Duplicated an object",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Doubling_Charm"
+ },
+ {
+  "slug": "draconifors-spell",
+  "name": "Draconifors Spell",
+  "incantation": "Draconifors(drah-KON-i-fors)",
+  "category": "Transfiguration",
+  "effect": "Turned object into dragon",
+  "light": "Fiery orange",
+  "wiki": "https://harrypotter.fandom.com/wiki/Draconifors_Spell"
+ },
+ {
+  "slug": "drought-charm",
+  "name": "Drought Charm",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Dried up small bodies of water",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Drought_Charm"
+ },
+ {
+  "slug": "ducklifors",
+  "name": "Ducklifors",
+  "incantation": "Ducklifors",
+  "category": "Transfiguration, Jinx",
+  "effect": "Turned organisms into ducks",
+  "light": "Yellow or purple",
+  "wiki": "https://harrypotter.fandom.com/wiki/Ducklifors"
+ },
+ {
+  "slug": "dumbledore-s-army-parchment-jinx",
+  "name": "Dumbledore's Army parchment jinx",
+  "incantation": null,
+  "category": "Jinx",
+  "effect": "Caused boils to spell 'SNEAK' on the face of a traitor",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Dumbledore's_Army_parchment_jinx"
+ },
+ {
+  "slug": "ear-shrivelling-curse",
+  "name": "Ear-Shrivelling Curse",
+  "incantation": null,
+  "category": "Curse",
+  "effect": "Caused ears to shrivel up",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Ear-shrivelling_Curse"
+ },
+ {
+  "slug": "ears-to-kumquats-spell",
+  "name": "Ears to kumquats",
+  "incantation": null,
+  "category": "Transfiguration",
+  "effect": "Transforms target's ears into kumquats",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Ears_to_kumquats_spell"
+ },
+ {
+  "slug": "ebublio-jinx",
+  "name": "Ebublio Jinx",
+  "incantation": "Ebublio(ee-BUB-leo)",
+  "category": "Jinx",
+  "effect": "Traps target in giant bubble",
+  "light": "Blue",
+  "wiki": "https://harrypotter.fandom.com/wiki/Ebublio_Jinx"
+ },
+ {
+  "slug": "echo-detection-charm",
+  "name": "Echo-detection Charm",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Emitted waves of magic that rebounded to the caster when hitting an object.",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Echo-detection_Charm"
+ },
+ {
+  "slug": "engorgement-charm",
+  "name": "Engorgement Charm",
+  "incantation": "Engorgio (en-GOR-gee-oh)",
+  "category": "Charm",
+  "effect": "Caused swelling",
+  "light": "Icy blue",
+  "wiki": "https://harrypotter.fandom.com/wiki/Engorgement_Charm"
+ },
+ {
+  "slug": "engorgio-skullus",
+  "name": "Engorgio Skullus",
+  "incantation": "Engorgio Skullus(in-GORE-jee-oh SKULL-us)",
+  "category": "Dark charm",
+  "effect": "Swelled head",
+  "light": "Red or purple",
+  "wiki": "https://harrypotter.fandom.com/wiki/Engorgio_Skullus"
+ },
+ {
+  "slug": "entrail-expelling-curse",
+  "name": "Entrail-Expelling Curse",
+  "incantation": null,
+  "category": "Curse, Healing spell",
+  "effect": "Expelled entrails (presumably)",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Entrail-Expelling_Curse"
+ },
+ {
+  "slug": "episkey",
+  "name": "Episkey",
+  "incantation": "Episkey(eh-PIS-kee)",
+  "category": "Healing spell, Charm",
+  "effect": "Heals minor injuries",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Episkey"
+ },
+ {
+  "slug": "epoximise",
+  "name": "Epoximise",
+  "incantation": "Epoximise(ee-POX-i-mise)",
+  "category": "Transfiguration",
+  "effect": "Bonded two objects together",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Epoximise"
+ },
+ {
+  "slug": "eradication-spell",
+  "name": "Eradication Spell",
+  "incantation": "Deletrius(de-LEE-tree-us)",
+  "category": "Charm, Counter-charm",
+  "effect": "Disintegrated objects and images",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Eradication_Spell"
+ },
+ {
+  "slug": "erecto",
+  "name": "Erecto",
+  "incantation": "Erecto(uh-REK-toh)",
+  "category": "Charm",
+  "effect": "Erects a structure",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Erecto"
+ },
+ {
+  "slug": "everte-statum",
+  "name": "Everte Statum",
+  "incantation": "Everte Statum(ee-VER-tay STAH-tum)",
+  "category": "Charm",
+  "effect": "Made opponent stumble, Caused sharp pain",
+  "light": "Orange",
+  "wiki": "https://harrypotter.fandom.com/wiki/Everte_Statum"
+ },
+ {
+  "slug": "expulso-curse",
+  "name": "Expulso Curse",
+  "incantation": "Expulso(ecks-SPUHL-soh)",
+  "category": "Curse",
+  "effect": "Caused powerful explosions",
+  "light": "Blue",
+  "wiki": "https://harrypotter.fandom.com/wiki/Expulso_Curse"
+ },
+ {
+  "slug": "extension-charm",
+  "name": "Extension Charm",
+  "incantation": "Capacious extremis(ca-PAY-shusex-TREEM-us)",
+  "category": "Charm",
+  "effect": "Increases interior space of object",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Extension_Charm"
+ },
+ {
+  "slug": "extinguishing-spell",
+  "name": "Extinguishing Spell",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Extinguished fires",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Extinguishing_Spell"
+ },
+ {
+  "slug": "false-memory-spell",
+  "name": "False memory spell",
+  "incantation": null,
+  "category": "Spell",
+  "effect": "Implanted a false memory in the victim's mind",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/False_memory_spell"
+ },
+ {
+  "slug": "feather-light-charm",
+  "name": "Feather-light charm",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Minimises object's weight",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Feather-light_charm"
+ },
+ {
+  "slug": "ferret-to-human-spell",
+  "name": "Ferret to human spell",
+  "incantation": null,
+  "category": "Transfiguration",
+  "effect": "Changes ferrets into humans",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Ferret_to_human_spell"
+ },
+ {
+  "slug": "fianto-duri",
+  "name": "Fianto Duri",
+  "incantation": "Fianto Duri(fee-AHN-toe DYOU-ree)",
+  "category": "Charm",
+  "effect": "Strengthens magical protections",
+  "light": "Blueish white",
+  "wiki": "https://harrypotter.fandom.com/wiki/Fianto_Duri"
+ },
+ {
+  "slug": "fidelius-charm",
+  "name": "Fidelius Charm",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Conceals a secret",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Fidelius_Charm"
+ },
+ {
+  "slug": "fiendfyre",
+  "name": "Fiendfyre",
+  "incantation": "Pestis Incendium (PESS-tis in-SEN-dee-um)",
+  "category": "Curse",
+  "effect": "Unleashed cursed fire",
+  "light": "Fire",
+  "wiki": "https://harrypotter.fandom.com/wiki/Fiendfyre"
+ },
+ {
+  "slug": "finestra-spell",
+  "name": "Finestra spell",
+  "incantation": "Finestra(fi-NESS-tra)",
+  "category": "Charm",
+  "effect": "Shatters glass",
+  "light": "Blue",
+  "wiki": "https://harrypotter.fandom.com/wiki/Finestra_spell"
+ },
+ {
+  "slug": "finger-removing-jinx",
+  "name": "Finger-removing jinx",
+  "incantation": null,
+  "category": "Jinx",
+  "effect": "Removes a person's fingers",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Finger-removing_jinx"
+ },
+ {
+  "slug": "fire-making-spell",
+  "name": "Fire-Making Spell",
+  "incantation": "Incendio(in-SEN-dee-o)",
+  "category": "Charm",
+  "effect": "Conjured flames",
+  "light": "Orange/red",
+  "wiki": "https://harrypotter.fandom.com/wiki/Fire-Making_Spell"
+ },
+ {
+  "slug": "firestorm",
+  "name": "Firestorm",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Ring of fire",
+  "light": "Crimson and gold",
+  "wiki": "https://harrypotter.fandom.com/wiki/Firestorm"
+ },
+ {
+  "slug": "flagrante-curse",
+  "name": "Flagrante Curse",
+  "incantation": "Flagrante(flah-GRAHN-tay)",
+  "category": "Curse",
+  "effect": "Causes objects to burn on contact",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Flagrante_Curse"
+ },
+ {
+  "slug": "flagrate",
+  "name": "Flagrate",
+  "incantation": "Flagrate(fla-GRAH-tay)",
+  "category": "Charm",
+  "effect": "Writes in midair",
+  "light": "Fiery scarlet",
+  "wiki": "https://harrypotter.fandom.com/wiki/Flagrate"
+ },
+ {
+  "slug": "flame-freezing-charm",
+  "name": "Flame-Freezing Charm",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Rendered fire harmless",
+  "light": "White",
+  "wiki": "https://harrypotter.fandom.com/wiki/Flame-Freezing_Charm"
+ },
+ {
+  "slug": "flask-conjuring-spell",
+  "name": "Flask-conjuring spell",
+  "incantation": null,
+  "category": "Conjuration",
+  "effect": "Conjures flask",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Flask-conjuring_spell"
+ },
+ {
+  "slug": "flintifors",
+  "name": "Flintifors",
+  "incantation": "Flintifors(FLINT-i-fors)",
+  "category": "Transfiguration",
+  "effect": "Turned target into matchboxes",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Flintifors"
+ },
+ {
+  "slug": "flipendo-maxima",
+  "name": "Flipendo Maxima",
+  "incantation": "Flipendo Maxima",
+  "category": "Jinx",
+  "effect": "Knocks the target back with greater force than the Knockback Jinx",
+  "light": "White",
+  "wiki": "https://harrypotter.fandom.com/wiki/Flipendo_Maxima"
+ },
+ {
+  "slug": "flipendo-tria",
+  "name": "Flipendo Tria",
+  "incantation": "Flipendo Tria",
+  "category": "Jinx",
+  "effect": "More powerful version of Flipendo",
+  "light": "Blue",
+  "wiki": "https://harrypotter.fandom.com/wiki/Flipendo_Tria"
+ },
+ {
+  "slug": "flying-charm",
+  "name": "Flying charm",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Allows an object to fly",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Flying_charm"
+ },
+ {
+  "slug": "fogging-spell",
+  "name": "Fogging Spell",
+  "incantation": "Nebulus(NEB-yoo-lus)",
+  "category": "Charm",
+  "effect": "Conjured fog",
+  "light": "Grey",
+  "wiki": "https://harrypotter.fandom.com/wiki/Fogging_Spell"
+ },
+ {
+  "slug": "fortifundus",
+  "name": "Fortifundus",
+  "incantation": "Fortifundus",
+  "category": "Transfiguration",
+  "effect": null,
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Fortifundus"
+ },
+ {
+  "slug": "foundables-spell",
+  "name": "Foundables Spell",
+  "incantation": null,
+  "category": "Spell",
+  "effect": "Unleashed the Calamity upon the Wizarding world; created foundables",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Foundables_Spell"
+ },
+ {
+  "slug": "four-point-spell",
+  "name": "Four-Point Spell",
+  "incantation": "Point Me",
+  "category": "Charm",
+  "effect": "Wand pointed due north",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Four-Point_Spell"
+ },
+ {
+  "slug": "fracto-strata",
+  "name": "Fracto Strata",
+  "incantation": "Fracto Strata",
+  "category": "Spell",
+  "effect": "Destroy weak objects",
+  "light": "Orange",
+  "wiki": "https://harrypotter.fandom.com/wiki/Fracto_Strata"
+ },
+ {
+  "slug": "freezing-charm",
+  "name": "Freezing Charm",
+  "incantation": "Immobulus(ih-MOH-byoo-luhs)",
+  "category": "Charm",
+  "effect": "Stopped movement and actions of the target",
+  "light": "Blue",
+  "wiki": "https://harrypotter.fandom.com/wiki/Freezing_Charm"
+ },
+ {
+  "slug": "freezing-spell",
+  "name": "Freezing Spell",
+  "incantation": "Glacius(GLAY-see-us)",
+  "category": "Charm",
+  "effect": "Froze target",
+  "light": "Blue",
+  "wiki": "https://harrypotter.fandom.com/wiki/Freezing_Spell"
+ },
+ {
+  "slug": "full-body-bind-curse",
+  "name": "Full Body-Bind Curse",
+  "incantation": "Petrificus Totalus (pe-TRI-fi-cus to-TAH-lus)",
+  "category": "Curse",
+  "effect": "Temporary paralysis",
+  "light": "White, purple, yellow or none",
+  "wiki": "https://harrypotter.fandom.com/wiki/Full_Body-Bind_Curse"
+ },
+ {
+  "slug": "fumos-duo",
+  "name": "Fumos Duo",
+  "incantation": "Fumos Duo(FYOO-mos DYOO-oh)",
+  "category": "Charm",
+  "effect": "Multiple concealing smokescreens",
+  "light": "Dark red",
+  "wiki": "https://harrypotter.fandom.com/wiki/Fumos_Duo"
+ },
+ {
+  "slug": "fur-spell",
+  "name": "Fur spell",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Causes fur to grow on someone",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Fur_spell"
+ },
+ {
+  "slug": "general-counter-spell",
+  "name": "General Counter-Spell",
+  "incantation": "Finite(fi-NEE-tay), Finite Incantatem'(fi-NEE-tay in-can-TAH-tem)",
+  "category": "Counter-spell",
+  "effect": "Terminates all spell effects",
+  "light": "Red or fire",
+  "wiki": "https://harrypotter.fandom.com/wiki/General_Counter-Spell"
+ },
+ {
+  "slug": "glacius-duo",
+  "name": "Glacius Duo",
+  "incantation": "Glacius Duo(GLAY-see-us DOO-oh)",
+  "category": "Charm",
+  "effect": "Freezes the target",
+  "light": "Blue",
+  "wiki": "https://harrypotter.fandom.com/wiki/Glacius_Duo"
+ },
+ {
+  "slug": "glacius-tria",
+  "name": "Glacius Tria",
+  "incantation": "Glacius Tria(GLAY-see-us TREE-ah)",
+  "category": "Charm",
+  "effect": "Freezes target enemy",
+  "light": "Blue",
+  "wiki": "https://harrypotter.fandom.com/wiki/Glacius_Tria"
+ },
+ {
+  "slug": "golemus-mobilia",
+  "name": "Golemus Mobilia",
+  "incantation": "Golemus Mobilia",
+  "category": "Transfiguration",
+  "effect": null,
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Golemus_Mobilia"
+ },
+ {
+  "slug": "gouging-spell",
+  "name": "Gouging Spell",
+  "incantation": "Defodio(deh-FOH-dee-oh)",
+  "category": "Charm",
+  "effect": "Carved through material",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Gouging_Spell"
+ },
+ {
+  "slug": "greenhouse-charm",
+  "name": "Greenhouse Charm",
+  "incantation": "Celescere",
+  "category": "Charm",
+  "effect": "Helped grow plant-based potion ingredients",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Greenhouse_Charm"
+ },
+ {
+  "slug": "green-sparks",
+  "name": "Green Sparks",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Jet of green sparks",
+  "light": "Green",
+  "wiki": "https://harrypotter.fandom.com/wiki/Green_Sparks"
+ },
+ {
+  "slug": "gripping-charm",
+  "name": "Gripping Charm",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Made holding objects easier",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Gripping_Charm"
+ },
+ {
+  "slug": "growth-charm",
+  "name": "Growth Charm",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Increased size",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Growth_Charm"
+ },
+ {
+  "slug": "gusts",
+  "name": "Gusts",
+  "incantation": null,
+  "category": "Spell",
+  "effect": "Rush of wind",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Gusts"
+ },
+ {
+  "slug": "gytrash-conjuring-spell",
+  "name": "Gytrash-conjuring spell",
+  "incantation": "Unknown",
+  "category": "Conjuration, Dark Arts",
+  "effect": "Conjured Gytrashes",
+  "light": "Green",
+  "wiki": "https://harrypotter.fandom.com/wiki/Gytrash-conjuring_spell"
+ },
+ {
+  "slug": "hair-loss-curse",
+  "name": "Hair Loss Curse",
+  "incantation": "Calvorio(cal-VOR-ee-oh)",
+  "category": "Curse",
+  "effect": "Removed victim's hair",
+  "light": "Red or purple",
+  "wiki": "https://harrypotter.fandom.com/wiki/Hair_Loss_Curse"
+ },
+ {
+  "slug": "hair-thickening-charm",
+  "name": "Hair-Thickening Charm",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Caused hair to grow longer and thicker",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Hair-thickening_Charm"
+ },
+ {
+  "slug": "hardening-charm",
+  "name": "Hardening Charm",
+  "incantation": "Duro(DYOO-roh)",
+  "category": "Charm, Transfiguration",
+  "effect": "Turned objects to stone",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Hardening_Charm"
+ },
+ {
+  "slug": "hardenus",
+  "name": "Hardenus",
+  "incantation": "Hardenus",
+  "category": "Transfiguration",
+  "effect": null,
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Hardenus"
+ },
+ {
+  "slug": "head-shrink-spell",
+  "name": "Head Shrink Spell",
+  "incantation": "Redactum Skullus(reh-DAK-tum SKULL-us)",
+  "category": "Dark charm, counter-curse",
+  "effect": "Shrunk head",
+  "light": "Red or purple",
+  "wiki": "https://harrypotter.fandom.com/wiki/Head_Shrink_Spell"
+ },
+ {
+  "slug": "herbifors",
+  "name": "Herbifors",
+  "incantation": "Herbifors(HERB-i-fors)",
+  "category": "Transfiguration",
+  "effect": "Transformed target into flowers",
+  "light": "Red or purple",
+  "wiki": "https://harrypotter.fandom.com/wiki/Herbifors"
+ },
+ {
+  "slug": "herbivicus-charm",
+  "name": "Herbivicus Charm",
+  "incantation": "Herbivicus(her-BIV-i-cuss)",
+  "category": "Charm",
+  "effect": "Rapidly grew plants",
+  "light": "Green or none",
+  "wiki": "https://harrypotter.fandom.com/wiki/Herbivicus_Charm"
+ },
+ {
+  "slug": "herstrifors",
+  "name": "Herstrifors",
+  "incantation": "Herstrifors",
+  "category": "Transfiguration",
+  "effect": null,
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Herstrifors"
+ },
+ {
+  "slug": "homing-spell",
+  "name": "Homing spell",
+  "incantation": null,
+  "category": "Dark charm",
+  "effect": "Offensive spells that caused damage; would follow their target",
+  "light": "Orange or green",
+  "wiki": "https://harrypotter.fandom.com/wiki/Homing_spell"
+ },
+ {
+  "slug": "homonculous-charm",
+  "name": "Homonculous Charm",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "When cast onto a map, it enabled tracking the movements of every person in the mapped area",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Homonculous_Charm"
+ },
+ {
+  "slug": "homorphus-charm",
+  "name": "Homorphus Charm",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Temporarily change a transformed werewolf back into their human form (according to Gilderoy Lockhart, it cured lycanthropy if cast perfectly).",
+  "light": "Yellow",
+  "wiki": "https://harrypotter.fandom.com/wiki/Homorphus_Charm"
+ },
+ {
+  "slug": "horcrux-making-spell",
+  "name": "Horcrux-making spell",
+  "incantation": null,
+  "category": "Dark Arts",
+  "effect": "Prepared a receptacle to become a Horcrux",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Horcrux-making_spell"
+ },
+ {
+  "slug": "horn-tongue-hex",
+  "name": "Horn Tongue Hex",
+  "incantation": null,
+  "category": "Hex",
+  "effect": "Transformed target's tongue into a horn",
+  "light": "Yellow",
+  "wiki": "https://harrypotter.fandom.com/wiki/Horn_Tongue_Hex"
+ },
+ {
+  "slug": "horton-keitch-braking-charm",
+  "name": "Horton-Keitch Braking Charm",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Allow broomsticks to brake more easily",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Horton-Keitch_Braking_Charm"
+ },
+ {
+  "slug": "hot-air-charm",
+  "name": "Hot Air Charm",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Jet of hot air",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Hot_Air_Charm"
+ },
+ {
+  "slug": "hour-reversal-charm",
+  "name": "Hour-Reversal Charm",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Reversal of time",
+  "light": "Blue",
+  "wiki": "https://harrypotter.fandom.com/wiki/Hour-Reversal_Charm"
+ },
+ {
+  "slug": "hover-charm",
+  "name": "Hover Charm",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Made objects hover",
+  "light": "Pink",
+  "wiki": "https://harrypotter.fandom.com/wiki/Hover_Charm"
+ },
+ {
+  "slug": "human-presence-revealing-spell",
+  "name": "Human-presence-revealing Spell",
+  "incantation": "Homenum Revelio(hoh-MUN-num reh-VEH-lee-oh)",
+  "category": "Charm",
+  "effect": "Revealed human presence",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Human-presence-revealing_spell"
+ },
+ {
+  "slug": "hurling-hex",
+  "name": "Hurling Hex",
+  "incantation": null,
+  "category": "Hex",
+  "effect": "Causes a broomstick to attempt to hurl its rider off",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Hurling_Hex"
+ },
+ {
+  "slug": "ice-jinx",
+  "name": "Ice Jinx",
+  "incantation": null,
+  "category": "Jinx",
+  "effect": "Generated a small block of ice",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Ice_Jinx"
+ },
+ {
+  "slug": "ignition-spell",
+  "name": "Ignition Spell",
+  "incantation": "Inflamare",
+  "category": "Conjuration",
+  "effect": "Lights a target using a small fireball",
+  "light": "Purplish-white",
+  "wiki": "https://harrypotter.fandom.com/wiki/Ignition_Spell"
+ },
+ {
+  "slug": "illegibilus",
+  "name": "Illegibilus",
+  "incantation": "Illegibilus(i-LEDJ-i-bull-is)",
+  "category": "Charm",
+  "effect": "Makes text illegible",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Illegibilus"
+ },
+ {
+  "slug": "impediment-jinx",
+  "name": "Impediment Jinx",
+  "incantation": "Impedimenta(im-PED-i-MEN-ta)",
+  "category": "Jinx, Hex",
+  "effect": "Hindered movement of target",
+  "light": "Turquoise",
+  "wiki": "https://harrypotter.fandom.com/wiki/Impediment_Jinx"
+ },
+ {
+  "slug": "imperius-curse",
+  "name": "Imperius Curse",
+  "incantation": "Imperio(im-PEER-ee-oh)",
+  "category": "Curse",
+  "effect": "Total control",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Imperius_Curse"
+ },
+ {
+  "slug": "imperturbable-charm",
+  "name": "Imperturbable Charm",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Invisible barrier",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Imperturbable_Charm"
+ },
+ {
+  "slug": "impervius-charm",
+  "name": "Impervius Charm",
+  "incantation": "Impervius(im-PUR-vee-us)",
+  "category": "Charm",
+  "effect": "Waterproofed an object",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Impervius_Charm"
+ },
+ {
+  "slug": "inanimatus-conjurus-spell",
+  "name": "Inanimatus Conjurus Spell",
+  "incantation": "Inanimatus Conjurus",
+  "category": "Conjuration",
+  "effect": "Alters the design of a room",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Inanimatus_Conjurus_Spell"
+ },
+ {
+  "slug": "incarcerous-spell",
+  "name": "Incarcerous Spell",
+  "incantation": "Incarcerous(in-KAR-ser-us)",
+  "category": "Conjuration",
+  "effect": "Bound target in ropes",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Incarcerous_Spell"
+ },
+ {
+  "slug": "incendio-duo-spell",
+  "name": "Incendio Duo Spell",
+  "incantation": "Incendio(in-SEN-dee-oh)",
+  "category": "Charm, Conjuration",
+  "effect": "Conjured flames",
+  "light": "Green",
+  "wiki": "https://harrypotter.fandom.com/wiki/Incendio_Duo_Spell"
+ },
+ {
+  "slug": "incendio-tria",
+  "name": "Incendio Tria",
+  "incantation": "Incendio Tria(in-SEN-dee-oh TREE-ah)",
+  "category": "Charm",
+  "effect": "Conjured blue flames",
+  "light": "Blue",
+  "wiki": "https://harrypotter.fandom.com/wiki/Incendio_Tria"
+ },
+ {
+  "slug": "inflating-charm",
+  "name": "Inflating Charm",
+  "incantation": "Inflatus(in-FLAY-tus)",
+  "category": "Charm/Jinx",
+  "effect": "Inflated target",
+  "light": "Purple",
+  "wiki": "https://harrypotter.fandom.com/wiki/Inflating_Charm"
+ },
+ {
+  "slug": "informous-spell",
+  "name": "Informous Spell",
+  "incantation": "Informous",
+  "category": "Charm",
+  "effect": "Adds to the Folio Bruti",
+  "light": "Blue",
+  "wiki": "https://harrypotter.fandom.com/wiki/Informous_Spell"
+ },
+ {
+  "slug": "inn-charm",
+  "name": "Inn Charm",
+  "incantation": "Tribuomnus",
+  "category": "Charm",
+  "effect": "Improved the quality of food",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Inn_Charm"
+ },
+ {
+  "slug": "insect-hex",
+  "name": "Insect Hex",
+  "incantation": "Entomorphis(en-toh-MOR-fis)",
+  "category": "Transfiguration, Jinx, Hex",
+  "effect": "Gives target insectoid qualities for a short period of time",
+  "light": "Red, purple or none",
+  "wiki": "https://harrypotter.fandom.com/wiki/Insect_Hex"
+ },
+ {
+  "slug": "instant-scalping-hex",
+  "name": "Instant scalping hex",
+  "incantation": null,
+  "category": "Hex",
+  "effect": "Instantly scalps hair",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Instant_scalping_hex"
+ },
+ {
+  "slug": "intruder-charm",
+  "name": "Intruder Charm",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Detects intruders and sounds an alarm",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Intruder_Charm"
+ },
+ {
+  "slug": "jelly-brain-jinx",
+  "name": "Jelly-Brain Jinx",
+  "incantation": null,
+  "category": "Jinx",
+  "effect": "Dulls mental abilities",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Jelly-Brain_Jinx"
+ },
+ {
+  "slug": "jelly-fingers-curse",
+  "name": "Jelly-Fingers Curse",
+  "incantation": null,
+  "category": "Curse",
+  "effect": "Fingers become wobbly",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Jelly-Fingers_Curse"
+ },
+ {
+  "slug": "jelly-legs-curse",
+  "name": "Jelly-Legs Curse",
+  "incantation": "Locomotor Wibbly(LOH-koh-moh-tor WIB-lee)",
+  "category": "Curse, Jinx",
+  "effect": "Legs become wobbly",
+  "light": "Orange",
+  "wiki": "https://harrypotter.fandom.com/wiki/Jelly-Legs_Curse"
+ },
+ {
+  "slug": "killing-curse",
+  "name": "Killing Curse",
+  "incantation": "Avada Kedavra(a-VAH-dah ke-DAH-vra)",
+  "category": "Curse",
+  "effect": "Instantaneous death",
+  "light": "Green",
+  "wiki": "https://harrypotter.fandom.com/wiki/Killing_Curse"
+ },
+ {
+  "slug": "knee-reversal-hex",
+  "name": "Knee-reversal hex",
+  "incantation": null,
+  "category": "Hex",
+  "effect": "Put knees on backward",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Knee-reversal_hex"
+ },
+ {
+  "slug": "knitting-charm",
+  "name": "Knitting Charm",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Knitting needles knit automatically",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Knitting_Charm"
+ },
+ {
+  "slug": "knockback-jinx",
+  "name": "Knockback Jinx",
+  "incantation": "Flipendo(fli-PEN-doh)",
+  "category": "Jinx",
+  "effect": "Knocked target back",
+  "light": "Blue, orange, yellow red, purple or white",
+  "wiki": "https://harrypotter.fandom.com/wiki/Knockback_Jinx"
+ },
+ {
+  "slug": "knockback-jinx-duo",
+  "name": "Knockback Jinx Duo",
+  "incantation": "Flipendo(fli-PEN-doh)",
+  "category": "Jinx",
+  "effect": "Knocked target back",
+  "light": "Red",
+  "wiki": "https://harrypotter.fandom.com/wiki/Knockback_Jinx_Duo"
+ },
+ {
+  "slug": "lacarnum-inflamari",
+  "name": "Lacarnum Inflamari",
+  "incantation": "Lacarnum Inflamari(la-KAR-num in-flah-MAR-ee)",
+  "category": "Charm",
+  "effect": "Ignites items of clothing",
+  "light": "Orange",
+  "wiki": "https://harrypotter.fandom.com/wiki/Lacarnum_Inflamari"
+ },
+ {
+  "slug": "laceration-curse",
+  "name": "Laceration Curse",
+  "incantation": "Sectumsempra(SEC-tum-SEM-pra)",
+  "category": "Curse",
+  "effect": "Lacerated target",
+  "light": "White",
+  "wiki": "https://harrypotter.fandom.com/wiki/Laceration_Curse"
+ },
+ {
+  "slug": "langlock",
+  "name": "Langlock",
+  "incantation": "Langlock(LANG-lock)",
+  "category": "Jinx",
+  "effect": "Stuck tongue to roof of the mouth",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Langlock"
+ },
+ {
+  "slug": "lapifors-spell",
+  "name": "Lapifors Spell",
+  "incantation": "Lapifors(LAP-i-fors)",
+  "category": "Transfiguration, Jinx",
+  "effect": "Turned target into rabbit",
+  "light": "Green",
+  "wiki": "https://harrypotter.fandom.com/wiki/Lapifors_Spell"
+ },
+ {
+  "slug": "leek-jinx",
+  "name": "Leek jinx",
+  "incantation": null,
+  "category": "Jinx",
+  "effect": "Leeks sprout from ears",
+  "light": "Yellow",
+  "wiki": "https://harrypotter.fandom.com/wiki/Leek_Jinx"
+ },
+ {
+  "slug": "legilimency-spell",
+  "name": "Legilimency Spell",
+  "incantation": "Legilimens(leh-JILL-ih-mens)",
+  "category": "Charm",
+  "effect": "Lets the caster see into the mind of another person",
+  "light": "Psychedelic transparent wave",
+  "wiki": "https://harrypotter.fandom.com/wiki/Legilimency_Spell"
+ },
+ {
+  "slug": "leg-locker-curse",
+  "name": "Leg-Locker Curse",
+  "incantation": "Locomotor Mortis(LOH-koh-moh-tor MOR-tis)",
+  "category": "Curse",
+  "effect": "Sticks legs together",
+  "light": "Red or purple",
+  "wiki": "https://harrypotter.fandom.com/wiki/Leg-Locker_Curse"
+ },
+ {
+  "slug": "levitation-charm",
+  "name": "Levitation Charm",
+  "incantation": "Wingardium Leviosa(wing-GAR-dee-um leh-vee-OH-sa)",
+  "category": "Charm",
+  "effect": "Made objects levitate",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Levitation_Charm"
+ },
+ {
+  "slug": "levitation-spell",
+  "name": "Levitation Spell",
+  "incantation": "Levioso(leh-vee-OH-so)",
+  "category": "Charm",
+  "effect": "Made objects levitate",
+  "light": "None or purple",
+  "wiki": "https://harrypotter.fandom.com/wiki/Levitation_Spell"
+ },
+ {
+  "slug": "liberacorpus",
+  "name": "Liberacorpus",
+  "incantation": "Liberacorpus(lib-er-ah-COR-pus)",
+  "category": "Counter-jinx",
+  "effect": "Counteracts the Dangling Jinx",
+  "light": "Flash of light of unknown colour",
+  "wiki": "https://harrypotter.fandom.com/wiki/Liberacorpus"
+ },
+ {
+  "slug": "locking-spell",
+  "name": "Locking Spell",
+  "incantation": "Colloportus(cull-low-PORE-tus)",
+  "category": "Charm",
+  "effect": "Locks doors",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Locking_Spell"
+ },
+ {
+  "slug": "locomotion-charm",
+  "name": "Locomotion Charm",
+  "incantation": "Locomotor(loh-kuh-MOH-tor)",
+  "category": "Charm",
+  "effect": "Moved objects in midair",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Locomotion_Charm"
+ },
+ {
+  "slug": "lumos-duo",
+  "name": "Lumos Duo",
+  "incantation": "Lumos Duo(LOO-mos DOO-oh)",
+  "category": "Charm",
+  "effect": "Focused beam of light from end of wand",
+  "light": "White",
+  "wiki": "https://harrypotter.fandom.com/wiki/Lumos_Duo"
+ },
+ {
+  "slug": "lumos-maxima",
+  "name": "Lumos Maxima",
+  "incantation": "Lumos Maxima(LOO-mos MAX-i-muh)",
+  "category": "Charm",
+  "effect": "Produced very bright light from wand tip",
+  "light": "White",
+  "wiki": "https://harrypotter.fandom.com/wiki/Lumos_Maxima"
+ },
+ {
+  "slug": "magicus-extremos",
+  "name": "Magicus Extremos",
+  "incantation": "Magicus Extremos(MAJ-i-cuss ex-TREM-oss)",
+  "category": "Charm",
+  "effect": "Temporarily increases casters' spell power",
+  "light": "Green or Pink",
+  "wiki": "https://harrypotter.fandom.com/wiki/Magicus_Extremos"
+ },
+ {
+  "slug": "memory-charm",
+  "name": "Memory Charm",
+  "incantation": "Obliviate (oh-BLI-vee-ate)",
+  "category": "Charm",
+  "effect": "Erases memories",
+  "light": "Green",
+  "wiki": "https://harrypotter.fandom.com/wiki/Memory_Charm"
+ },
+ {
+  "slug": "mending-charm",
+  "name": "Mending Charm",
+  "incantation": "Reparo(reh-PAH-roh)",
+  "category": "Charm",
+  "effect": "Fixed broken objects",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Mending_Charm"
+ },
+ {
+  "slug": "meteolojinx-recanto",
+  "name": "Meteolojinx recanto",
+  "incantation": "Meteolojinx recanto(mee-tee-OH-loh-jinks reh-KAN-toh)",
+  "category": "Counter-charm",
+  "effect": "Caused weather effects caused by spells to cease",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Meteolojinx_recanto"
+ },
+ {
+  "slug": "ministry-of-magic-fog",
+  "name": "Ministry of Magic Fog",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Produced special fog for the concealment of certain locations",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Ministry_of_Magic_Fog"
+ },
+ {
+  "slug": "mobiliarbus",
+  "name": "Mobiliarbus",
+  "incantation": "Mobiliarbus(mo-bil-lee-AR-bus)",
+  "category": "Charm",
+  "effect": "Levitated wooden objects",
+  "light": "Blue",
+  "wiki": "https://harrypotter.fandom.com/wiki/Mobiliarbus"
+ },
+ {
+  "slug": "mobilicorpus",
+  "name": "Mobilicorpus",
+  "incantation": "Mobilicorpus(moh-bil-lee-COR-pus)",
+  "category": "Charm",
+  "effect": "Moved bodies",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Mobilicorpus"
+ },
+ {
+  "slug": "morsmordre",
+  "name": "Morsmordre",
+  "incantation": "Morsmordre(morz-MOR-druh)",
+  "category": "Dark charm",
+  "effect": "Conjured the Dark Mark in the sky",
+  "light": "Green",
+  "wiki": "https://harrypotter.fandom.com/wiki/Morsmordre"
+ },
+ {
+  "slug": "muffliato-charm",
+  "name": "Muffliato Charm",
+  "incantation": "Muffliato(muff-LEE-ah-toe)",
+  "category": "Charm",
+  "effect": "Conceals sound",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Muffliato_Charm"
+ },
+ {
+  "slug": "muggle-repelling-charm",
+  "name": "Muggle-Repelling Charm",
+  "incantation": "Repello Muggletum(ruh-PEL-oh MUH-guhl-tuhm)",
+  "category": "Charm",
+  "effect": "Repelled Muggles",
+  "light": "None (haze)",
+  "wiki": "https://harrypotter.fandom.com/wiki/Muggle-Repelling_Charm"
+ },
+ {
+  "slug": "multicorfors-spell",
+  "name": "Multicorfors Spell",
+  "incantation": "Multicorfors(MULL-tee-CORE-fors)",
+  "category": "Transfiguration",
+  "effect": "Changed clothes",
+  "light": "Red",
+  "wiki": "https://harrypotter.fandom.com/wiki/Multicorfors_Spell"
+ },
+ {
+  "slug": "mutatio-skullus",
+  "name": "Mutatio Skullus",
+  "incantation": "Mutatio Skullus(myoo-TAY-toh SKUHL-us)",
+  "category": "Dark charm",
+  "effect": "Mutated the skull (presumably)",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Mutatio_Skullus"
+ },
+ {
+  "slug": "obliteration-charm",
+  "name": "Obliteration Charm",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Removes footprints",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Obliteration_Charm"
+ },
+ {
+  "slug": "obscuro",
+  "name": "Obscuro",
+  "incantation": "Obscuro(ob-SKOO-roh)",
+  "category": "Charm, Conjuration",
+  "effect": "Blindfolded target",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Obscuro"
+ },
+ {
+  "slug": "oculus-reparo",
+  "name": "Oculus Reparo",
+  "incantation": "Oculus Reparo(OCK-you-liss reh-PAH-roh)",
+  "category": "Charm",
+  "effect": "Repairs glasses",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Oculus_Reparo"
+ },
+ {
+  "slug": "one-eyed-witch-spell",
+  "name": "One-Eyed Witch Spell",
+  "incantation": "Dissendium(dis-SEN-dee-um)",
+  "category": "Charm",
+  "effect": "Revealed secret passages, particularly the One-Eyed Witch Passage",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/One-Eyed_Witch_Spell"
+ },
+ {
+  "slug": "opening-charm",
+  "name": "Opening Charm",
+  "incantation": "Aberto(ah-BARE-toh)",
+  "category": "Charm",
+  "effect": "Opened doors",
+  "light": "Blue",
+  "wiki": "https://harrypotter.fandom.com/wiki/Opening_Charm"
+ },
+ {
+  "slug": "oppugno-jinx",
+  "name": "Oppugno Jinx",
+  "incantation": "Oppugno(oh-PUG-noh)",
+  "category": "Jinx",
+  "effect": "Assaulted target with directed object(s)",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Oppugno_Jinx"
+ },
+ {
+  "slug": "orbis",
+  "name": "Orbis ",
+  "incantation": "Orbis(OR-biss)",
+  "category": "Jinx",
+  "effect": "Sucks the target into the ground",
+  "light": "Blue",
+  "wiki": "https://harrypotter.fandom.com/wiki/Orbis"
+ },
+ {
+  "slug": "oscausi",
+  "name": "Oscausi",
+  "incantation": "Oscausi(os-SCOW-zee)",
+  "category": "Dark charm",
+  "effect": "Sealed mouth shut",
+  "light": "White",
+  "wiki": "https://harrypotter.fandom.com/wiki/Oscausi"
+ },
+ {
+  "slug": "pack-charm",
+  "name": "Pack Charm",
+  "incantation": "Pack",
+  "category": "Charm",
+  "effect": "Packed luggage into trunk",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Pack_Charm"
+ },
+ {
+  "slug": "pain-extraction-spell",
+  "name": "Pain extraction spell",
+  "incantation": null,
+  "category": "Healing spell",
+  "effect": "Removed pain from the target, Could empower those who absorbed it",
+  "light": "Blue",
+  "wiki": "https://harrypotter.fandom.com/wiki/Pain_extraction_spell"
+ },
+ {
+  "slug": "papyrus-reparo",
+  "name": "Papyrus Reparo",
+  "incantation": "Papyrus Reparo(puh-PIE-rus reh-PAH-roh)",
+  "category": "Charm",
+  "effect": "Mends torn paper",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Papyrus_Reparo"
+ },
+ {
+  "slug": "patented-daydream-charm",
+  "name": "Patented Daydream Charm",
+  "incantation": null,
+  "category": null,
+  "effect": null,
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Patented_Daydream_Charm"
+ },
+ {
+  "slug": "patronus-charm",
+  "name": "Patronus Charm",
+  "incantation": "Expecto Patronum(ex-PEK-toh pa-TRO-num)",
+  "category": "Charm",
+  "effect": "Conjured a spirit guardian",
+  "light": "Silver",
+  "wiki": "https://harrypotter.fandom.com/wiki/Patronus_Charm"
+ },
+ {
+  "slug": "pepper-breath",
+  "name": "Pepper Breath",
+  "incantation": null,
+  "category": "Hex",
+  "effect": "Inflicts fiery hot breath",
+  "light": "Orange",
+  "wiki": "https://harrypotter.fandom.com/wiki/Pepper_Breath"
+ },
+ {
+  "slug": "periculum",
+  "name": "Periculum",
+  "incantation": "Periculum (puh-RIK-yoo-lum)",
+  "category": "Charm",
+  "effect": "Burst of red sparks",
+  "light": "Red",
+  "wiki": "https://harrypotter.fandom.com/wiki/Periculum"
+ },
+ {
+  "slug": "permanent-sticking-charm",
+  "name": "Permanent Sticking Charm",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Stuck object permanently in place",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Permanent_Sticking_Charm"
+ },
+ {
+  "slug": "peskipiksi-pesternomi",
+  "name": "Peskipiksi Pesternomi",
+  "incantation": "Peskipiksi Pesternomi (PES-kee PIK-see pes-ter-NO-mee)",
+  "category": "Charm",
+  "effect": "Nothing (supposedly captured pixies)",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Peskipiksi_Pesternomi"
+ },
+ {
+  "slug": "pimple-jinx",
+  "name": "Pimple Jinx",
+  "incantation": "Furnunculus(fur-NUN-kyoo-lus)",
+  "category": "Jinx, curse",
+  "effect": "Caused pimples/boils to erupt",
+  "light": "Gold",
+  "wiki": "https://harrypotter.fandom.com/wiki/Pimple_Jinx"
+ },
+ {
+  "slug": "pinhead-jinx",
+  "name": "Pinhead Jinx",
+  "incantation": "Unknown",
+  "category": "Jinx",
+  "effect": null,
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Pinhead_Jinx"
+ },
+ {
+  "slug": "piscifors",
+  "name": "Piscifors",
+  "incantation": "Piscifors(PISK-i-fors)",
+  "category": "Transfiguration",
+  "effect": "Turns target into fish",
+  "light": "Blue",
+  "wiki": "https://harrypotter.fandom.com/wiki/Piscifors"
+ },
+ {
+  "slug": "placement-charm",
+  "name": "Placement Charm",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Placed object on target",
+  "light": "Blue",
+  "wiki": "https://harrypotter.fandom.com/wiki/Placement_Charm"
+ },
+ {
+  "slug": "porcupine-jinx",
+  "name": "Porcupine Jinx",
+  "incantation": "Unknown",
+  "category": "Jinx",
+  "effect": null,
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Porcupine_Jinx"
+ },
+ {
+  "slug": "portkey-spell",
+  "name": "Portkey Spell",
+  "incantation": "Portus(POR-tus)",
+  "category": "Charm",
+  "effect": "Turns object into Portkey",
+  "light": "Blue",
+  "wiki": "https://harrypotter.fandom.com/wiki/Portkey_Spell"
+ },
+ {
+  "slug": "reverse-spell",
+  "name": "Prior Incantato",
+  "incantation": "Prior Incantato(PRI-or in-can-TAH-toh)",
+  "category": "Charm",
+  "effect": "Showed the previous spells cast by a wand",
+  "light": "Gold",
+  "wiki": "https://harrypotter.fandom.com/wiki/Reverse_Spell"
+ },
+ {
+  "slug": "proficiency-charm",
+  "name": "Proficiency Charm",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Boosts an individual's performance with certain talents",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Proficiency_Charm"
+ },
+ {
+  "slug": "projectile-jinx",
+  "name": "Projectile Jinx",
+  "incantation": "Waddiwasi(wah-deh-WAH-see)",
+  "category": "Jinx",
+  "effect": "Propelled wad at the target",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Projectile_Jinx"
+ },
+ {
+  "slug": "protean-charm",
+  "name": "Protean Charm",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Synchronises changes through objects",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Protean_Charm"
+ },
+ {
+  "slug": "protection-charm",
+  "name": "Protection Charm",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Enhanced an individual's defence",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Protection_Charm"
+ },
+ {
+  "slug": "protego-diabolica",
+  "name": "Protego Diabolica",
+  "incantation": "Protego Diabolica(proh-TAY-goh dia-BOHL-i-cuh)",
+  "category": "Dark charm",
+  "effect": "Encircling the caster with a protective ring of black fire that incinerated enemies and left allies unharmed",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Protego_Diabolica"
+ },
+ {
+  "slug": "protego-horribilis",
+  "name": "Protego horribilis",
+  "incantation": "Protego horribilis(proh-TAY-goh hor-i-BIL-luhs)",
+  "category": "Charm",
+  "effect": "Summoned a powerful protective barrier",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Protego_horribilis"
+ },
+ {
+  "slug": "protego-maxima",
+  "name": "Protego Maxima",
+  "incantation": "Protego Maxima(pro-TAY-goh MAKS-ee-ma)",
+  "category": "Charm",
+  "effect": "Summons a large protective barrier",
+  "light": "White",
+  "wiki": "https://harrypotter.fandom.com/wiki/Protego_Maxima"
+ },
+ {
+  "slug": "protego-totalum",
+  "name": "Protego totalum",
+  "incantation": "Protego totalum(proh-TAY-goh TOH-tuh-luhm)",
+  "category": "Charm",
+  "effect": "Shields an area",
+  "light": "None (haze)",
+  "wiki": "https://harrypotter.fandom.com/wiki/Protego_totalum"
+ },
+ {
+  "slug": "pullus",
+  "name": "Pullus",
+  "incantation": "Pullus(PULL-us)",
+  "category": "Transfiguration, Jinx",
+  "effect": "Transformed creatures into chickens",
+  "light": "Pink",
+  "wiki": "https://harrypotter.fandom.com/wiki/Pullus"
+ },
+ {
+  "slug": "pumpkin-head-jinx",
+  "name": "Pumpkin-Head Jinx",
+  "incantation": "Melofors(MEL-oh-fors)",
+  "category": "Jinx, Conjuration",
+  "effect": "Encased head in pumpkin",
+  "light": "Orange",
+  "wiki": "https://harrypotter.fandom.com/wiki/Pumpkin-Head_Jinx"
+ },
+ {
+  "slug": "purple-firecrackers",
+  "name": "Purple Firecrackers",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Exploding firecrackers",
+  "light": "Purple",
+  "wiki": "https://harrypotter.fandom.com/wiki/Purple_Firecrackers"
+ },
+ {
+  "slug": "pus-squirting-hex",
+  "name": "Pus Squirting Hex",
+  "incantation": null,
+  "category": "Hex",
+  "effect": "Caused yellowish pus to squirt from one's nose",
+  "light": "Yellow",
+  "wiki": "https://harrypotter.fandom.com/wiki/Pus_Squirting_Hex"
+ },
+ {
+  "slug": "quietening-charm",
+  "name": "Quietening Charm",
+  "incantation": "Quietus(KWIY-uh-tus)",
+  "category": "Charm",
+  "effect": "Quietens target",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Quietening_Charm"
+ },
+ {
+  "slug": "red-sparks",
+  "name": "Red Sparks",
+  "incantation": "Vermillious(vur-MILL-ee-us)",
+  "category": "Charm",
+  "effect": "Jet of red sparks",
+  "light": "Red",
+  "wiki": "https://harrypotter.fandom.com/wiki/Red_Sparks"
+ },
+ {
+  "slug": "reductor-curse",
+  "name": "Reductor Curse",
+  "incantation": "Reducto(re-DUCK-toh)",
+  "category": "Curse",
+  "effect": "Destroyed solid objects",
+  "light": "Blue",
+  "wiki": "https://harrypotter.fandom.com/wiki/Reductor_Curse"
+ },
+ {
+  "slug": "refilling-charm",
+  "name": "Refilling Charm",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Refills beverage containers",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Refilling_Charm"
+ },
+ {
+  "slug": "reparifarge",
+  "name": "Reparifarge",
+  "incantation": "Reparifarge(reh-PAR-i-farj)",
+  "category": "Untransfiguration",
+  "effect": "Reverses the effects of an incomplete Transformation spell",
+  "light": "White",
+  "wiki": "https://harrypotter.fandom.com/wiki/Reparifarge"
+ },
+ {
+  "slug": "reparifors",
+  "name": "Reparifors",
+  "incantation": "Reparifors(re-PAR-i-fors)",
+  "category": "Healing spell, Charm",
+  "effect": "Healed minor magically induced ailments",
+  "light": "Purple",
+  "wiki": "https://harrypotter.fandom.com/wiki/Reparifors"
+ },
+ {
+  "slug": "repello-inimicum",
+  "name": "Repello Inimicum",
+  "incantation": "Repello Inimicum(re-PEH-lloh ee-nee-MEE-cum)",
+  "category": "Charm",
+  "effect": "Repels enemies; if used with Protego Maxima and Fianto Duri, it disintegrates anything that comes in contact with the barrier",
+  "light": "Blueish white",
+  "wiki": "https://harrypotter.fandom.com/wiki/Repello_Inimicum"
+ },
+ {
+  "slug": "revealing-charm",
+  "name": "Revealing Charm",
+  "incantation": "Aparecium(AH-par-EH-see-um)",
+  "category": "Charm",
+  "effect": "Revealed hidden writing",
+  "light": "White",
+  "wiki": "https://harrypotter.fandom.com/wiki/Revealing_Charm"
+ },
+ {
+  "slug": "revelio-charm",
+  "name": "Revelio Charm",
+  "incantation": "Revelio(reh-VEL-ee-oh)",
+  "category": "Charm",
+  "effect": "Revealed secrets about a person or object",
+  "light": "Yellow",
+  "wiki": "https://harrypotter.fandom.com/wiki/Revelio_Charm"
+ },
+ {
+  "slug": "reversis",
+  "name": "Reversis",
+  "incantation": "Reversis",
+  "category": null,
+  "effect": null,
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Reversis"
+ },
+ {
+  "slug": "reverte",
+  "name": "Reverte",
+  "incantation": "Reverte(ree-VUHR-tay)",
+  "category": "Charm",
+  "effect": "Returned objects to their original positions or states",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Reverte"
+ },
+ {
+  "slug": "reviving-spell",
+  "name": "Reviving Spell",
+  "incantation": "Rennervate(REN-ner-VAH-tay)",
+  "category": "Charm",
+  "effect": "Awakened target from unconsciousness",
+  "light": "Red or none",
+  "wiki": "https://harrypotter.fandom.com/wiki/Reviving_Spell"
+ },
+ {
+  "slug": "revulsion-jinx",
+  "name": "Revulsion Jinx",
+  "incantation": "Relashio(ruh-LASH-ee-oh)",
+  "category": "Jinx",
+  "effect": "Forced target to let go",
+  "light": "Purple or gold",
+  "wiki": "https://harrypotter.fandom.com/wiki/Revulsion_Jinx"
+ },
+ {
+  "slug": "rose-growth",
+  "name": "Rose Growth",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Accelerates the growth of a rosebush",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Rose_Growth"
+ },
+ {
+  "slug": "rowboat-spell",
+  "name": "Rowboat spell",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Caused a rowboat to propel itself",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Rowboat_spell"
+ },
+ {
+  "slug": "salvio-hexia",
+  "name": "Salvio hexia",
+  "incantation": "Salvio hexia(SAL-vee-oh HEK-see-uh)",
+  "category": "Charm",
+  "effect": "Hex deflection",
+  "light": "None (haze)",
+  "wiki": "https://harrypotter.fandom.com/wiki/Salvio_hexia"
+ },
+ {
+  "slug": "sardine-hex",
+  "name": "Sardine spell",
+  "incantation": null,
+  "category": "Hex",
+  "effect": "Victim sneezed sardines",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Sardine_Hex"
+ },
+ {
+  "slug": "sauce-making-spell",
+  "name": "Sauce-creating spell",
+  "incantation": null,
+  "category": "Conjuration",
+  "effect": "Conjured sauce",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Sauce-making_spell"
+ },
+ {
+  "slug": "scouring-charm",
+  "name": "Scouring Charm",
+  "incantation": "Scourgify(SKUR-ji-fy)",
+  "category": "Charm",
+  "effect": "Cleaned objects, Caused human mouths to fill with soap",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Scouring_Charm"
+ },
+ {
+  "slug": "sealant-charm",
+  "name": "Sealant Charm",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Seals envelopes",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Sealant_Charm"
+ },
+ {
+  "slug": "sea-urchin-jinx",
+  "name": "Sea Urchin Jinx",
+  "incantation": null,
+  "category": "Transfiguration, Jinx",
+  "effect": "Makes tiny spikes erupt all over the victim",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Sea_urchin_jinx"
+ },
+ {
+  "slug": "seize-and-pull-charm",
+  "name": "Seize and pull charm",
+  "incantation": "Carpe Retractum(KAR-pay ruh-TRACK-tum)",
+  "category": "Charm",
+  "effect": "Pulled something towards the caster or vice versa",
+  "light": "Orange or purple",
+  "wiki": "https://harrypotter.fandom.com/wiki/Seize_and_pull_charm"
+ },
+ {
+  "slug": "severing-charm",
+  "name": "Severing Charm",
+  "incantation": "Diffindo(deef-IN-doe)",
+  "category": "Charm",
+  "effect": "Severed objects",
+  "light": "Light green, pink or red",
+  "wiki": "https://harrypotter.fandom.com/wiki/Severing_Charm"
+ },
+ {
+  "slug": "shield-charm",
+  "name": "Shield Charm",
+  "incantation": "Protego(pro-TAY-goh)",
+  "category": "Charm",
+  "effect": "Reflected spells and blocked physical forces",
+  "light": "Invisible on its own, reflected light of spell",
+  "wiki": "https://harrypotter.fandom.com/wiki/Shield_Charm"
+ },
+ {
+  "slug": "shield-penetration-spell",
+  "name": "Shield penetration spell",
+  "incantation": null,
+  "category": "Spell",
+  "effect": "Used to break down magical shields",
+  "light": "Bluish-white",
+  "wiki": "https://harrypotter.fandom.com/wiki/Shield_penetration_spell"
+ },
+ {
+  "slug": "shooting-spell",
+  "name": "Shooting spell",
+  "incantation": null,
+  "category": "Spell",
+  "effect": "Small explosion with a gunshot-sound",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Shooting_spell"
+ },
+ {
+  "slug": "shrinking-charm",
+  "name": "Shrinking Charm",
+  "incantation": "Reducio(ruh-DOO-see-oh)",
+  "category": "Charm",
+  "effect": "Shrinks target",
+  "light": "Purple",
+  "wiki": "https://harrypotter.fandom.com/wiki/Shrinking_Charm"
+ },
+ {
+  "slug": "silencing-charm",
+  "name": "Silencing Charm",
+  "incantation": "Silencio(si-LEN-see-oh)",
+  "category": "Charm",
+  "effect": "Silenced target",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Silencing_Charm"
+ },
+ {
+  "slug": "singing-charm",
+  "name": "Singing Charm",
+  "incantation": "Cantis(CAN-tis)",
+  "category": "Charm",
+  "effect": "Makes target sing",
+  "light": "Pink",
+  "wiki": "https://harrypotter.fandom.com/wiki/Singing_Charm"
+ },
+ {
+  "slug": "skurge-charm",
+  "name": "Skurge Charm",
+  "incantation": "Skurge",
+  "category": "Charm",
+  "effect": "Cleaned ectoplasm, Frightened ghosts and other spirits",
+  "light": "Green or blue",
+  "wiki": "https://harrypotter.fandom.com/wiki/Skurge_Charm"
+ },
+ {
+  "slug": "glisseo",
+  "name": "Sliding Spell",
+  "incantation": "Glisseo(glis-EH-oh)",
+  "category": "Transfiguration",
+  "effect": "Turned stairs into a slide",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Glisseo"
+ },
+ {
+  "slug": "slippery-jinx",
+  "name": "Slippery Jinx",
+  "incantation": null,
+  "category": "Jinx",
+  "effect": "Makes object slippery",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Slippery_Jinx"
+ },
+ {
+  "slug": "slowing-charm",
+  "name": "Slowing Charm",
+  "incantation": "Arresto Momentum(ah-REST-ohmo-MEN-tum)",
+  "category": "Charm",
+  "effect": "Slowed or stopped the target's velocity",
+  "light": "None or blue",
+  "wiki": "https://harrypotter.fandom.com/wiki/Slowing_Charm"
+ },
+ {
+  "slug": "slug-vomiting-charm",
+  "name": "Slug-vomiting Charm",
+  "incantation": "Slugulus Eructo(slug-YOU-lus eh-RUCK-toe)",
+  "category": "Curse",
+  "effect": "Victim vomited slugs",
+  "light": "Green",
+  "wiki": "https://harrypotter.fandom.com/wiki/Slug-vomiting_Charm"
+ },
+ {
+  "slug": "smashing-spell",
+  "name": "Smashing Spell",
+  "incantation": null,
+  "category": "Dark charm",
+  "effect": "Explosive, destroyed everything in its range",
+  "light": "Blue",
+  "wiki": "https://harrypotter.fandom.com/wiki/Smashing_spell"
+ },
+ {
+  "slug": "smokescreen-spell",
+  "name": "Smokescreen Spell",
+  "incantation": "Fumos(FYOO-moss)",
+  "category": "Charm",
+  "effect": "Defensive smokescreen",
+  "light": "Grey",
+  "wiki": "https://harrypotter.fandom.com/wiki/Smokescreen_Spell"
+ },
+ {
+  "slug": "snake-summons-spell",
+  "name": "Snake Summons Spell",
+  "incantation": "Serpensortia(ser-pen-SOR-she-uh)",
+  "category": "Conjuration",
+  "effect": "Conjures a live snake",
+  "light": "White",
+  "wiki": "https://harrypotter.fandom.com/wiki/Snake_Summons_Spell"
+ },
+ {
+  "slug": "snake-vanishing-spell",
+  "name": "Snake-Vanishing Spell",
+  "incantation": "Vipera Evanesca(vee-PARE-uh eh-vuh-NES-kuh)",
+  "category": "Vanishment",
+  "effect": "Vanishes snakes",
+  "light": "Black smoke",
+  "wiki": "https://harrypotter.fandom.com/wiki/Snake-Vanishing_Spell"
+ },
+ {
+  "slug": "softening-charm",
+  "name": "Softening Charm",
+  "incantation": "Spongify(SPUN-ji-fye)",
+  "category": "Charm",
+  "effect": "Softening objects",
+  "light": "Purple or Orange",
+  "wiki": "https://harrypotter.fandom.com/wiki/Softening_Charm"
+ },
+ {
+  "slug": "sonicus",
+  "name": "Sonicus",
+  "incantation": "Sonicus",
+  "category": null,
+  "effect": null,
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Sonicus"
+ },
+ {
+  "slug": "sonorous-charm",
+  "name": "Sonorous Charm",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Emitted a magnified roar from the tip of the wand",
+  "light": "Orange",
+  "wiki": "https://harrypotter.fandom.com/wiki/Sonorous_Charm"
+ },
+ {
+  "slug": "specialis-revelio",
+  "name": "Specialis Revelio",
+  "incantation": "Specialis Revelio(spe-see-AL-is reh-VEL-ee-oh)",
+  "category": "Charm",
+  "effect": "Revealed spells cast on objects or potions",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Specialis_Revelio"
+ },
+ {
+  "slug": "spider-banishing-charm",
+  "name": "Spider-Banishing Charm",
+  "incantation": "Arania Exumai(ah-RAHN-ee-a EX-oo-may)",
+  "category": "Charm",
+  "effect": "Repelled spiders",
+  "light": "Blue",
+  "wiki": "https://harrypotter.fandom.com/wiki/Spider-Banishing_Charm"
+ },
+ {
+  "slug": "sponge-knees-curse",
+  "name": "Sponge-Knees Curse",
+  "incantation": null,
+  "category": "Curse",
+  "effect": "Causes the target's legs to become spongy",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Sponge-Knees_Curse"
+ },
+ {
+  "slug": "squiggle-quill",
+  "name": "Squiggle Quill",
+  "incantation": null,
+  "category": "Transfiguration",
+  "effect": "Transfigures writing quills into worms",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Squiggle_Quill"
+ },
+ {
+  "slug": "stamina-charm",
+  "name": "Stamina Charm",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Increases stamina",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Stamina_Charm"
+ },
+ {
+  "slug": "stealth-sensoring-spell",
+  "name": "Stealth Sensoring Spell",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Detects those under magical disguise.",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Stealth_Sensoring_Spell"
+ },
+ {
+  "slug": "sternius",
+  "name": "Sternius",
+  "incantation": "Sternius(STÉR-nee-us)",
+  "category": "Dark charm",
+  "effect": "Caused target to sneeze",
+  "light": "Green",
+  "wiki": "https://harrypotter.fandom.com/wiki/Sternius"
+ },
+ {
+  "slug": "stickfast-hex",
+  "name": "Stickfast Hex",
+  "incantation": "Colloshoo(CAWL-low-shoo)",
+  "category": "Hex",
+  "effect": "Stuck shoes to floor",
+  "light": "Yellow",
+  "wiki": "https://harrypotter.fandom.com/wiki/Stickfast_Hex"
+ },
+ {
+  "slug": "stinging-jinx",
+  "name": "Stinging Jinx",
+  "incantation": null,
+  "category": "Jinx, Hex",
+  "effect": "Stung flesh",
+  "light": "White",
+  "wiki": "https://harrypotter.fandom.com/wiki/Stinging_Jinx"
+ },
+ {
+  "slug": "stretching-jinx",
+  "name": "Stretching Jinx",
+  "incantation": null,
+  "category": "Jinx",
+  "effect": "Stretches the target",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Stretching_Jinx"
+ },
+ {
+  "slug": "stunning-spell",
+  "name": "Stunning Spell",
+  "incantation": "Stupefy(STEW-puh-fye)",
+  "category": "Charm",
+  "effect": "Rendered target unconscious",
+  "light": "Red",
+  "wiki": "https://harrypotter.fandom.com/wiki/Stunning_Spell"
+ },
+ {
+  "slug": "summoning-charm",
+  "name": "Summoning Charm",
+  "incantation": "Accio(AH-kee-oh)",
+  "category": "Charm",
+  "effect": "Summoned an object",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Summoning_Charm"
+ },
+ {
+  "slug": "lumos-solem-spell",
+  "name": "Sunlight Charm",
+  "incantation": "Lumos Solem(LOO-mos SO-lem)",
+  "category": "Charm",
+  "effect": "Produced blinding flash of sunlight",
+  "light": "White",
+  "wiki": "https://harrypotter.fandom.com/wiki/Lumos_Solem_Spell"
+ },
+ {
+  "slug": "supersensory-charm",
+  "name": "Supersensory Charm",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Superior perception",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Supersensory_Charm"
+ },
+ {
+  "slug": "switching-spell",
+  "name": "Switching Spell",
+  "incantation": null,
+  "category": "Transfiguration",
+  "effect": "Switches two objects",
+  "light": "White",
+  "wiki": "https://harrypotter.fandom.com/wiki/Switching_Spell"
+ },
+ {
+  "slug": "taboo",
+  "name": "Taboo",
+  "incantation": null,
+  "category": "Jinx",
+  "effect": "When a word was spoken, the caster was alerted and protective enchantments around the speaker were weakened",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Taboo"
+ },
+ {
+  "slug": "tail-growing-spell",
+  "name": "Tail-growing spell",
+  "incantation": null,
+  "category": "Dark charm",
+  "effect": "Gives the victim a tail",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Tail-growing_spell"
+ },
+ {
+  "slug": "teacup-to-tortoise-spell",
+  "name": "Teacup to tortoise",
+  "incantation": null,
+  "category": "Transfiguration",
+  "effect": "Transformed a teacup into a tortoise",
+  "light": "Blue",
+  "wiki": "https://harrypotter.fandom.com/wiki/Teacup_to_tortoise_spell"
+ },
+ {
+  "slug": "teapot-to-tortoise-spell",
+  "name": "Teapot to tortoise",
+  "incantation": null,
+  "category": "Transfiguration",
+  "effect": "Transforms a teapot into a tortoise",
+  "light": "Orange",
+  "wiki": "https://harrypotter.fandom.com/wiki/Teapot_to_tortoise_spell"
+ },
+ {
+  "slug": "teeth-straightening-spell",
+  "name": "Teeth-straightening spell",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Straightened teeth",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Teeth-straightening_spell"
+ },
+ {
+  "slug": "teleportation-spell",
+  "name": "Teleportation spell",
+  "incantation": null,
+  "category": "Magical transportation",
+  "effect": "Made objects teleport elsewhere",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Teleportation_spell"
+ },
+ {
+  "slug": "tentaclifors",
+  "name": "Tentaclifors",
+  "incantation": "Tentaclifors",
+  "category": "Transfiguration, Dark charm",
+  "effect": "Turned victim's head into tentacle",
+  "light": "Purple",
+  "wiki": "https://harrypotter.fandom.com/wiki/Tentaclifors"
+ },
+ {
+  "slug": "terrifying-charm",
+  "name": "Terrifying Charm",
+  "incantation": "Unknown",
+  "category": "Charm",
+  "effect": "Terrifies someone (possibly)",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Terrifying_Charm"
+ },
+ {
+  "slug": "tickling-charm",
+  "name": "Tickling Charm",
+  "incantation": "Rictusempra(ric-tuh-SEM-pra)",
+  "category": "Charm",
+  "effect": "Tickles and weakens",
+  "light": "Silver",
+  "wiki": "https://harrypotter.fandom.com/wiki/Tickling_Charm"
+ },
+ {
+  "slug": "tickling-hex",
+  "name": "Tickling Hex",
+  "incantation": "Titillando(ti-tee-LAN-do)",
+  "category": "Hex",
+  "effect": "Tickled and weakened",
+  "light": "Purple",
+  "wiki": "https://harrypotter.fandom.com/wiki/Tickling_Hex"
+ },
+ {
+  "slug": "toenail-growing-hex",
+  "name": "Toenail-growing hex",
+  "incantation": null,
+  "category": "Hex",
+  "effect": "Causes its victim's toenails to grow alarmingly fast",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Toenail-growing_hex"
+ },
+ {
+  "slug": "tongue-tying-curse",
+  "name": "Tongue-Tying Curse",
+  "incantation": "Mimblewimble(MIM-bull-wim-bull)",
+  "category": "Curse",
+  "effect": "Tied tongue in knot",
+  "light": "Blue or purple",
+  "wiki": "https://harrypotter.fandom.com/wiki/Tongue-Tying_Curse"
+ },
+ {
+  "slug": "tracking-spell",
+  "name": "Tracking spell",
+  "incantation": "Appare Vestigium(ah-PAR-ay ves-TEE-jee-um)",
+  "category": "Charm",
+  "effect": "Revealed traces of magic, including footprints and track marks",
+  "light": "Swirl of gold",
+  "wiki": "https://harrypotter.fandom.com/wiki/Tracking_Spell"
+ },
+ {
+  "slug": "transmogrifian-torture",
+  "name": "Transmogrifian Torture",
+  "incantation": null,
+  "category": "Curse",
+  "effect": "Tortured, possibly by transfiguring the target to death",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Transmogrifian_Torture"
+ },
+ {
+  "slug": "trip-jinx",
+  "name": "Trip Jinx",
+  "incantation": null,
+  "category": "Jinx",
+  "effect": "Tripped victim",
+  "light": "Red or purple",
+  "wiki": "https://harrypotter.fandom.com/wiki/Trip_Jinx"
+ },
+ {
+  "slug": "twitchy-ears-hex",
+  "name": "Twitchy-Ears Hex",
+  "incantation": null,
+  "category": "Hex",
+  "effect": "Makes victim's ears twitch",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Twitchy-Ears_Hex"
+ },
+ {
+  "slug": "unbreakable-charm",
+  "name": "Unbreakable Charm",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Made object unbreakable",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Unbreakable_Charm"
+ },
+ {
+  "slug": "unbreakable-vow",
+  "name": "Unbreakable Vow",
+  "incantation": null,
+  "category": "Spell",
+  "effect": "Binding magical contract, that was fatal if broken",
+  "light": "Red",
+  "wiki": "https://harrypotter.fandom.com/wiki/Unbreakable_Vow"
+ },
+ {
+  "slug": "uninviting-charm",
+  "name": "Uninviting Charm",
+  "incantation": "Unknown",
+  "category": "Charm",
+  "effect": "Univites an individual (possibly)",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Uninviting_Charm"
+ },
+ {
+  "slug": "unlocking-charm",
+  "name": "Unlocking Charm",
+  "incantation": "Alohomora(ah-LOH-ho-MOR-ah)",
+  "category": "Charm",
+  "effect": "Unlocked objects",
+  "light": "Invisible, blue, yellow, or purple",
+  "wiki": "https://harrypotter.fandom.com/wiki/Unlocking_Charm"
+ },
+ {
+  "slug": "unsupported-flight",
+  "name": "Unsupported flight",
+  "incantation": null,
+  "category": "Magical transportation",
+  "effect": "Allowed a witch or wizard to fly unaided",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Unsupported_flight"
+ },
+ {
+  "slug": "vacuum-cleaner-spell",
+  "name": "Vacuum cleaner spell",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Cleans an object like a vacuum cleaner",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Vacuum_cleaner_spell"
+ },
+ {
+  "slug": "vanishing-cabinet-repair-spell",
+  "name": "Vanishing Cabinet Repair Spell",
+  "incantation": "Harmonia Nectere Passus(har-MOH-nee-ah nec-TEH-ray PAS-sus)",
+  "category": "Charm",
+  "effect": "Repairing Vanishing Cabinets",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Vanishing_Cabinet_Repair_Spell"
+ },
+ {
+  "slug": "vanishing-spell",
+  "name": "Vanishing Spell",
+  "incantation": "Evanesco(ev-an-ES-ko)",
+  "category": "Transfiguration",
+  "effect": "Made objects vanish",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Vanishing_Spell"
+ },
+ {
+  "slug": "ventus-duo",
+  "name": "Ventus Duo",
+  "incantation": "Ventus Duo",
+  "category": "Charm",
+  "effect": "Creates a stronger jet of wind compared to Ventus",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Ventus_Duo"
+ },
+ {
+  "slug": "vera-verto",
+  "name": "Vera Verto",
+  "incantation": "Vera Verto(vair-uh VAIR-toh)",
+  "category": "Transfiguration",
+  "effect": "Transformed animals into water goblets",
+  "light": "Crystal clear",
+  "wiki": "https://harrypotter.fandom.com/wiki/Vera_Verto"
+ },
+ {
+  "slug": "verdillious",
+  "name": "Verdillious",
+  "incantation": "Verdillious(vur-DILL-ee-us)",
+  "category": "Charm",
+  "effect": "Caused the wand tip to burn like a sparkler whilst damaging an opponent",
+  "light": "Green",
+  "wiki": "https://harrypotter.fandom.com/wiki/Verdillious"
+ },
+ {
+  "slug": "verdimillious-charm",
+  "name": "Verdimillious Charm",
+  "incantation": "Verdimillious(vur-duh-MILL-ee-us)",
+  "category": "Charm",
+  "effect": "Do damage to opponents, Reveal hidden things",
+  "light": "Green",
+  "wiki": "https://harrypotter.fandom.com/wiki/Verdimillious_Charm"
+ },
+ {
+  "slug": "verdimillious-duo-spell",
+  "name": "Verdimillious Duo Spell",
+  "incantation": "Verdimillious(VUR-duh-MILL-ee-us)",
+  "category": "Charm",
+  "effect": "Do damage to an opponent, Revealed hidden objects",
+  "light": "Green",
+  "wiki": "https://harrypotter.fandom.com/wiki/Verdimillious_Duo_Spell"
+ },
+ {
+  "slug": "vermiculus",
+  "name": "Vermiculus",
+  "incantation": "Vermiculus(vur-MICK-yoo-luhs)",
+  "category": "Transfiguration, Jinx",
+  "effect": "Turns things into worms",
+  "light": "Yellow",
+  "wiki": "https://harrypotter.fandom.com/wiki/Vermiculus"
+ },
+ {
+  "slug": "versis",
+  "name": "Versis",
+  "incantation": "Versis",
+  "category": null,
+  "effect": null,
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Versis"
+ },
+ {
+  "slug": "victor-rookwood-s-curse",
+  "name": "Victor Rookwood's curse",
+  "incantation": null,
+  "category": "Curse",
+  "effect": "Constant, prolonged pain and agony",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Victor_Rookwood's_curse"
+ },
+ {
+  "slug": "vulnera-sanentur",
+  "name": "Vulnera Sanentur",
+  "incantation": "Vulnera Sanentur(VUL-ner-ahsah-NEN-tour)",
+  "category": "Healing spell, Counter-curse, Charm",
+  "effect": "Slows blood flowClears residueKnits wounds",
+  "light": "None or green",
+  "wiki": "https://harrypotter.fandom.com/wiki/Vulnera_Sanentur"
+ },
+ {
+  "slug": "wand-extinguishing-charm",
+  "name": "Wand-Extinguishing Charm",
+  "incantation": "Nox(NOKSS)",
+  "category": "Charm",
+  "effect": "Extinguished the Wand-Lighting Charm",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Wand-Extinguishing_Charm"
+ },
+ {
+  "slug": "wand-lighting-charm",
+  "name": "Wand Lighting Charm",
+  "incantation": "Lumos(LOO-mos)",
+  "category": "Charm",
+  "effect": "Illuminates the wand tip",
+  "light": "White",
+  "wiki": "https://harrypotter.fandom.com/wiki/Wand-Lighting_Charm"
+ },
+ {
+  "slug": "washing-up-spell",
+  "name": "Washing up spell",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Cleans dishes",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Washing_up_spell"
+ },
+ {
+  "slug": "water-making-spell",
+  "name": "Water-Making Spell",
+  "incantation": "Aguamenti(AH-gwah-MEN-tee)",
+  "category": "Charm, Conjuration",
+  "effect": "Conjuring water",
+  "light": "Icy blue",
+  "wiki": "https://harrypotter.fandom.com/wiki/Water-Making_Spell"
+ },
+ {
+  "slug": "weight-loss-charms",
+  "name": "Weight-loss Charm",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Reduce the target's weight",
+  "light": null,
+  "wiki": "https://harrypotter.fandom.com/wiki/Weight-loss_charms"
+ },
+ {
+  "slug": "white-sparks",
+  "name": "White sparks",
+  "incantation": null,
+  "category": "Charm",
+  "effect": "Jet of white sparks",
+  "light": "White",
+  "wiki": "https://harrypotter.fandom.com/wiki/White_sparks"
+ },
+ {
+  "slug": "windy-spell",
+  "name": "Windy Spell",
+  "incantation": "Ventus(VEN-tuss)",
+  "category": "Charm",
+  "effect": "Jet of spiralling wind",
+  "light": "Grey",
+  "wiki": "https://harrypotter.fandom.com/wiki/Windy_Spell"
+ },
+ {
+  "slug": "wiping-spell",
+  "name": "Wiping Spell",
+  "incantation": "Tergeo(ter-GEE-o)",
+  "category": "Charm",
+  "effect": "Cleaned up objects",
+  "light": "None",
+  "wiki": "https://harrypotter.fandom.com/wiki/Wiping_Spell"
+ }
+]
