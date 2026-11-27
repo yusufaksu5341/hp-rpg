@@ -3,6 +3,7 @@ import { DC, skillCheck, successChance } from '../core/dice';
 import { Rng } from '../core/rng';
 import { cycleLocale, i18n, t } from '../i18n';
 import { randomSeed } from '../platform/seed';
+import { diceRoller } from '../ui/dice3d';
 
 const OUTCOME_COLOR = {
   critical_success: '#ffd76a',
@@ -14,6 +15,7 @@ const OUTCOME_COLOR = {
 /** M0 smoke test: title screen plus a d20 check wired to the pure core rules. */
 export class BootScene extends Phaser.Scene {
   private rng = new Rng(randomSeed());
+  private rolling = false;
 
   constructor() {
     super('Boot');
@@ -56,11 +58,17 @@ export class BootScene extends Phaser.Scene {
       })
       .setOrigin(0.5)
       .setInteractive({ useHandCursor: true })
-      .on('pointerdown', () => {
+      .on('pointerdown', async () => {
+        if (this.rolling) return;
+        this.rolling = true;
+        result.setText('');
+        // The core decides the result first; the 3D dice only show it.
         const check = skillCheck(this.rng, { modifier, dc });
+        await diceRoller().roll({ values: check.rolls });
         result
           .setColor(OUTCOME_COLOR[check.outcome])
           .setText(`${t('check.result', { natural: check.natural, total: check.total })}\n${t(`outcome.${check.outcome}`)}`);
+        this.rolling = false;
       });
 
     this.add
@@ -73,6 +81,7 @@ export class BootScene extends Phaser.Scene {
       .setInteractive({ useHandCursor: true })
       .on('pointerdown', () => {
         cycleLocale();
+        diceRoller().clear();
         this.scene.restart();
       });
   }
