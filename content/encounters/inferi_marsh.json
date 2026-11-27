@@ -1,0 +1,84 @@
+{
+ "id": "inferi_marsh",
+ "tier": "battle",
+ "minRow": 2,
+ "blocked": [
+  [
+   3,
+   3
+  ],
+  [
+   4,
+   3
+  ],
+  [
+   4,
+   1
+  ]
+ ],
+ "enemies": [
+  {
+   "id": "inferius_a",
+   "name": {
+    "en": "Inferius",
+    "tr": "Inferius"
+   },
+   "x": 6,
+   "y": 0,
+   "maxHp": 7,
+   "ac": 9,
+   "move": 2,
+   "attackBonus": 3,
+   "damage": "1d6+1",
+   "range": 1,
+   "icon": "foe-zombie",
+   "saves": {
+    "con": 2
+   }
+  },
+  {
+   "id": "inferius_b",
+   "name": {
+    "en": "Inferius",
+    "tr": "Inferius"
+   },
+   "x": 7,
+   "y": 2,
+   "maxHp": 7,
+   "ac": 9,
+   "move": 2,
+   "attackBonus": 3,
+   "damage": "1d6+1",
+   "range": 1,
+   "icon": "foe-zombie",
+   "saves": {
+    "con": 2
+   }
+  },
+  {
+   "id": "inferius_c",
+   "name": {
+    "en": "Inferius",
+    "tr": "Inferius"
+   },
+   "x": 6,
+   "y": 5,
+   "maxHp": 7,
+   "ac": 9,
+   "move": 2,
+   "attackBonus": 3,
+   "damage": "1d6+1",
+   "range": 1,
+   "icon": "foe-zombie",
+   "saves": {
+    "con": 2
+   }
+  }
+ ],
+ "width": 8,
+ "height": 6,
+ "playerStart": [
+  1,
+  2
+ ]
+}

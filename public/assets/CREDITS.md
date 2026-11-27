@@ -12,4 +12,4 @@ Background paintings are public-domain works downloaded from Wikimedia Commons (
 ## Icons
 
 Icons in `icons/` are from https://game-icons.net, licensed CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/).
-Authors: Delapouite, Lorc.
+Authors: Carl Olsen, Delapouite, Lorc.

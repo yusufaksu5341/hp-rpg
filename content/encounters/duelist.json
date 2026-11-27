@@ -1,0 +1,49 @@
+{
+ "id": "duelist",
+ "tier": "event",
+ "minRow": 0,
+ "blocked": [
+  [
+   3,
+   2
+  ],
+  [
+   4,
+   3
+  ]
+ ],
+ "enemies": [
+  {
+   "id": "duelist",
+   "name": {
+    "en": "Masked Duelist",
+    "tr": "Maskeli Düellocu"
+   },
+   "x": 6,
+   "y": 2,
+   "maxHp": 18,
+   "ac": 13,
+   "move": 3,
+   "attackBonus": 4,
+   "damage": "1d6",
+   "range": 1,
+   "icon": "foe-mask",
+   "spells": [
+    "stupefy",
+    "expelliarmus",
+    "protego"
+   ],
+   "spellAttack": 5,
+   "saves": {
+    "dex": 2,
+    "wis": 2
+   }
+  }
+ ],
+ "width": 8,
+ "height": 6,
+ "playerStart": [
+  1,
+  2
+ ]
+}

@@ -1,0 +1,69 @@
+{
+ "id": "acromantula_brood",
+ "tier": "battle",
+ "minRow": 0,
+ "blocked": [
+  [
+   2,
+   0
+  ],
+  [
+   2,
+   1
+  ],
+  [
+   5,
+   3
+  ],
+  [
+   5,
+   4
+  ]
+ ],
+ "enemies": [
+  {
+   "id": "spider_a",
+   "name": {
+    "en": "Young Acromantula",
+    "tr": "Genç Akromantula"
+   },
+   "x": 6,
+   "y": 2,
+   "maxHp": 6,
+   "ac": 11,
+   "move": 4,
+   "attackBonus": 3,
+   "damage": "1d6",
+   "range": 1,
+   "icon": "foe-spider",
+   "saves": {
+    "dex": 2
+   }
+  },
+  {
+   "id": "spider_b",
+   "name": {
+    "en": "Young Acromantula",
+    "tr": "Genç Akromantula"
+   },
+   "x": 7,
+   "y": 4,
+   "maxHp": 6,
+   "ac": 11,
+   "move": 4,
+   "attackBonus": 3,
+   "damage": "1d6",
+   "range": 1,
+   "icon": "foe-spider",
+   "saves": {
+    "dex": 2
+   }
+  }
+ ],
+ "width": 8,
+ "height": 6,
+ "playerStart": [
+  1,
+  2
+ ]
+}

@@ -1,0 +1,47 @@
+{
+ "id": "werewolf",
+ "tier": "elite",
+ "minRow": 4,
+ "blocked": [
+  [
+   2,
+   2
+  ],
+  [
+   5,
+   1
+  ],
+  [
+   5,
+   4
+  ]
+ ],
+ "enemies": [
+  {
+   "id": "werewolf",
+   "name": {
+    "en": "Werewolf",
+    "tr": "Kurt Adam"
+   },
+   "x": 6,
+   "y": 2,
+   "maxHp": 26,
+   "ac": 12,
+   "move": 4,
+   "attackBonus": 5,
+   "damage": "2d6+1",
+   "range": 1,
+   "icon": "foe-wolf",
+   "saves": {
+    "str": 3,
+    "con": 3
+   }
+  }
+ ],
+ "width": 8,
+ "height": 6,
+ "playerStart": [
+  1,
+  2
+ ]
+}

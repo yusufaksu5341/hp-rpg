@@ -1,0 +1,76 @@
+{
+ "id": "dark_wizards",
+ "tier": "battle",
+ "minRow": 4,
+ "blocked": [
+  [
+   3,
+   0
+  ],
+  [
+   3,
+   4
+  ],
+  [
+   3,
+   5
+  ]
+ ],
+ "enemies": [
+  {
+   "id": "dark_a",
+   "name": {
+    "en": "Dark Wizard",
+    "tr": "Kara Büyücü"
+   },
+   "x": 6,
+   "y": 1,
+   "maxHp": 9,
+   "ac": 11,
+   "move": 3,
+   "attackBonus": 3,
+   "damage": "1d6",
+   "range": 1,
+   "avatarSeed": "dark-a",
+   "spells": [
+    "impedimenta"
+   ],
+   "spellAttack": 4,
+   "saveDc": 12,
+   "saves": {
+    "dex": 1,
+    "wis": 1
+   }
+  },
+  {
+   "id": "dark_b",
+   "name": {
+    "en": "Dark Witch",
+    "tr": "Kara Cadı"
+   },
+   "x": 7,
+   "y": 4,
+   "maxHp": 9,
+   "ac": 11,
+   "move": 3,
+   "attackBonus": 3,
+   "damage": "1d6",
+   "range": 1,
+   "avatarSeed": "dark-b",
+   "spells": [
+    "expelliarmus"
+   ],
+   "spellAttack": 4,
+   "saves": {
+    "dex": 1,
+    "wis": 1
+   }
+  }
+ ],
+ "width": 8,
+ "height": 6,
+ "playerStart": [
+  1,
+  2
+ ]
+}

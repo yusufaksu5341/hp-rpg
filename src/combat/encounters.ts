@@ -1,45 +1,65 @@
-import type { RaceDef } from '../content/races';
-import { abilityModifier, proficiencyBonus, type Character } from '../core/state';
+import { totalMods } from '../content/boons';
+import { RACES } from '../content/races';
+import { SPELLS } from '../content/spells';
+import type { Rng } from '../core/rng';
+import { ABILITY_IDS, abilityModifier, proficiencyBonus, type GameState } from '../core/state';
 import type { Locale } from '../i18n/i18n';
 import { createBattle, type BattleState, type UnitSpec } from './battle';
 
 type LocalName = Partial<Record<Locale, string>> & { en: string };
 
+export type EncounterTier = 'battle' | 'elite' | 'boss' | 'event';
+
 interface UnitData extends Omit<UnitSpec, 'name' | 'side'> {
   name: LocalName;
+  /** Seed for a generated DiceBear face (people). */
+  avatarSeed?: string;
+  /** Icon in public/assets/icons for creatures. */
+  icon?: string;
 }
 
 export interface EncounterDef {
   id: string;
+  tier: EncounterTier;
+  minRow: number;
   width: number;
   height: number;
   blocked: [number, number][];
   playerStart: [number, number];
-  allies: UnitData[];
   enemies: UnitData[];
 }
 
-/** Battle stats for the player character, derived from abilities and race. */
-export function playerUnit(c: Character, race: RaceDef, x: number, y: number): UnitSpec {
-  const con = abilityModifier(c.abilities.con);
+/** Battle stats for the player, from abilities, race, run HP, spells and boons. */
+export function playerUnit(state: GameState, x: number, y: number): UnitSpec & { avatarSeed?: string } {
+  const c = state.player;
+  const race = RACES[c.race];
+  const mods = totalMods(state.boons);
   const dex = abilityModifier(c.abilities.dex);
   const power = abilityModifier(c.abilities[race.attack.ability]);
+  const prof = proficiencyBonus(c.level);
   return {
     id: 'player',
     name: c.name,
     side: 'player',
     x,
     y,
-    maxHp: Math.max(6, 12 + con * 2),
-    ac: 11 + dex,
-    move: dex >= 2 ? 4 : 3,
-    attackBonus: proficiencyBonus(c.level) + power,
+    maxHp: state.maxHp,
+    hp: state.hp,
+    ac: 11 + dex + mods.ac,
+    move: (dex >= 2 ? 4 : 3) + mods.move,
+    attackBonus: prof + power,
     damage: power === 0 ? race.attack.damage : `${race.attack.damage}${power > 0 ? '+' : ''}${power}`,
     range: race.attack.range,
+    spells: [...state.spells],
+    spellAttack: prof + power + mods.spellAttack,
+    saveDc: 8 + prof + power,
+    saves: Object.fromEntries(ABILITY_IDS.map((a) => [a, abilityModifier(c.abilities[a])])),
+    mods: { damage: mods.damage, range: mods.range, cooldown: mods.cooldown, enemyAttack: mods.enemyAttack },
+    avatar: c.avatar,
   };
 }
 
-export function buildBattle(def: EncounterDef, c: Character, race: RaceDef, locale: Locale): BattleState {
+export function buildBattle(def: EncounterDef, state: GameState, locale: Locale): BattleState {
   const name = (n: LocalName) => n[locale] ?? n.en;
   const [px, py] = def.playerStart;
   return createBattle({
@@ -47,15 +67,37 @@ export function buildBattle(def: EncounterDef, c: Character, race: RaceDef, loca
     height: def.height,
     blocked: def.blocked,
     units: [
-      playerUnit(c, race, px, py),
-      ...def.allies.map((u) => ({ ...u, name: name(u.name), side: 'player' as const })),
+      playerUnit(state, px, py),
       ...def.enemies.map((u) => ({ ...u, name: name(u.name), side: 'enemy' as const })),
     ],
   });
 }
 
-const modules = import.meta.glob<{ default: EncounterDef }>('../../content/encounters/*.json', { eager: true });
+export function parseEncounter(raw: unknown): EncounterDef {
+  const e = raw as EncounterDef;
+  if (!['battle', 'elite', 'boss', 'event'].includes(e.tier)) throw new Error(`Encounter ${e.id}: bad tier`);
+  if (!e.enemies?.length) throw new Error(`Encounter ${e.id}: no enemies`);
+  for (const u of e.enemies) {
+    for (const s of u.spells ?? []) if (!SPELLS[s]) throw new Error(`Encounter ${e.id}: unknown spell ${s}`);
+    if (!u.icon && !u.avatarSeed) throw new Error(`Encounter ${e.id}: ${u.id} has no look`);
+  }
+  return e;
+}
+
+const modules = import.meta.glob<{ default: unknown }>('../../content/encounters/*.json', { eager: true });
 
 export const ENCOUNTERS: Record<string, EncounterDef> = Object.fromEntries(
-  Object.values(modules).map((m) => [m.default.id, m.default]),
+  Object.values(modules).map((m) => {
+    const e = parseEncounter(m.default);
+    return [e.id, e];
+  }),
 );
+
+/** Random encounter of a tier that may appear on this row. */
+export function chooseEncounter(rng: Rng, tier: Exclude<EncounterTier, 'event'>, row: number): EncounterDef {
+  const options = Object.values(ENCOUNTERS)
+    .filter((e) => e.tier === tier && row >= e.minRow)
+    .sort((a, b) => a.id.localeCompare(b.id));
+  if (options.length === 0) throw new Error(`No ${tier} encounter for row ${row}`);
+  return options[rng.int(0, options.length - 1)]!;
+}

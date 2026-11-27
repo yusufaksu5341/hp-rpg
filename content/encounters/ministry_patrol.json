@@ -1,0 +1,71 @@
+{
+ "id": "ministry_patrol",
+ "tier": "event",
+ "minRow": 0,
+ "blocked": [
+  [
+   4,
+   0
+  ],
+  [
+   4,
+   5
+  ]
+ ],
+ "enemies": [
+  {
+   "id": "patrol_a",
+   "name": {
+    "en": "Ministry Wizard",
+    "tr": "Bakanlık Büyücüsü"
+   },
+   "x": 6,
+   "y": 1,
+   "maxHp": 8,
+   "ac": 12,
+   "move": 3,
+   "attackBonus": 3,
+   "damage": "1d6",
+   "range": 1,
+   "avatarSeed": "patrol-a",
+   "spells": [
+    "stupefy"
+   ],
+   "spellAttack": 3,
+   "saves": {
+    "str": 0,
+    "dex": 0,
+    "con": 0,
+    "wis": 0
+   }
+  },
+  {
+   "id": "patrol_b",
+   "name": {
+    "en": "Ministry Wizard",
+    "tr": "Bakanlık Büyücüsü"
+   },
+   "x": 6,
+   "y": 4,
+   "maxHp": 8,
+   "ac": 12,
+   "move": 3,
+   "attackBonus": 3,
+   "damage": "1d6",
+   "range": 1,
+   "avatarSeed": "patrol-b",
+   "saves": {
+    "str": 0,
+    "dex": 0,
+    "con": 0,
+    "wis": 0
+   }
+  }
+ ],
+ "width": 8,
+ "height": 6,
+ "playerStart": [
+  1,
+  2
+ ]
+}
