@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import storyJson from '../fixtures/test.ink';
 import { StoryRunner } from '../../src/narrative/StoryRunner';
 import { Rng } from '../../src/core/rng';
-import { createNewGame } from '../../src/core/state';
+import { newGame } from '../helpers';
 
 function setup(race: 'goblin' | 'human_wizard' = 'goblin', seed = 3) {
-  const state = createNewGame({ name: 'Grak', race, seed, now: 0 });
+  const state = newGame({ name: 'Grak', race, seed, now: 0, galleons: 10 });
   return new StoryRunner(storyJson, state);
 }
 
@@ -63,11 +63,11 @@ describe('StoryRunner', () => {
 
   it('applies resource changes from Ink', () => {
     const runner = setup();
-    const before = runner.state.resources.galleons;
+    const before = runner.state.galleons;
     runner.next();
     runner.choose(1);
     runner.next();
-    expect(runner.state.resources.galleons).toBe(before - 5);
+    expect(runner.state.galleons).toBe(Math.max(0, before - 5));
   });
 
   it('pauses on a battle tag and resumes with the result', () => {

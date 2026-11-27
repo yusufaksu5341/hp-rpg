@@ -1,0 +1,83 @@
+import { describe, expect, it } from 'vitest';
+import { ENCOUNTERS } from '../../src/combat/encounters';
+import { RACES, RACE_ORDER } from '../../src/content/races';
+import { STORY_LOCALES, storyFor } from '../../src/content/stories';
+import { Rng } from '../../src/core/rng';
+import { DEFAULT_AVATAR, type RaceId } from '../../src/core/state';
+import { StoryRunner } from '../../src/narrative/StoryRunner';
+import { EVENTS, chooseEvent, markSeen } from '../../src/run/events';
+import { startRun } from '../../src/run/run';
+
+const run = (race: RaceId, seed: number, galleons = 50) => ({
+  ...startRun({ name: 'Tess', race, avatar: DEFAULT_AVATAR, seed, now: 0 }),
+  galleons,
+});
+
+/** Play one event to the end, always picking choice `pick`; battles resolve as given. */
+function play(locale: 'en' | 'tr', knot: string, race: RaceId, pick: number, seed: number, battle: 'won' | 'lost') {
+  const runner = new StoryRunner(storyFor(locale), run(race, seed));
+  runner.goTo(knot);
+  const battles: string[] = [];
+  for (let guard = 0; guard < 40 && !runner.ended; guard++) {
+    const beats = runner.next();
+    const last = beats.at(-1);
+    if (last?.kind === 'battle') {
+      battles.push(last.id);
+      runner.resumeAfterBattle(battle);
+      continue;
+    }
+    const choices = runner.choices();
+    if (choices.length) runner.choose(choices[Math.min(pick, choices.length - 1)]!.index);
+  }
+  return { runner, battles };
+}
+
+const knots = [...EVENTS.map((e) => e.id), ...RACE_ORDER.map((r) => RACES[r].originEvent)];
+
+describe('event content', () => {
+  it('ships English and Turkish', () => {
+    expect(STORY_LOCALES.sort()).toEqual(['en', 'tr']);
+  });
+
+  describe.each(STORY_LOCALES as ('en' | 'tr')[])('%s', (locale) => {
+    it.each(knots)('%s finishes on every choice, for every race, and only uses known battles', (knot) => {
+      for (const race of RACE_ORDER) {
+        for (const pick of [0, 1, 2]) {
+          for (const seed of [1, 2]) {
+            const { runner, battles } = play(locale, knot, race, pick, seed, seed === 1 ? 'won' : 'lost');
+            expect(runner.ended, `${knot}/${race}/${pick}`).toBe(true);
+            for (const b of battles) expect(ENCOUNTERS[b], `missing encounter ${b}`).toBeDefined();
+          }
+        }
+      }
+    });
+  });
+
+  it('English and Turkish offer the same number of choices at the start of every event', () => {
+    for (const knot of knots) {
+      const counts = (['en', 'tr'] as const).map((l) => {
+        const r = new StoryRunner(storyFor(l), run('human_wizard', 1));
+        r.goTo(knot);
+        r.next();
+        return r.choices().length;
+      });
+      expect(counts[0], knot).toBe(counts[1]);
+    }
+  });
+});
+
+describe('chooseEvent', () => {
+  it('respects minRow and never repeats a seen event', () => {
+    let state = run('goblin', 3);
+    const seen = new Set<string>();
+    const rng = new Rng(11);
+    for (let i = 0; i < EVENTS.length; i++) {
+      const e = chooseEvent(state, rng, 11)!;
+      expect(seen.has(e.id)).toBe(false);
+      seen.add(e.id);
+      state = markSeen(state, e.id);
+    }
+    expect(chooseEvent(state, rng, 11)).toBeNull();
+    expect(chooseEvent(run('goblin', 3), new Rng(1), 0)).toBeNull();
+  });
+});

@@ -2,12 +2,14 @@ import { Story } from 'inkjs';
 import { skillCheck, successChance, type SkillCheckResult } from '../core/dice';
 import { Rng } from '../core/rng';
 import { isSkillId, skillModifier, type SkillId } from '../core/skills';
-import { changeResource, type FlagValue, type GameState, type ResourceKey } from '../core/state';
+import { changeGalleons, changeHp, changeMaxHp, type FlagValue, type GameState } from '../core/state';
+import { addBoon, gainGalleons, learnSpell, randomBoon, spellChoices } from '../run/run';
 
 export type Beat =
   | { kind: 'text'; speaker?: string; text: string; tags: string[] }
   | { kind: 'roll'; skill: SkillId; modifier: number; check: SkillCheckResult }
-  | { kind: 'battle'; id: string };
+  | { kind: 'battle'; id: string }
+  | { kind: 'reward'; reward: 'spell' | 'boon' | 'galleons' | 'hp' | 'max_hp'; id?: string; amount?: number };
 
 export interface ChoiceView {
   index: number;
@@ -20,7 +22,8 @@ export type BattleResult = 'won' | 'lost';
 /** Ink `check()` return values. */
 const CHECK_CODE = { critical_success: 2, success: 1, failure: 0, critical_failure: -1 } as const;
 
-const RESOURCE_KEYS: readonly ResourceKey[] = ['supplies', 'galleons', 'morale', 'renown'];
+type ResourceKey = 'galleons' | 'hp' | 'max_hp';
+const RESOURCE_KEYS: readonly ResourceKey[] = ['galleons', 'hp', 'max_hp'];
 
 /** "Warden: Who goes there?" → speaker + text. Narration has no prefix. */
 const SPEAKER_LINE = /^([A-Z][\p{L}' .-]{0,30}):\s+(.+)$/u;
@@ -158,13 +161,51 @@ export class StoryRunner {
     this.story.BindExternalFunction(
       'gain',
       (resource: unknown, amount: unknown) => {
-        if (!RESOURCE_KEYS.includes(resource as ResourceKey)) {
-          throw new Error(`Unknown resource in Ink gain(): ${String(resource)}`);
-        }
-        this.gameState = changeResource(this.gameState, resource as ResourceKey, Number(amount));
+        const key = resource as ResourceKey;
+        if (!RESOURCE_KEYS.includes(key)) throw new Error(`Unknown resource in Ink gain(): ${String(resource)}`);
+        const n = Number(amount);
+        const s = this.gameState;
+        if (key === 'galleons') this.gameState = n > 0 ? gainGalleons(s, n) : changeGalleons(s, n);
+        else if (key === 'hp') this.gameState = changeHp(s, n);
+        else this.gameState = changeMaxHp(s, n);
+        this.pending.push({ kind: 'reward', reward: key, amount: n });
       },
       false,
     );
+    this.story.BindExternalFunction(
+      'learn_spell',
+      (id: unknown) => {
+        let spellId = String(id);
+        if (spellId === 'random') {
+          const pick = spellChoices(this.gameState, this.rng, 1)[0];
+          this.gameState = { ...this.gameState, rngState: this.rng.getState() };
+          if (!pick) return false;
+          spellId = pick.id;
+        }
+        if (this.gameState.spells.includes(spellId)) return false;
+        this.gameState = learnSpell(this.gameState, spellId);
+        this.pending.push({ kind: 'reward', reward: 'spell', id: spellId });
+        return true;
+      },
+      false,
+    );
+    this.story.BindExternalFunction(
+      'boon',
+      (id: unknown) => {
+        let boonId: string | null = String(id);
+        if (boonId === 'random') {
+          boonId = randomBoon(this.gameState, this.rng);
+          this.gameState = { ...this.gameState, rngState: this.rng.getState() };
+        }
+        if (!boonId || this.gameState.boons.includes(boonId)) return false;
+        this.gameState = addBoon(this.gameState, boonId);
+        this.pending.push({ kind: 'reward', reward: 'boon', id: boonId });
+        return true;
+      },
+      false,
+    );
+    this.story.BindExternalFunction('has_spell', (id: unknown) => this.gameState.spells.includes(String(id)), true);
+    this.story.BindExternalFunction('galleons', () => this.gameState.galleons, true);
     this.story.BindExternalFunction(
       'faction',
       (id: unknown, delta: unknown) => {
