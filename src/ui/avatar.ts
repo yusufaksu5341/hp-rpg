@@ -80,6 +80,9 @@ export function npcAvatar(seed: string): Avatar {
   return randomAvatar(rng, SKIN_FOR_NPC, seed);
 }
 
+/** Loads in flight, shared so two callers never queue the same texture key twice. */
+const inFlight = new Map<string, Promise<string>>();
+
 /** Load (or reuse) a Phaser texture for this avatar; resolves with the texture key. */
 export function avatarTexture(scene: Phaser.Scene, a: Avatar, size = 256): Promise<string> {
   const uri = avatarDataUri(a);
@@ -87,12 +90,16 @@ export function avatarTexture(scene: Phaser.Scene, a: Avatar, size = 256): Promi
   for (let i = 0; i < uri.length; i++) hash = (Math.imul(31, hash) + uri.charCodeAt(i)) | 0;
   const key = `avatar-${(hash >>> 0).toString(36)}-${size}`;
   if (scene.textures.exists(key)) return Promise.resolve(key);
-  return new Promise((resolve, reject) => {
+  const pending = inFlight.get(key);
+  if (pending) return pending;
+  const load = new Promise<string>((resolve, reject) => {
     scene.load.svg(key, uri, { width: size, height: size });
     scene.load.once(`filecomplete-svg-${key}`, () => resolve(key));
     scene.load.once(Phaser.Loader.Events.FILE_LOAD_ERROR, (file: Phaser.Loader.File) => {
       if (file.key === key) reject(new Error(`avatar ${key} failed to load`));
     });
     scene.load.start();
-  });
+  }).finally(() => inFlight.delete(key));
+  inFlight.set(key, load);
+  return load;
 }
