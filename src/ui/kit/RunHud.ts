@@ -1,6 +1,9 @@
 import Phaser from 'phaser';
 import { spell } from '../../content/spells';
 import { boon } from '../../content/boons';
+import { companion, companionName } from '../../content/companions';
+import { spellName } from '../../content/spells';
+import { i18n } from '../../i18n';
 import type { GameState } from '../../core/state';
 import { avatarTexture } from '../avatar';
 import { describeBoon, describeSpell } from '../describe';
@@ -26,6 +29,25 @@ export function drawRunHud(scene: Phaser.Scene, state: GameState, tooltip: Toolt
   g.fillStyle(hex(ratio > 0.5 ? palette.success : ratio > 0.25 ? palette.gold : palette.critFailure), 1).fillRect(72, 36, 160 * ratio, 14);
   scene.add.text(152, 43, `${state.hp} / ${state.maxHp}`, { fontFamily: fonts.body, fontSize: '14px', color: palette.bone }).setOrigin(0.5).setDepth(21);
   scene.add.text(250, 34, `${state.galleons} G`, { fontFamily: fonts.display, fontSize: '18px', color: palette.goldBright }).setDepth(21);
+
+  // Companions on the right, each with a small health bar.
+  state.party.forEach((c, i) => {
+    const cx = width - 40 - i * 64;
+    const ring = scene.add.circle(cx, 28, 22, hex(palette.slate)).setStrokeStyle(2, hex(palette.parchment)).setDepth(21);
+    void avatarTexture(scene, companion(c.id).avatar, 96).then((key) => {
+      if (ring.active) scene.add.image(cx, 28, key).setDisplaySize(42, 42).setDepth(22);
+    });
+    const r = c.hp / c.maxHp;
+    g.fillStyle(0x000000, 0.6).fillRect(cx - 22, 54, 44, 5);
+    g.fillStyle(hex(r > 0.5 ? palette.success : r > 0.25 ? palette.gold : palette.critFailure), 1).fillRect(cx - 22, 54, 44 * r, 5);
+    tooltip.attach(ring, () => {
+      const def = companion(c.id);
+      return {
+        title: companionName(c.id, i18n.locale),
+        lines: [def.role[i18n.locale] ?? def.role.en, `${c.hp} / ${c.maxHp} · AC ${def.ac}`, def.spells.map((sp) => spellName(sp, i18n.locale)).join(', ')],
+      };
+    });
+  });
 
   let x = 360;
   for (const id of state.spells) {

@@ -2,7 +2,8 @@ import Phaser from 'phaser';
 import { boon } from '../content/boons';
 import type { GameState } from '../core/state';
 import { advance, getState } from '../game/session';
-import { t } from '../i18n';
+import { i18n, t } from '../i18n';
+import { companionName } from '../content/companions';
 import { claimReward, leaveStep, restChoice, shopBuy, shopPrice, type ShopItem } from '../run/flow';
 import { paintingBackdrop } from '../ui/Backdrop';
 import { describeBoon } from '../ui/describe';
@@ -65,9 +66,14 @@ export class StepScene extends Phaser.Scene {
   private reward(state: GameState, p: Extract<NonNullable<GameState['pending']>, { type: 'reward' }>): void {
     const { width, height } = this.scale;
     this.heading(t('reward.title'), t('reward.gold', { n: p.gold }));
-    if (p.boon) {
-      this.add.text(width / 2, 192, t('reward.boon', { name: describeBoon(p.boon).title }), { fontFamily: fonts.body, fontSize: '20px', color: palette.parchment }).setOrigin(0.5, 0);
-    }
+    const notes = [
+      ...(p.boon ? [t('reward.boon', { name: describeBoon(p.boon).title })] : []),
+      ...(p.fallen?.length ? [t('reward.fallen', { names: p.fallen.map((id) => companionName(id, i18n.locale)).join(', ') })] : []),
+    ];
+    notes.forEach((line, i) => {
+      const fallen = i === notes.length - 1 && !!p.fallen?.length;
+      this.add.text(width / 2, 188 + i * 26, line, { fontFamily: fonts.body, fontSize: '20px', color: fallen ? palette.failure : palette.parchment }).setOrigin(0.5, 0);
+    });
     if (p.spells.length) {
       this.add.text(width / 2, 232, t('reward.pickSpell'), { fontFamily: fonts.body, fontSize: '20px', color: palette.bone }).setOrigin(0.5, 0);
       this.cards(p.spells, 270, (id) => advance(this, claimReward(getState(), id)));
