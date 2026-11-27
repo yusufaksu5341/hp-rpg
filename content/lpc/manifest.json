@@ -1,0 +1,835 @@
+{
+ "body.male": {
+  "layers": [
+   {
+    "z": 10,
+    "dirs": {
+     "male": "body/bodies/male/",
+     "female": "body/bodies/female/"
+    }
+   }
+  ],
+  "recolor": {
+   "material": "body",
+   "base": "light"
+  },
+  "variants": []
+ },
+ "body.female": {
+  "layers": [
+   {
+    "z": 10,
+    "dirs": {
+     "male": "body/bodies/male/",
+     "female": "body/bodies/female/"
+    }
+   }
+  ],
+  "recolor": {
+   "material": "body",
+   "base": "light"
+  },
+  "variants": []
+ },
+ "body.zombie": {
+  "layers": [
+   {
+    "z": 10,
+    "dirs": {
+     "male": "body/bodies/zombie/",
+     "female": "body/bodies/zombie/"
+    }
+   }
+  ],
+  "recolor": null,
+  "variants": [
+   "zombie"
+  ]
+ },
+ "body.skeleton": {
+  "layers": [
+   {
+    "z": 10,
+    "dirs": {
+     "male": "body/bodies/skeleton/",
+     "female": "body/bodies/skeleton/"
+    }
+   }
+  ],
+  "recolor": {
+   "material": "cloth",
+   "base": "white"
+  },
+  "variants": []
+ },
+ "head.human_male": {
+  "layers": [
+   {
+    "z": 100,
+    "dirs": {
+     "male": "head/heads/human/male/",
+     "female": "head/heads/human/male/"
+    }
+   }
+  ],
+  "recolor": {
+   "material": "body",
+   "base": "light"
+  },
+  "variants": []
+ },
+ "head.human_female": {
+  "layers": [
+   {
+    "z": 100,
+    "dirs": {
+     "male": "head/heads/human/female/",
+     "female": "head/heads/human/female/"
+    }
+   }
+  ],
+  "recolor": {
+   "material": "body",
+   "base": "light"
+  },
+  "variants": []
+ },
+ "head.human_male_elderly": {
+  "layers": [
+   {
+    "z": 100,
+    "dirs": {
+     "male": "head/heads/human/male_elderly/",
+     "female": "head/heads/human/male_elderly/"
+    }
+   }
+  ],
+  "recolor": {
+   "material": "body",
+   "base": "light"
+  },
+  "variants": []
+ },
+ "head.human_female_elderly": {
+  "layers": [
+   {
+    "z": 100,
+    "dirs": {
+     "male": "head/heads/human/female_elderly/",
+     "female": "head/heads/human/female_elderly/"
+    }
+   }
+  ],
+  "recolor": {
+   "material": "body",
+   "base": "light"
+  },
+  "variants": []
+ },
+ "head.human_male_gaunt": {
+  "layers": [
+   {
+    "z": 100,
+    "dirs": {
+     "male": "head/heads/human/male_gaunt/",
+     "female": "head/heads/human/male_gaunt/"
+    }
+   }
+  ],
+  "recolor": {
+   "material": "body",
+   "base": "light"
+  },
+  "variants": []
+ },
+ "head.goblin": {
+  "layers": [
+   {
+    "z": 100,
+    "dirs": {
+     "male": "head/heads/goblin/adult/",
+     "female": "head/heads/goblin/adult/"
+    }
+   }
+  ],
+  "recolor": {
+   "material": "body",
+   "base": "green"
+  },
+  "variants": []
+ },
+ "head.troll": {
+  "layers": [
+   {
+    "z": 100,
+    "dirs": {
+     "male": "head/heads/troll/adult/",
+     "female": "head/heads/troll/adult/"
+    }
+   }
+  ],
+  "recolor": {
+   "material": "body",
+   "base": "green"
+  },
+  "variants": []
+ },
+ "head.wolf": {
+  "layers": [
+   {
+    "z": 100,
+    "dirs": {
+     "male": "head/heads/wolf/male/",
+     "female": "head/heads/wolf/male/"
+    }
+   }
+  ],
+  "recolor": {
+   "material": "body",
+   "base": "fur_brown"
+  },
+  "variants": []
+ },
+ "head.zombie": {
+  "layers": [
+   {
+    "z": 100,
+    "dirs": {
+     "male": "head/heads/zombie/adult/",
+     "female": "head/heads/zombie/adult/"
+    }
+   }
+  ],
+  "recolor": {
+   "material": "body",
+   "base": "zombie"
+  },
+  "variants": []
+ },
+ "head.skeleton": {
+  "layers": [
+   {
+    "z": 100,
+    "dirs": {
+     "male": "head/heads/skeleton/adult/",
+     "female": "head/heads/skeleton/adult/"
+    }
+   }
+  ],
+  "recolor": {
+   "material": "cloth",
+   "base": "white"
+  },
+  "variants": []
+ },
+ "hair.messy1": {
+  "layers": [
+   {
+    "z": 120,
+    "dirs": {
+     "male": "hair/messy1/adult/",
+     "female": "hair/messy1/adult/"
+    }
+   }
+  ],
+  "recolor": {
+   "material": "hair",
+   "base": "orange"
+  },
+  "variants": []
+ },
+ "hair.messy2": {
+  "layers": [
+   {
+    "z": 120,
+    "dirs": {
+     "male": "hair/messy2/adult/",
+     "female": "hair/messy2/adult/"
+    }
+   }
+  ],
+  "recolor": {
+   "material": "hair",
+   "base": "orange"
+  },
+  "variants": []
+ },
+ "hair.bedhead": {
+  "layers": [
+   {
+    "z": 120,
+    "dirs": {
+     "male": "hair/bedhead/adult/",
+     "female": "hair/bedhead/adult/"
+    }
+   }
+  ],
+  "recolor": {
+   "material": "hair",
+   "base": "orange"
+  },
+  "variants": []
+ },
+ "hair.long": {
+  "layers": [
+   {
+    "z": 120,
+    "dirs": {
+     "male": "hair/long/adult/",
+     "female": "hair/long/adult/"
+    }
+   }
+  ],
+  "recolor": {
+   "material": "hair",
+   "base": "orange"
+  },
+  "variants": []
+ },
+ "hair.long_straight": {
+  "layers": [
+   {
+    "z": 120,
+    "dirs": {
+     "male": "hair/long_straight/adult/",
+     "female": "hair/long_straight/adult/"
+    }
+   }
+  ],
+  "recolor": {
+   "material": "hair",
+   "base": "orange"
+  },
+  "variants": []
+ },
+ "hair.ponytail": {
+  "layers": [
+   {
+    "z": 120,
+    "dirs": {
+     "male": "hair/ponytail/adult/fg/",
+     "female": "hair/ponytail/adult/fg/"
+    }
+   },
+   {
+    "z": 9,
+    "dirs": {
+     "male": "hair/ponytail/adult/bg/",
+     "female": "hair/ponytail/adult/bg/"
+    }
+   }
+  ],
+  "recolor": {
+   "material": "hair",
+   "base": "orange"
+  },
+  "variants": []
+ },
+ "hair.bob": {
+  "layers": [
+   {
+    "z": 120,
+    "dirs": {
+     "male": "hair/bob/adult/",
+     "female": "hair/bob/adult/"
+    }
+   }
+  ],
+  "recolor": {
+   "material": "hair",
+   "base": "orange"
+  },
+  "variants": []
+ },
+ "hair.plain": {
+  "layers": [
+   {
+    "z": 120,
+    "dirs": {
+     "male": "hair/plain/adult/",
+     "female": "hair/plain/adult/"
+    }
+   }
+  ],
+  "recolor": {
+   "material": "hair",
+   "base": "orange"
+  },
+  "variants": []
+ },
+ "hair.curly_short": {
+  "layers": [
+   {
+    "z": 120,
+    "dirs": {
+     "male": "hair/curly_short/adult/",
+     "female": "hair/curly_short/adult/"
+    }
+   }
+  ],
+  "recolor": {
+   "material": "hair",
+   "base": "orange"
+  },
+  "variants": []
+ },
+ "hair.curly_long": {
+  "layers": [
+   {
+    "z": 120,
+    "dirs": {
+     "male": "hair/curly_long/adult/",
+     "female": "hair/curly_long/adult/"
+    }
+   }
+  ],
+  "recolor": {
+   "material": "hair",
+   "base": "orange"
+  },
+  "variants": []
+ },
+ "hair.buzzcut": {
+  "layers": [
+   {
+    "z": 120,
+    "dirs": {
+     "male": "hair/buzzcut/adult/",
+     "female": "hair/buzzcut/adult/"
+    }
+   }
+  ],
+  "recolor": {
+   "material": "hair",
+   "base": "orange"
+  },
+  "variants": []
+ },
+ "hair.balding": {
+  "layers": [
+   {
+    "z": 120,
+    "dirs": {
+     "male": "hair/balding/adult/",
+     "female": "hair/balding/adult/"
+    }
+   }
+  ],
+  "recolor": {
+   "material": "hair",
+   "base": "orange"
+  },
+  "variants": []
+ },
+ "hair.pixie": {
+  "layers": [
+   {
+    "z": 120,
+    "dirs": {
+     "male": "hair/pixie/adult/",
+     "female": "hair/pixie/adult/"
+    }
+   }
+  ],
+  "recolor": {
+   "material": "hair",
+   "base": "orange"
+  },
+  "variants": []
+ },
+ "hair.page": {
+  "layers": [
+   {
+    "z": 120,
+    "dirs": {
+     "male": "hair/page/adult/",
+     "female": "hair/page/adult/"
+    }
+   }
+  ],
+  "recolor": {
+   "material": "hair",
+   "base": "orange"
+  },
+  "variants": []
+ },
+ "hair.xlong": {
+  "layers": [
+   {
+    "z": 120,
+    "dirs": {
+     "male": "hair/xlong/adult/fg/",
+     "female": "hair/xlong/adult/fg/"
+    }
+   },
+   {
+    "z": 9,
+    "dirs": {
+     "male": "hair/xlong/adult/bg/",
+     "female": "hair/xlong/adult/bg/"
+    }
+   }
+  ],
+  "recolor": {
+   "material": "hair",
+   "base": "orange"
+  },
+  "variants": []
+ },
+ "hair.parted": {
+  "layers": [
+   {
+    "z": 120,
+    "dirs": {
+     "male": "hair/parted/adult/",
+     "female": "hair/parted/adult/"
+    }
+   }
+  ],
+  "recolor": {
+   "material": "hair",
+   "base": "orange"
+  },
+  "variants": []
+ },
+ "hair.spiked": {
+  "layers": [
+   {
+    "z": 120,
+    "dirs": {
+     "male": "hair/spiked/adult/",
+     "female": "hair/spiked/adult/"
+    }
+   }
+  ],
+  "recolor": {
+   "material": "hair",
+   "base": "orange"
+  },
+  "variants": []
+ },
+ "hair.unkempt": {
+  "layers": [
+   {
+    "z": 120,
+    "dirs": {
+     "male": "hair/unkempt/adult/",
+     "female": "hair/unkempt/adult/"
+    }
+   }
+  ],
+  "recolor": {
+   "material": "hair",
+   "base": "orange"
+  },
+  "variants": []
+ },
+ "hair.braid": {
+  "layers": [
+   {
+    "z": 120,
+    "dirs": {
+     "male": "hair/braid/adult/fg/",
+     "female": "hair/braid/adult/fg/"
+    }
+   },
+   {
+    "z": 9,
+    "dirs": {
+     "male": "hair/braid/adult/bg/",
+     "female": "hair/braid/adult/bg/"
+    }
+   }
+  ],
+  "recolor": {
+   "material": "hair",
+   "base": "orange"
+  },
+  "variants": []
+ },
+ "hair.bangslong": {
+  "layers": [
+   {
+    "z": 120,
+    "dirs": {
+     "male": "hair/bangslong/adult/",
+     "female": "hair/bangslong/adult/"
+    }
+   }
+  ],
+  "recolor": {
+   "material": "hair",
+   "base": "orange"
+  },
+  "variants": []
+ },
+ "beard.beard": {
+  "layers": [
+   {
+    "z": 110,
+    "dirs": {
+     "male": "beards/beard/basic/",
+     "female": "beards/beard/basic/"
+    }
+   }
+  ],
+  "recolor": {
+   "material": "hair",
+   "base": "orange"
+  },
+  "variants": []
+ },
+ "beard.winter": {
+  "layers": [
+   {
+    "z": 110,
+    "dirs": {
+     "male": "beards/beard/winter/male/",
+     "female": "beards/beard/winter/female/"
+    }
+   }
+  ],
+  "recolor": {
+   "material": "hair",
+   "base": "orange"
+  },
+  "variants": []
+ },
+ "beard.mustache": {
+  "layers": [
+   {
+    "z": 111,
+    "dirs": {
+     "male": "beards/mustache/basic/",
+     "female": "beards/mustache/basic/"
+    }
+   }
+  ],
+  "recolor": {
+   "material": "hair",
+   "base": "orange"
+  },
+  "variants": []
+ },
+ "outfit.robe": {
+  "layers": [
+   {
+    "z": 35,
+    "dirs": {
+     "female": "torso/clothes/robe/female/"
+    }
+   }
+  ],
+  "recolor": null,
+  "variants": [
+   "black",
+   "blue",
+   "brown",
+   "dark_gray",
+   "forest_green",
+   "purple",
+   "red",
+   "white"
+  ]
+ },
+ "outfit.frock": {
+  "layers": [
+   {
+    "z": 55,
+    "dirs": {
+     "male": "torso/jacket/frock/male/"
+    }
+   }
+  ],
+  "recolor": null,
+  "variants": [
+   "black",
+   "blue",
+   "brown",
+   "charcoal",
+   "forest",
+   "gray",
+   "maroon",
+   "navy",
+   "purple",
+   "yellow"
+  ]
+ },
+ "outfit.shirt": {
+  "layers": [
+   {
+    "z": 35,
+    "dirs": {
+     "male": "torso/clothes/longsleeve/longsleeve/male/",
+     "female": "torso/clothes/longsleeve/longsleeve/female/"
+    }
+   }
+  ],
+  "recolor": {
+   "material": "cloth",
+   "base": "white"
+  },
+  "variants": []
+ },
+ "cape": {
+  "layers": [
+   {
+    "z": 85,
+    "dirs": {
+     "male": "cape/solid/fg/",
+     "female": "cape/solid/fg/"
+    }
+   },
+   {
+    "z": 5,
+    "dirs": {
+     "male": "cape/solid/bg/",
+     "female": "cape/solid/bg/"
+    }
+   }
+  ],
+  "recolor": {
+   "material": "cloth",
+   "base": "white"
+  },
+  "variants": []
+ },
+ "legs": {
+  "layers": [
+   {
+    "z": 20,
+    "dirs": {
+     "male": "legs/pants/male/",
+     "female": "legs/pants/thin/"
+    }
+   }
+  ],
+  "recolor": {
+   "material": "cloth",
+   "base": "white"
+  },
+  "variants": []
+ },
+ "feet": {
+  "layers": [
+   {
+    "z": 15,
+    "dirs": {
+     "male": "feet/shoes/basic/male/",
+     "female": "feet/shoes/basic/thin/"
+    }
+   }
+  ],
+  "recolor": {
+   "material": "cloth",
+   "base": "white"
+  },
+  "variants": []
+ },
+ "hat.wizard": {
+  "layers": [
+   {
+    "z": 130,
+    "dirs": {
+     "male": "hat/magic/wizard/base/adult/",
+     "female": "hat/magic/wizard/base/adult/"
+    }
+   }
+  ],
+  "recolor": null,
+  "variants": [
+   "black",
+   "blue",
+   "brown",
+   "charcoal",
+   "forest",
+   "gray",
+   "maroon",
+   "navy",
+   "purple"
+  ]
+ },
+ "hat.hood": {
+  "layers": [
+   {
+    "z": 130,
+    "dirs": {
+     "male": "hat/cloth/hood/adult/",
+     "female": "hat/cloth/hood/adult/"
+    }
+   }
+  ],
+  "recolor": {
+   "material": "cloth",
+   "base": "white"
+  },
+  "variants": []
+ },
+ "mask": {
+  "layers": [
+   {
+    "z": 114,
+    "dirs": {
+     "male": "facial/masks/plain/adult/",
+     "female": "facial/masks/plain/adult/"
+    }
+   }
+  ],
+  "recolor": null,
+  "variants": [
+   "white",
+   "black",
+   "white",
+   "steel"
+  ]
+ },
+ "glasses.round": {
+  "layers": [
+   {
+    "z": 115,
+    "dirs": {
+     "male": "facial/glasses/round/adult/",
+     "female": "facial/glasses/round/adult/"
+    }
+   }
+  ],
+  "recolor": null,
+  "variants": [
+   "black",
+   "gray",
+   "brass"
+  ]
+ },
+ "glasses.halfmoon": {
+  "layers": [
+   {
+    "z": 115,
+    "dirs": {
+     "male": "facial/glasses/halfmoon/adult/",
+     "female": "facial/glasses/halfmoon/adult/"
+    }
+   }
+  ],
+  "recolor": null,
+  "variants": [
+   "gray",
+   "brass"
+  ]
+ },
+ "scarf": {
+  "layers": [
+   {
+    "z": 90,
+    "dirs": {
+     "male": "neck/scarf/",
+     "female": "neck/scarf/"
+    }
+   }
+  ],
+  "recolor": {
+   "material": "cloth",
+   "base": "white"
+  },
+  "variants": []
+ }
+}
