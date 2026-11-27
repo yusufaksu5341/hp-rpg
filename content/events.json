@@ -109,5 +109,65 @@
     "id": "dementor_moor",
     "minRow": 5,
     "weight": 4
+  },
+  {
+    "id": "knight_bus",
+    "minRow": 1,
+    "weight": 3
+  },
+  {
+    "id": "ollivander_shop",
+    "minRow": 1,
+    "weight": 3
+  },
+  {
+    "id": "shrieking_shack",
+    "minRow": 2,
+    "weight": 3
+  },
+  {
+    "id": "leaky_cauldron",
+    "minRow": 1,
+    "weight": 2
+  },
+  {
+    "id": "grimmauld_kreacher",
+    "minRow": 2,
+    "weight": 3
+  },
+  {
+    "id": "honeydukes_trolley",
+    "minRow": 1,
+    "weight": 2
+  },
+  {
+    "id": "room_of_requirement",
+    "minRow": 3,
+    "weight": 3
+  },
+  {
+    "id": "dumbledores_army",
+    "minRow": 2,
+    "weight": 3
+  },
+  {
+    "id": "quibbler_lovegood",
+    "minRow": 1,
+    "weight": 2
+  },
+  {
+    "id": "godrics_memorial",
+    "minRow": 3,
+    "weight": 2
+  },
+  {
+    "id": "aragog_hollow",
+    "minRow": 3,
+    "weight": 3
+  },
+  {
+    "id": "inquisitorial_squad",
+    "minRow": 2,
+    "weight": 3
   }
 ]

@@ -586,3 +586,212 @@ Bozkırdaki sis soğuyor. Funda çalılarının üstüne kırağı yayılıyor. 
 }
 -> END
 
+// ───────────────────────────────────────────── Kitaptan anlar ──
+
+=== knight_bus ===
+# bg:map
+BANG. Hiçlikten şiddetle mor, üç katlı bir otobüs beliriyor ve sivilceli bir kondüktör kapıdan sarkıyor.
+Stan: Gece Otobüsü'ne hoş geldiniz, mahsur kalmış cadı ve büyücüler için acil ulaşım. Nereye?
+* {galleons() >= 8} [Sonraki kasabaya git ve yolda uyu (8 Galleon)]
+    ~ gain("galleons", -8)
+    Otobüs çitlerin üstünden atlıyor, sokak lambalarının arasından sıkışarak geçiyor. Yine de uyuyorsun.
+    ~ gain("hp", 10)
+* [Stan'e ne duyduğunu sor #check:insight:12]
+    ~ temp r = check("insight", 12)
+    { r >= 1:
+        Stan çok konuşuyor. Ölüm Yiyenlerin nerede görüldüğünü ve hangi yoldan kaçınman gerektiğini öğreniyorsun.
+        ~ gain("max_hp", 2)
+        ~ gain("galleons", 5)
+    - else:
+        Stan sana bir hipogrif ve bir bar hakkında uzun bir hikâye anlatıyor. Hiçbiri doğru değil.
+    }
+* [El sallayıp yolla]
+- -> END
+
+=== ollivander_shop ===
+# bg:event
+Ollivander'lar: MÖ 382'den beri Kaliteli Asa Yapımcıları. Soluk gümüş gözlü yaşlı adam hâlâ orada, oysa sokaktaki dükkânların yarısı tahtalarla kapatılmış.
+Ollivander: Sattığım her asayı hatırlarım. Seninkini sattığımı hatırlamıyorum.
+* {galleons() >= 35} [Asan için yeni bir çekirdek al (35 Galleon)]
+    ~ gain("galleons", -35)
+    ~ boon("random")
+    Ollivander: İlginç. Çok ilginç.
+* [Ona asa bilgisini sor #check:lore:13]
+    ~ temp r = check("lore", 13)
+    { r >= 1:
+        Asaların sahiplerini nasıl seçtiğini bir saat anlatıyor. Yarı hatırladığın yeni bir büyüyle ayrılıyorsun.
+        ~ learn_spell("random")
+    - else:
+        Bir saat konuşuyor. Hiçbirini anlamıyorsun.
+    }
+* [Onu rahat bırak]
+- -> END
+
+=== shrieking_shack ===
+# bg:event
+Bağıran Baraka, tahtalarla kapatılmış ve sessiz, Hogsmeade'in üstüne eğilmiş duruyor. Köylüler onun Britanya'nın en perili binası olduğunu söylüyor.
+* [Şamarcı Söğüt'ün altındaki tünelden gir #check:stealth:13]
+    ~ temp r = check("stealth", 13)
+    { r >= 1:
+        İçeride mobilyalar pençelerle parçalanmış. Gevşek bir döşeme tahtasının altında yirmi yıl önce saklanmış bir öğrenci zulası buluyorsun.
+        ~ gain("galleons", 25)
+        ~ boon("random")
+    - else:
+        Söğüt seni içeri girerken yakalıyor ve çamura fırlatıyor.
+        ~ gain("hp", -6)
+    }
+* [Hayaletleri rahat bırak]
+- -> END
+
+=== leaky_cauldron ===
+# bg:rest
+Çatlak Kazan yarı boş. Barmen Tom, sen doğduğundan beri parlattığı aynı bardağı parlatıyor.
+Tom: Oda, yemek, soru yok. Zamanlar bu zamanlar olduğu için.
+* {galleons() >= 10} [Gece için bir oda tut (10 Galleon)]
+    ~ gain("galleons", -10)
+    ~ gain("hp", 14)
+* [Barda sadece bir içki iç]
+    ~ gain("hp", 4)
+- -> END
+
+=== grimmauld_kreacher ===
+# bg:event
+Grimmauld Meydanı On İki Numara. Ev cini Kreacher holde kendi kendine söyleniyor, eski hanımına ait bir şeyi sıkıca tutuyor.
+Kreacher: Hanımımın evinde soy hainleri ve Bulanıklar. Ah, bir görseydi.
+{ has_companion("sirius"):
+    Sirius: Bırak onu, Kreacher. Kreacher burnu yere değecek kadar eğiliyor ve her saniyesinden nefret ediyor.
+}
+* [Onu nezaketle kazan #check:persuasion:15]
+    ~ temp r = check("persuasion", 15)
+    { r >= 1:
+        Yaşlı cin bir an sana şaşkınlığa benzer bir şeyle bakıyor. Black ailesinin kasalarından bir süs eşyası veriyor.
+        ~ boon("random")
+    - else:
+        Kreacher: Kreacher pislik tarafından satın alınmaz.
+        Hanımının portresini bağırtıyor. Kulakların bir saat çınlıyor.
+        ~ gain("hp", -3)
+    }
+* [Misafir odası dolaplarını kendin ara]
+    Bir enfiye kutusu seni ısırıyor. Bir müzik kutusu uykunu getiriyor. Arkada birkaç eski Galleon buluyorsun.
+    ~ gain("galleons", 15)
+    ~ gain("hp", -4)
+- -> END
+
+=== honeydukes_trolley ===
+# bg:rest
+Şeker arabalı yaşlı bir cadı, sanki her an bir tren gelecekmiş gibi yolun demiryolunu kestiği yerde bekliyor.
+Cadı: Arabadan bir şey ister misin canım?
+* {galleons() >= 5} [Çikolatalı Kurbağa al (5 Galleon)]
+    ~ gain("galleons", -5)
+    Kartta Albus Dumbledore çıkıyor. Tabii ki.
+    ~ gain("hp", 8)
+* {galleons() >= 12} [Bertie Bott'un Her Çeşit Fasulyesi ve bir Balkabağı Böreği al (12 Galleon)]
+    ~ gain("galleons", -12)
+    İlk fasulye kulak kiri tadında. İkincisi umut tadında.
+    ~ gain("max_hp", 3)
+    ~ gain("hp", 3)
+* [Hayır, teşekkürler]
+- -> END
+
+=== room_of_requirement ===
+# bg:event
+Yedinci katta, bale öğrenen troller duvar halısının karşısında boş bir duvar parçası var.
+* [Neye ihtiyacın olduğunu düşünerek önünden üç kez geç #check:insight:13]
+    ~ temp r = check("insight", 13)
+    { r >= 1:
+        Bir kapı beliriyor. Arkasında savunma büyüsü kitaplarıyla ve düşerken yumuşak bir yere inmek için minderlerle dolu bir oda var.
+        ~ learn_spell("random")
+    - else:
+        Bir kapı beliriyor. Arkasında bir süpürge dolabı var.
+    }
+* [Yürümeye devam et]
+- -> END
+
+=== dumbledores_army ===
+# bg:rest
+Domuz Kafası'nın arka odasında bir avuç öğrenci, üzerinde sadece DO yazan bir tabelanın altında büyü çalışıyor.
+Neville: Harry burada olmasa da devam ediyoruz. Katılmak ister misin?
+* [Onlarla çalış #check:dark_arts_defense:12]
+    ~ temp r = check("dark_arts_defense", 12)
+    { r >= 1:
+        Neville'i üst üste üç kez silahsızlandırıyorsun. Gülüyor ve karşılığında sana bir şey öğretiyor.
+        ~ learn_spell("random")
+    - else:
+        Luna Lovegood seni nazikçe silahsızlandırıyor. Telafi etmek için sana tuhaf bir gözlük veriyor.
+        ~ boon("random")
+    }
+* [Onun yerine onlara bildiklerini öğret]
+    Önemliymiş gibi dinliyorlar. Önemli.
+    ~ gain("max_hp", 3)
+- -> END
+
+=== quibbler_lovegood ===
+# bg:map
+Turp küpeli bir kız yol kenarında Dönek Gazetesi dağıtıyor.
+Luna: Bu ay gerçek hikâye var. Kimse inanmıyor ama bu onu doğru olmaktan çıkarmıyor.
+* {galleons() >= 2} [Bir tane al (2 Galleon)]
+    ~ gain("galleons", -2)
+    Buruşuk Boynuzlu Snorkaklar'ın arasında, kimin geri döndüğü hakkında gerçeği anlatan bir röportaj var.
+    ~ gain("max_hp", 2)
+* [Ona Nargıllar'ı sor]
+    Yirmi dakika anlatıyor. Garip bir şekilde neşeleniyorsun.
+    ~ gain("hp", 5)
+- -> END
+
+=== godrics_memorial ===
+# bg:rest
+Godric's Hollow karlı ve sessiz. Meydandaki savaş anıtı parıldayıp genç bir ailenin heykeline dönüşüyor: gözlüklü bir adam, uzun saçlı bir kadın ve bir bebek.
+* [Potter'ların yanında biraz dur]
+    Bu savaşın şimdiden aldığı herkesi düşünüyorsun. Sonra henüz almadığı herkesi.
+    ~ gain("max_hp", 4)
+* [Çiçek bırak ve devam et]
+    ~ gain("hp", 6)
+- -> END
+
+=== aragog_hollow ===
+# bg:map
+Ağaçlar ağlarla kaplı ve karanlıkta çok gözlü bir şey tıkırdıyor. Aragog'un çocukları Orman'ın çok ötesine yayılmış.
+* [Yuvanın içinden yakarak yol aç]
+    Tıkırtı duruyor, sonra çok daha yakında yeniden başlıyor. # battle:acromantula_brood:aragog_hollow.after_fight
+    -> DONE
+* [Kenarından gizlice dolaş #check:stealth:13]
+    ~ temp r = check("stealth", 13)
+    { r >= 1:
+        Kozaları görecek kadar yakından geçiyorsun. Birine bir kese bağlı.
+        ~ gain("galleons", 15)
+    - else:
+        Bir tel kopuyor. Koşuyorsun ve giderken bir şey bacağını ısırıyor.
+        ~ gain("hp", -6)
+    }
+- -> END
+= after_fight
+{ battle_result == "won":
+    Yuvanın ortasında örümceklerin yolculardan aldığı her şey var.
+    ~ gain("galleons", 25)
+    ~ boon("random")
+- else:
+    Canını ve pek başka bir şey olmadan kurtuluyorsun.
+}
+-> END
+
+=== inquisitorial_squad ===
+# bg:event
+Parlak gümüş rozetli üç Slytherin Hogsmeade'in dışındaki patikayı kesiyor. Solgun, sivri yüzlü olan sırıtıyor.
+Draco: Engizisyon Timi. İstediğimiz herkesi arayabiliriz. Puan da kesebiliriz. Bir şeylere el koyabiliriz de.
+* [Konuşarak geç #check:deception:13]
+    ~ temp r = check("deception", 13)
+    { r >= 1:
+        Onlara Umbridge'in kendilerini aradığını söylüyorsun. Koşarak gidiyorlar.
+    - else:
+        Ceplerini boşaltıyor ve beğendiklerini alıyorlar.
+        ~ gain("galleons", -15)
+    }
+* [Gözlerinin içine bak #check:intimidation:12]
+    ~ temp r2 = check("intimidation", 12)
+    { r2 >= 1:
+        Crabbe ve Goyle Draco'ya bakıyor. Draco ayakkabılarına bakıyor. Geçmene izin veriyorlar.
+    - else:
+        Draco çizmelerini birbirine yapıştırıyor ve şatoya kadar gülerek gidiyorlar.
+        ~ gain("hp", -4)
+    }
+- -> END

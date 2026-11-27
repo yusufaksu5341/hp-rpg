@@ -594,3 +594,212 @@ You hear, very faintly, the worst moment of your life.
 }
 -> END
 
+// ───────────────────────────────────────────── Book moments ──
+
+=== knight_bus ===
+# bg:map
+BANG. A violently purple triple-decker bus appears out of nowhere, and a spotty conductor leans out of the door.
+Stan: Welcome to the Knight Bus, emergency transport for the stranded witch or wizard. Where to?
+* {galleons() >= 8} [Ride to the next town and sleep on the way (8 Galleons)]
+    ~ gain("galleons", -8)
+    The bus leaps hedges and squeezes between lampposts. Somehow you sleep anyway.
+    ~ gain("hp", 10)
+* [Ask Stan what he's heard #check:insight:12]
+    ~ temp r = check("insight", 12)
+    { r >= 1:
+        Stan talks too much. You learn where the Death Eaters were seen and which road to avoid.
+        ~ gain("max_hp", 2)
+        ~ gain("galleons", 5)
+    - else:
+        Stan tells you a long story about a Hippogriff and a pub. None of it is true.
+    }
+* [Wave him off]
+- -> END
+
+=== ollivander_shop ===
+# bg:event
+Ollivanders: Makers of Fine Wands since 382 BC. The old man with pale silver eyes is still there, though half the shops on the street are boarded up.
+Ollivander: I remember every wand I have ever sold. I do not remember selling yours.
+* {galleons() >= 35} [Buy a new core for your wand (35 Galleons)]
+    ~ gain("galleons", -35)
+    ~ boon("random")
+    Ollivander: Curious. Very curious.
+* [Ask him about wandlore #check:lore:13]
+    ~ temp r = check("lore", 13)
+    { r >= 1:
+        He talks for an hour about how wands choose their owners. You leave with a new spell half-remembered.
+        ~ learn_spell("random")
+    - else:
+        He talks for an hour. You understand none of it.
+    }
+* [Leave him in peace]
+- -> END
+
+=== shrieking_shack ===
+# bg:event
+The Shrieking Shack leans over Hogsmeade, boarded up and silent. The villagers say it is the most haunted building in Britain.
+* [Get in through the tunnel under the Whomping Willow #check:stealth:13]
+    ~ temp r = check("stealth", 13)
+    { r >= 1:
+        Inside, the furniture is torn to pieces by claws. Under a loose floorboard you find a schoolboy's stash, hidden twenty years ago.
+        ~ gain("galleons", 25)
+        ~ boon("random")
+    - else:
+        The Willow catches you on the way in and throws you into the mud.
+        ~ gain("hp", -6)
+    }
+* [Leave the ghosts alone]
+- -> END
+
+=== leaky_cauldron ===
+# bg:rest
+The Leaky Cauldron is half empty. Tom the barman polishes the same glass he has been polishing since you were born.
+Tom: Room, food, no questions. Times being what they are.
+* {galleons() >= 10} [Take a room for the night (10 Galleons)]
+    ~ gain("galleons", -10)
+    ~ gain("hp", 14)
+* [Just a drink at the bar]
+    ~ gain("hp", 4)
+- -> END
+
+=== grimmauld_kreacher ===
+# bg:event
+Number Twelve, Grimmauld Place. The house-elf Kreacher is muttering to himself in the hall, clutching something that belonged to his old mistress.
+Kreacher: Blood traitors and Mudbloods in my mistress's house. Oh, if she could see.
+{ has_companion("sirius"):
+    Sirius: Leave it, Kreacher. Kreacher bows so low his nose touches the floor, and hates every second of it.
+}
+* [Win him over with kindness #check:persuasion:15]
+    ~ temp r = check("persuasion", 15)
+    { r >= 1:
+        For a moment the old elf looks at you with something like surprise. He gives you a trinket from the Black family vaults.
+        ~ boon("random")
+    - else:
+        Kreacher: Kreacher will not be bribed by filth.
+        He sets the portrait of his mistress screaming. Your ears ring for an hour.
+        ~ gain("hp", -3)
+    }
+* [Search the drawing room cabinets yourself]
+    A snuffbox bites you. A music box makes you sleepy. In the back you find some old Galleons.
+    ~ gain("galleons", 15)
+    ~ gain("hp", -4)
+- -> END
+
+=== honeydukes_trolley ===
+# bg:rest
+An old witch with a trolley of sweets is waiting where the road crosses the railway, as if a train were due at any minute.
+Witch: Anything off the trolley, dear?
+* {galleons() >= 5} [Buy Chocolate Frogs (5 Galleons)]
+    ~ gain("galleons", -5)
+    The card is Albus Dumbledore. Of course it is.
+    ~ gain("hp", 8)
+* {galleons() >= 12} [Buy Every Flavour Beans and a Pumpkin Pasty (12 Galleons)]
+    ~ gain("galleons", -12)
+    The first bean tastes of earwax. The second tastes of hope.
+    ~ gain("max_hp", 3)
+    ~ gain("hp", 3)
+* [No thank you]
+- -> END
+
+=== room_of_requirement ===
+# bg:event
+On the seventh floor, across from a tapestry of trolls learning ballet, there is a stretch of blank wall.
+* [Walk past it three times, thinking hard of what you need #check:insight:13]
+    ~ temp r = check("insight", 13)
+    { r >= 1:
+        A door appears. Behind it is a room full of books on defensive magic, and cushions to fall on.
+        ~ learn_spell("random")
+    - else:
+        A door appears. Behind it is a broom cupboard.
+    }
+* [Walk on]
+- -> END
+
+=== dumbledores_army ===
+# bg:rest
+In the back room of the Hog's Head, a handful of students are practising spells under a sign that just says DA.
+Neville: We're keeping it up even though Harry's not here. Want to join in?
+* [Practise with them #check:dark_arts_defense:12]
+    ~ temp r = check("dark_arts_defense", 12)
+    { r >= 1:
+        You disarm Neville three times in a row. He laughs, and teaches you something back.
+        ~ learn_spell("random")
+    - else:
+        Luna Lovegood disarms you, kindly. She gives you a pair of strange spectacles to make up for it.
+        ~ boon("random")
+    }
+* [Teach them what you know instead]
+    They listen like it matters. It does.
+    ~ gain("max_hp", 3)
+- -> END
+
+=== quibbler_lovegood ===
+# bg:map
+A girl with radishes for earrings is handing out copies of The Quibbler on the roadside.
+Luna: It has the real story this month. Nobody believes it, but that doesn't make it untrue.
+* {galleons() >= 2} [Buy a copy (2 Galleons)]
+    ~ gain("galleons", -2)
+    Between the Crumple-Horned Snorkacks, there is an interview that tells the truth about who has returned.
+    ~ gain("max_hp", 2)
+* [Ask her about Nargles]
+    She explains for twenty minutes. You feel oddly cheered.
+    ~ gain("hp", 5)
+- -> END
+
+=== godrics_memorial ===
+# bg:rest
+Godric's Hollow is snowy and quiet. In the square, the war memorial shimmers and becomes a statue of a young family: a man with glasses, a woman with long hair, and a baby.
+* [Stand a while with the Potters]
+    You think of everyone this war has already taken. Then you think of everyone it hasn't, yet.
+    ~ gain("max_hp", 4)
+* [Lay down flowers and move on]
+    ~ gain("hp", 6)
+- -> END
+
+=== aragog_hollow ===
+# bg:map
+The trees grow thick with webs, and something with many eyes is clicking in the dark. Aragog's children have spread far beyond the Forest.
+* [Burn a path through the nest]
+    The clicking stops, then starts again much closer. # battle:acromantula_brood:aragog_hollow.after_fight
+    -> DONE
+* [Creep around the edge #check:stealth:13]
+    ~ temp r = check("stealth", 13)
+    { r >= 1:
+        You pass close enough to see the cocoons. One of them has a purse tied to it.
+        ~ gain("galleons", 15)
+    - else:
+        A strand snaps. You run, and something bites your leg as you go.
+        ~ gain("hp", -6)
+    }
+- -> END
+= after_fight
+{ battle_result == "won":
+    In the middle of the nest is everything the spiders took from travellers.
+    ~ gain("galleons", 25)
+    ~ boon("random")
+- else:
+    You get away with your life and not much else.
+}
+-> END
+
+=== inquisitorial_squad ===
+# bg:event
+Three Slytherins with shiny silver badges block the lane outside Hogsmeade. The pale, pointed one smirks.
+Draco: Inquisitorial Squad. We're allowed to search anyone we like. And dock points. And confiscate things.
+* [Talk your way past #check:deception:13]
+    ~ temp r = check("deception", 13)
+    { r >= 1:
+        You tell them Umbridge is looking for them. They run.
+    - else:
+        They turn out your pockets and keep what they like.
+        ~ gain("galleons", -15)
+    }
+* [Stare them down #check:intimidation:12]
+    ~ temp r2 = check("intimidation", 12)
+    { r2 >= 1:
+        Crabbe and Goyle look at Draco. Draco looks at his shoes. They let you pass.
+    - else:
+        Draco hexes your boots together and they laugh all the way back to the castle.
+        ~ gain("hp", -4)
+    }
+- -> END
