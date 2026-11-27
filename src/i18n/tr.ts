@@ -3,11 +3,7 @@ import type { StringKey } from './en';
 /** Turkish UI strings. Missing keys fall back to English. */
 export const tr: Partial<Record<StringKey, string>> = {
   'game.title': 'Asa ve Kader',
-  'game.subtitle': 'M0 — temel iskelet',
   'menu.language': 'Dil: {lang}',
-  'check.label': '{skill} kontrolü: d20 + {mod} vs DC {dc}  (şans %{chance})',
-  'check.roll': 'd20 at',
-  'check.result': 'Zar {natural} → toplam {total}',
   'outcome.critical_success': 'Kritik başarı!',
   'outcome.success': 'Başarı',
   'outcome.failure': 'Başarısız',
@@ -21,7 +17,7 @@ export const tr: Partial<Record<StringKey, string>> = {
   'menu.continue': 'Devam et',
   'menu.noSaves': 'Bu tarayıcıda kayıt kapalı. İlerleme sekmeyi kapatana kadar sürer.',
   'race.title': 'Kanını seç',
-  'race.subtitle': 'Ne olduğun, hangi kapının açılacağını ve hangisinin yüzüne kapanacağını belirler.',
+  'race.subtitle': 'Ne olarak doğduğunu seç. Bazı kapılar sana açılacak, bazıları kapalı kalacak.',
   'race.locked': 'Yakında',
   'race.nameLabel': 'Adın',
   'race.namePlaceholder': 'Bir ad yaz',
