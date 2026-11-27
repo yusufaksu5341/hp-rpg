@@ -37,11 +37,16 @@ export class StoryScene extends Phaser.Scene {
   }
 
   private async play(): Promise<void> {
+    // Loaded mid-battle: fight it again before the story continues.
+    const pending = this.runner.pendingBattle;
+    if (pending) await this.playBeat({ kind: 'battle', id: pending });
     for (;;) {
-      for (const beat of this.runner.next()) await this.playBeat(beat);
+      const beats = this.runner.next();
+      for (const beat of beats) await this.playBeat(beat);
       const choices = this.runner.choices();
       if (choices.length === 0) {
         if (this.runner.ended) return this.showEnd();
+        if (beats.length === 0) throw new Error('Story is stuck: no beats, no choices, not ended');
         continue; // a battle just resumed the story
       }
       this.persist();
@@ -70,7 +75,9 @@ export class StoryScene extends Phaser.Scene {
         return;
       }
       case 'roll':
+        this.dialogue.setVisible(false);
         await showDiceRoll(this, t('dice.checkTitle', { skill: t(`skill.${beat.skill}`) }), beat.check, beat.modifier);
+        this.dialogue.setVisible(true);
         return;
       case 'battle': {
         this.persist();

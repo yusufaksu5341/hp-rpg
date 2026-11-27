@@ -104,3 +104,19 @@ describe('StoryRunner.goTo', () => {
     expect(runner.next()[0]).toMatchObject({ text: 'You stand in the hall, Grak.' });
   });
 });
+
+describe('StoryRunner pending battle across saves', () => {
+  it('remembers which battle was in progress after loading', () => {
+    const a = setup();
+    a.next();
+    a.choose(1);
+    a.next(); // ends on the battle beat
+    expect(a.pendingBattle).toBe('test_ambush');
+    const b = setup();
+    b.loadState(a.saveState());
+    expect(b.pendingBattle).toBe('test_ambush');
+    b.resumeAfterBattle('lost');
+    expect(b.pendingBattle).toBeNull();
+    expect(b.next()).toEqual([{ kind: 'text', text: 'You lost.', tags: [] }]);
+  });
+});

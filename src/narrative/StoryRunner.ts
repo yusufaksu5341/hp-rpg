@@ -34,7 +34,7 @@ export class StoryRunner {
   private gameState: GameState;
   private readonly rng: Rng;
   private pending: Beat[] = [];
-  private waitingBattle = false;
+  private battleId: string | null = null;
 
   constructor(json: string, state: GameState) {
     this.story = new Story(json);
@@ -58,14 +58,19 @@ export class StoryRunner {
     return this.gameState;
   }
 
+  /** Battle the story is paused on, if any (survives save/load). */
+  get pendingBattle(): string | null {
+    return this.battleId;
+  }
+
   get ended(): boolean {
-    return !this.waitingBattle && !this.story.canContinue && this.story.currentChoices.length === 0;
+    return !this.battleId && !this.story.canContinue && this.story.currentChoices.length === 0;
   }
 
   /** Continue until the next choice, battle or the end. */
   next(): Beat[] {
     const beats: Beat[] = [];
-    while (this.story.canContinue && !this.waitingBattle) {
+    while (this.story.canContinue && !this.battleId) {
       this.pending = [];
       const raw = this.story.Continue()?.trim() ?? '';
       beats.push(...this.pending);
@@ -74,15 +79,15 @@ export class StoryRunner {
       const rest = tags.filter((tag) => tag !== battle);
       if (raw || rest.length) beats.push(textBeat(raw, rest));
       if (battle) {
-        this.waitingBattle = true;
-        beats.push({ kind: 'battle', id: battle.slice('battle:'.length) });
+        this.battleId = battle.slice('battle:'.length);
+        beats.push({ kind: 'battle', id: this.battleId });
       }
     }
     return beats;
   }
 
   choices(): ChoiceView[] {
-    if (this.waitingBattle) return [];
+    if (this.battleId) return [];
     return this.story.currentChoices.map((choice) => {
       const view: ChoiceView = { index: choice.index, text: choice.text.trim() };
       const tag = choice.tags?.find((t) => t.startsWith('check:'));
@@ -98,7 +103,7 @@ export class StoryRunner {
   /** Jump to a knot, e.g. the race's origin chapter. */
   goTo(path: string): void {
     this.story.ChoosePathString(path);
-    this.waitingBattle = false;
+    this.battleId = null;
   }
 
   choose(index: number): void {
@@ -106,19 +111,19 @@ export class StoryRunner {
   }
 
   resumeAfterBattle(result: BattleResult): void {
-    if (!this.waitingBattle) throw new Error('No battle in progress');
+    if (!this.battleId) throw new Error('No battle in progress');
     this.setVar('battle_result', result);
-    this.waitingBattle = false;
+    this.battleId = null;
   }
 
   saveState(): string {
-    return JSON.stringify({ ink: this.story.state.toJson(), waitingBattle: this.waitingBattle });
+    return JSON.stringify({ ink: this.story.state.toJson(), battleId: this.battleId });
   }
 
   loadState(json: string): void {
-    const saved = JSON.parse(json) as { ink: string; waitingBattle?: boolean };
+    const saved = JSON.parse(json) as { ink: string; battleId?: string | null };
     this.story.state.LoadJson(saved.ink);
-    this.waitingBattle = saved.waitingBattle ?? false;
+    this.battleId = saved.battleId ?? null;
   }
 
   private setVar(name: string, value: string): void {
