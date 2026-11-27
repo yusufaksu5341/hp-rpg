@@ -24,7 +24,7 @@ import type { GameState } from '../core/state';
 import { advance, getState } from '../game/session';
 import { i18n, t } from '../i18n';
 import { finishBattle } from '../run/flow';
-import { avatarTexture, npcAvatar } from '../ui/avatar';
+import { addCharacter, playCast, type Facing } from '../ui/lpc/composer';
 import { paintingBackdrop } from '../ui/Backdrop';
 import { describeSpell } from '../ui/describe';
 import { Button } from '../ui/kit/Button';
@@ -123,23 +123,26 @@ export class BattleScene extends Phaser.Scene {
     return [this.ox + x * TILE + TILE / 2, this.oy + y * TILE + TILE / 2];
   }
 
+  private facing(u: Unit): Facing {
+    return u.side === 'player' ? 'right' : 'left';
+  }
+
   private makeToken(u: Unit): Phaser.GameObjects.Container {
     const [cx, cy] = this.tileCenter(u.x, u.y);
     const friend = u.side === 'player';
-    const ring = this.add.circle(0, 0, 32, hex(friend ? palette.slate : palette.night), 0.95).setStrokeStyle(3, hex(friend ? palette.gold : palette.failure));
-    const c = this.add.container(cx, cy, [ring]).setDepth(2);
-    const look = u as Unit & { icon?: string; avatarSeed?: string };
-    if (look.icon) {
-      c.add(this.add.image(0, 0, `icon-${look.icon}`).setDisplaySize(48, 48).setTint(hex(palette.failure)));
+    // Selection ring on the ground under the feet.
+    const ring = this.add.ellipse(0, 26, 58, 20, 0x000000, 0.35).setStrokeStyle(3, hex(friend ? palette.gold : palette.failure));
+    const c = this.add.container(cx, cy, [ring]).setDepth(2 + u.y);
+    if (u.look) {
+      const sprite = addCharacter(this, 0, 0, u.look, this.facing(u), 1.45 * (u.size ?? 1)).setOrigin(0.5, 0.78);
+      c.add(sprite);
+      c.setData('sprite', sprite);
     } else {
-      const avatar = u.avatar ?? npcAvatar(look.avatarSeed ?? u.id);
-      void avatarTexture(this, avatar, 128).then((key) => {
-        if (c.active) c.addAt(this.add.image(0, 0, key).setDisplaySize(60, 60), 1);
-      });
+      c.add(this.add.image(0, 0, `icon-${u.icon ?? 'foe-hood'}`).setDisplaySize(52, 52).setTint(hex(palette.failure)));
     }
-    const barBg = this.add.rectangle(-30, 38, 60, 6, 0x000000, 0.7).setOrigin(0, 0.5);
-    const bar = this.add.rectangle(-30, 38, 60, 6, hex(palette.success)).setOrigin(0, 0.5);
-    const statuses = this.add.container(0, -42);
+    const barBg = this.add.rectangle(-30, 40, 60, 6, 0x000000, 0.7).setOrigin(0, 0.5);
+    const bar = this.add.rectangle(-30, 40, 60, 6, hex(palette.success)).setOrigin(0, 0.5);
+    const statuses = this.add.container(0, -50 * (u.size ?? 1));
     c.add([barBg, bar, statuses]);
     c.setData('bar', bar).setData('ring', ring).setData('statuses', statuses);
     c.setSize(70, 70);
@@ -168,9 +171,10 @@ export class BattleScene extends Phaser.Scene {
     if (!alive(u) && c.alpha === 1) this.tweens.add({ targets: c, alpha: 0.15, scale: 0.8, duration: 300 });
     const [cx, cy] = this.tileCenter(u.x, u.y);
     if (!this.tweens.isTweening(c)) c.setPosition(cx, cy);
-    const ring = c.getData('ring') as Phaser.GameObjects.Arc;
+    c.setDepth(2 + u.y);
+    const ring = c.getData('ring') as Phaser.GameObjects.Ellipse;
     const active = u.id === this.state.activeId && !this.state.result;
-    ring.setStrokeStyle(active ? 5 : 3, hex(active ? palette.goldBright : u.side === 'player' ? palette.gold : palette.failure));
+    ring.setStrokeStyle(active ? 4 : 2, hex(active ? palette.goldBright : u.side === 'player' ? palette.gold : palette.failure));
     const box = c.getData('statuses') as Phaser.GameObjects.Container;
     box.removeAll(true);
     const keys = (Object.keys(u.statuses) as (keyof Statuses)[]).filter((k) => u.statuses[k]);
@@ -351,12 +355,32 @@ export class BattleScene extends Phaser.Scene {
     return landed === (actor.side === 'player') ? palette.success : palette.failure;
   }
 
+  /** Wand flick for the actor; hurt flinch for the target if it took damage. */
+  private animateCast(actorId: string): Promise<void> {
+    const sprite = this.tokens.get(actorId)?.getData('sprite') as Phaser.GameObjects.Sprite | undefined;
+    return sprite ? playCast(sprite, this.facing(this.unit(actorId))) : Promise.resolve();
+  }
+
+  private flinch(targetId: string): void {
+    const sprite = this.tokens.get(targetId)?.getData('sprite') as Phaser.GameObjects.Sprite | undefined;
+    const key = sprite?.getData('lpcKey') as string | undefined;
+    if (!sprite || !key) return;
+    const target = this.unit(targetId);
+    if (!alive(target)) {
+      sprite.play(`${key}-hurt`);
+      return;
+    }
+    this.tweens.add({ targets: sprite, x: target.side === 'player' ? -6 : 6, duration: 70, yoyo: true, repeat: 1 });
+  }
+
   private async playAttack(o: AttackOutcome): Promise<void> {
     const a = this.unit(o.attackerId);
+    await this.animateCast(o.attackerId);
     const target = this.unit(o.targetId);
     const verdict = o.critical ? t('battle.critHit') : o.hit ? t('battle.hit') : t('battle.miss');
     await showDiceRoll(this, t('battle.attackTitle', { attacker: a.name, target: target.name }), o.check, a.attackBonus + (target.mods?.enemyAttack ?? 0), verdict, 'ac', this.verdictColor(o.hit, a));
     this.updateToken({ ...target, hp: Math.max(0, target.hp - o.damage) });
+    if (o.hit) this.flinch(o.targetId);
     await this.pop(target, o.hit ? `−${o.damage}` : t('battle.miss'), o.hit ? palette.critFailure : palette.muted);
   }
 
@@ -365,6 +389,7 @@ export class BattleScene extends Phaser.Scene {
     const target = this.unit(o.targetId);
     const name = spellName(o.spellId, i18n.locale);
     const def = spell(o.spellId);
+    await this.animateCast(o.casterId);
     if (o.check && def.kind === 'attack') {
       const verdict = o.landed ? (o.check.outcome === 'critical_success' ? t('battle.critHit') : t('battle.hit')) : t('battle.miss');
       await showDiceRoll(this, t('battle.castTitle', { caster: c.name, spell: name }), o.check, (c.spellAttack ?? 0) + (target.mods?.enemyAttack ?? 0), verdict, 'ac', this.verdictColor(o.landed, c));
@@ -375,7 +400,10 @@ export class BattleScene extends Phaser.Scene {
     if (o.pushedTo) await this.tweenTo(o.targetId, o.pushedTo[0], o.pushedTo[1]);
     const after = { ...target, hp: Math.max(0, Math.min(target.maxHp, target.hp - o.damage + o.healed)) };
     this.updateToken(after);
-    if (o.damage) await this.pop(target, `−${o.damage}`, palette.critFailure);
+    if (o.damage) {
+      this.flinch(o.targetId);
+      await this.pop(target, `−${o.damage}${o.weak ? ` · ${t('battle.weak')}` : ''}`, palette.critFailure);
+    }
     if (o.healed) await this.pop(target, `+${o.healed}`, palette.success);
     if (o.shield) await this.pop(target, `+${o.shield}`, palette.success);
     if (o.status && !o.damage) await this.pop(target, t(`status.${o.status}`), palette.goldBright);

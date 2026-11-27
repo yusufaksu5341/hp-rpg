@@ -188,3 +188,15 @@ export function playCast(sprite: Phaser.GameObjects.Sprite, facing: Facing): Pro
     });
   });
 }
+
+/** Head-and-shoulders crop of a character, for portraits in the HUD. */
+export function addPortrait(scene: Phaser.Scene, x: number, y: number, look: Look, size = 52): Phaser.GameObjects.Sprite {
+  // In a 64px LPC frame the head sits roughly in x 16..48, y 6..38.
+  const scale = size / 32;
+  const sprite = scene.add.sprite(x, y, '__DEFAULT').setVisible(false).setScale(scale);
+  void characterTextures(scene, look).then((key) => {
+    if (!sprite.active) return;
+    sprite.setTexture(`${key}-walk`, DIR.down * 9).setCrop(16, 6, 32, 32).setOrigin(0.5, 0.34).setVisible(true);
+  });
+  return sprite;
+}

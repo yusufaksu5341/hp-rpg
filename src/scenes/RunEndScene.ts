@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { getState, go, saves } from '../game/session';
 import { t } from '../i18n';
 import { paintingBackdrop } from '../ui/Backdrop';
-import { avatarTexture } from '../ui/avatar';
+import { addCharacter } from '../ui/lpc/composer';
 import { Button } from '../ui/kit/Button';
 import { fonts, palette } from '../ui/theme';
 
@@ -17,7 +17,7 @@ export class RunEndScene extends Phaser.Scene {
     const won = state.status === 'won';
     const { width, height } = this.scale;
     paintingBackdrop(this, won ? 'title' : 'boss', 0.55);
-    void avatarTexture(this, state.player.avatar, 256).then((key) => this.add.image(width / 2, 220, key).setDisplaySize(200, 200));
+    addCharacter(this, width / 2, 210, state.player.look, 'down', 3.2);
     this.add.text(width / 2, 360, t(won ? 'end.won' : 'end.dead'), { fontFamily: fonts.display, fontSize: '44px', color: palette.bone }).setOrigin(0.5);
     if (won) this.add.text(width / 2, 416, t('end.wonSub'), { fontFamily: fonts.body, fontSize: '22px', color: palette.parchment }).setOrigin(0.5);
     this.add

@@ -5,7 +5,7 @@ import { companion, companionName } from '../../content/companions';
 import { spellName } from '../../content/spells';
 import { i18n } from '../../i18n';
 import type { GameState } from '../../core/state';
-import { avatarTexture } from '../avatar';
+import { addPortrait } from '../lpc/composer';
 import { describeBoon, describeSpell } from '../describe';
 import { fonts, hex, palette } from '../theme';
 import { Tooltip } from './Tooltip';
@@ -17,10 +17,8 @@ export function drawRunHud(scene: Phaser.Scene, state: GameState, tooltip: Toolt
   g.fillStyle(hex(palette.ink), 0.82).fillRect(0, 0, width, 64);
   g.lineStyle(1, hex(palette.gold), 0.6).lineBetween(0, 64, width, 64);
 
-  const portrait = scene.add.circle(36, 32, 26, hex(palette.slate)).setStrokeStyle(2, hex(palette.gold)).setDepth(21);
-  void avatarTexture(scene, state.player.avatar, 128).then((key) => {
-    if (portrait.active) scene.add.image(36, 32, key).setDisplaySize(52, 52).setDepth(22);
-  });
+  scene.add.circle(36, 32, 26, hex(palette.slate)).setStrokeStyle(2, hex(palette.gold)).setDepth(21);
+  addPortrait(scene, 36, 32, state.player.look, 46).setDepth(22);
   scene.add.text(72, 8, state.player.name, { fontFamily: fonts.display, fontSize: '18px', color: palette.bone }).setDepth(21);
 
   // Health bar.
@@ -34,9 +32,7 @@ export function drawRunHud(scene: Phaser.Scene, state: GameState, tooltip: Toolt
   state.party.forEach((c, i) => {
     const cx = width - 40 - i * 64;
     const ring = scene.add.circle(cx, 28, 22, hex(palette.slate)).setStrokeStyle(2, hex(palette.parchment)).setDepth(21);
-    void avatarTexture(scene, companion(c.id).avatar, 96).then((key) => {
-      if (ring.active) scene.add.image(cx, 28, key).setDisplaySize(42, 42).setDepth(22);
-    });
+    addPortrait(scene, cx, 28, companion(c.id).look, 38).setDepth(22);
     const r = c.hp / c.maxHp;
     g.fillStyle(0x000000, 0.6).fillRect(cx - 22, 54, 44, 5);
     g.fillStyle(hex(r > 0.5 ? palette.success : r > 0.25 ? palette.gold : palette.critFailure), 1).fillRect(cx - 22, 54, 44 * r, 5);
