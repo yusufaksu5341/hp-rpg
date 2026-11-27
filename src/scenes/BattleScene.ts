@@ -5,17 +5,20 @@ import {
   alive,
   attack,
   canAttack,
+  canStillAct,
   cast,
   castProblem,
   currentUnit,
   endTurn,
   moveUnit,
   pathTo,
-  spellPreview,
+  previewHits,
   strikeDamage,
+  strikeDice,
+  strikeRange,
   type Bonus,
+  type Hit,
   reachableTiles,
-  unitAt,
   type AttackOutcome,
   type BattleState,
   type CastOutcome,
@@ -23,14 +26,14 @@ import {
   type Unit,
 } from '../combat/battle';
 import { ENCOUNTERS, buildBattle } from '../combat/encounters';
-import { spell, spellName } from '../content/spells';
+import { spell, spellCost, spellName } from '../content/spells';
 import { Rng } from '../core/rng';
 import type { GameState } from '../core/state';
 import { advance, getState } from '../game/session';
 import { i18n, t } from '../i18n';
 import { finishBattle } from '../run/flow';
 import { addCharacter, playCast, type Facing } from '../ui/lpc/composer';
-import { castFx, ensureWandTexture } from '../ui/vfx';
+import { castFx, ensureWandTexture, wandFlight } from '../ui/vfx';
 import { paintingBackdrop } from '../ui/Backdrop';
 import { describeSpell } from '../ui/describe';
 import { Button } from '../ui/kit/Button';
@@ -43,11 +46,24 @@ const TILE = 80;
 const STATUS_ICON: Record<keyof Statuses, string> = {
   steadfast: 'spell-shield',
   stunned: 'spell-stun',
+  petrified: 'spell-ghost',
   disarmed: 'spell-swirl',
+  silenced: 'spell-ghost',
   slowed: 'spell-feather',
+  bound: 'spell-vine',
+  frightened: 'spell-skull',
+  blinded: 'spell-light',
+  sundered: 'spell-break',
+  dancing: 'spell-spark',
   burning: 'spell-fire',
+  bleeding: 'spell-break',
+  hidden: 'foe-mask',
+  reflecting: 'spell-shield',
+  animagus: 'foe-wolf',
   shield: 'spell-shield',
 };
+/** Good conditions are drawn green, bad ones gold. */
+const GOOD: (keyof Statuses)[] = ['shield', 'steadfast', 'hidden', 'reflecting', 'animagus'];
 
 interface BattleData {
   encounterId?: string;
@@ -78,6 +94,10 @@ export class BattleScene extends Phaser.Scene {
   /** Enemy whose full plan (path and target line) is shown while hovered. */
   private hoverEnemy: string | null = null;
   private overlay!: Phaser.GameObjects.Container;
+  /** Dropped wands lying on the ground. */
+  private groundItems!: Phaser.GameObjects.Container;
+  /** Action, bonus action and movement left, above the bar. */
+  private economy!: Phaser.GameObjects.Text;
   private busy = false;
   private finished = false;
 
@@ -126,12 +146,14 @@ export class BattleScene extends Phaser.Scene {
         .setDepth(1.5 + by);
     });
     this.highlight = this.add.graphics();
+    this.groundItems = this.add.container(0, 0).setDepth(1.8);
     this.overlay = this.add.container(0, 0).setDepth(30);
 
     this.header = this.add.text(this.ox, 24, '', { fontFamily: fonts.display, fontSize: '24px', color: palette.bone });
     this.hint = this.add.text(this.ox, 58, t('battle.hint'), { fontFamily: fonts.body, fontSize: '17px', color: palette.parchment });
     this.endTurnBtn = new Button(this, width - 110, height - 52, t('battle.endTurn'), () => this.onEndTurn(), { width: 180, fontSize: 18 });
     this.bar = this.add.container(0, 0);
+    this.economy = this.add.text(this.ox, height - 104, '', { fontFamily: fonts.display, fontSize: '17px', color: palette.bone, stroke: palette.ink, strokeThickness: 4 });
 
     for (const u of this.state.units) this.tokens.set(u.id, this.makeToken(u));
     this.input.on('pointerup', (p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
@@ -175,12 +197,12 @@ export class BattleScene extends Phaser.Scene {
   }
 
   /** Body animation, wand flick and the spell's own effect flying to the target. */
-  private async castVisual(actorId: string, targetId: string, effect: string): Promise<void> {
+  private async castVisual(actorId: string, targetId: string, effect: string, opts: { radius?: number } = {}): Promise<void> {
     const body = this.animateCast(actorId);
     this.swingWand(actorId);
     await new Promise((r) => this.time.delayedCall(150, r));
     const t = this.tokens.get(targetId)!;
-    await castFx(this, effect, this.wandTip(actorId), [t.x, t.y - 22], t);
+    await castFx(this, effect, this.wandTip(actorId), [t.x, t.y - 22], t, opts);
     await body;
   }
 
@@ -206,8 +228,12 @@ export class BattleScene extends Phaser.Scene {
         c.add(wand);
         c.setData('wand', wand);
       }
+      // Padfoot: shown while Sirius is in dog form.
+      const dog = this.add.image(0, -6, 'icon-foe-wolf').setDisplaySize(64, 64).setTint(0x2a2a2a).setVisible(false);
+      c.add(dog);
+      c.setData('dog', dog);
     } else {
-      c.add(this.add.image(0, 0, `icon-${u.icon ?? 'foe-hood'}`).setDisplaySize(52, 52).setTint(hex(palette.failure)));
+      c.add(this.add.image(0, 0, `icon-${u.icon ?? 'foe-hood'}`).setDisplaySize(52, 52).setTint(hex(friend ? palette.success : palette.failure)));
     }
     const barBg = this.add.rectangle(-30, 40, 60, 6, 0x000000, 0.7).setOrigin(0, 0.5);
     const bar = this.add.rectangle(-30, 40, 60, 6, hex(palette.success)).setOrigin(0, 0.5);
@@ -251,6 +277,14 @@ export class BattleScene extends Phaser.Scene {
     bar.width = 60 * ratio;
     bar.fillColor = hex(ratio > 0.5 ? palette.success : ratio > 0.25 ? palette.gold : palette.failure);
     if (!alive(u) && c.alpha === 1) this.tweens.add({ targets: c, alpha: 0.15, scale: 0.8, duration: 300 });
+    if (alive(u) && !this.tweens.isTweening(c)) c.setAlpha(u.statuses.hidden ? 0.45 : 1).setScale(1);
+    const sprite = c.getData('sprite') as Phaser.GameObjects.Sprite | undefined;
+    const dog = c.getData('dog') as Phaser.GameObjects.Image | undefined;
+    const wand = c.getData('wand') as Phaser.GameObjects.Image | undefined;
+    // Sprites appear once their textures are built; only toggle them after that.
+    if (sprite?.getData('lpcKey')) sprite.setVisible(!u.statuses.animagus);
+    dog?.setVisible(!!u.statuses.animagus);
+    wand?.setVisible(!u.statuses.disarmed && !u.statuses.animagus);
     const [cx, cy] = this.tileCenter(u.x, u.y);
     if (!this.tweens.isTweening(c)) c.setPosition(cx, cy);
     c.setDepth(2 + u.y);
@@ -267,7 +301,7 @@ export class BattleScene extends Phaser.Scene {
     box.removeAll(true);
     const keys = (Object.keys(u.statuses) as (keyof Statuses)[]).filter((k) => u.statuses[k]);
     keys.forEach((k, i) => {
-      box.add(this.add.image((i - (keys.length - 1) / 2) * 20, 0, `icon-${STATUS_ICON[k]}`).setDisplaySize(18, 18).setTint(hex(k === 'shield' ? palette.success : palette.goldBright)));
+      box.add(this.add.image((i - (keys.length - 1) / 2) * 20, 0, `icon-${STATUS_ICON[k]}`).setDisplaySize(18, 18).setTint(hex(GOOD.includes(k) ? palette.success : palette.goldBright)));
     });
   }
 
@@ -276,23 +310,42 @@ export class BattleScene extends Phaser.Scene {
     return u.side === 'player' ? u : undefined;
   }
 
+  /** Whether the bar button for `a` can be used right now. */
+  private usable(u: Unit, a: Action): boolean {
+    if (a === 'strike') return !u.acted && !u.statuses.frightened;
+    const def = spell(a);
+    if ((u.cooldowns[a] ?? 0) > 0 || u.statuses.disarmed || u.statuses.silenced || u.statuses.animagus) return false;
+    return spellCost(def) === 'bonus' ? !u.bonusUsed && !u.statuses.slowed : !u.acted && !u.statuses.frightened;
+  }
+
   /** Bottom bar with the basic strike and every known spell for the active player unit. */
   private drawBar(u: Unit | undefined): void {
     this.bar.removeAll(true);
+    this.economy.setText('');
     if (!u) return;
     const { height } = this.scale;
+    const dot = (on: boolean) => (on ? '●' : '○');
+    this.economy.setText(
+      `${t('battle.action')} ${dot(!u.acted)}   ${t('battle.bonusAction')} ${dot(!u.bonusUsed)}   ${t('battle.moveLeft', { n: u.moveLeft })}`,
+    );
     const actions: Action[] = ['strike', ...(u.spells ?? [])];
     actions.forEach((a, i) => {
       const x = this.ox + i * 76 + 32;
       const y = height - 52;
       const isSpell = a !== 'strike';
       const cd = isSpell ? u.cooldowns[a] ?? 0 : 0;
-      const usable = !u.statuses.disarmed && cd === 0;
+      const usable = this.usable(u, a);
       const selected = this.action === a;
       const bg = this.add.circle(x, y, 32, hex(selected ? palette.umber : palette.night), 0.95).setStrokeStyle(selected ? 3 : 2, hex(selected ? palette.goldBright : palette.gold));
-      const icon = this.add.image(x, y, `icon-${isSpell ? spell(a).icon : 'spell-staff'}`).setDisplaySize(40, 40).setTint(hex(usable ? palette.bone : palette.muted));
+      const strikeIcon = u.statuses.animagus ? 'foe-wolf' : u.statuses.disarmed ? 'hp' : 'spell-staff';
+      const icon = this.add.image(x, y, `icon-${isSpell ? spell(a).icon : strikeIcon}`).setDisplaySize(40, 40).setTint(hex(usable ? palette.bone : palette.muted));
       bg.setData('ui', true);
       this.bar.add([bg, icon]);
+      if (isSpell && spellCost(spell(a)) === 'bonus') {
+        // Small badge: this one uses the bonus action.
+        this.bar.add(this.add.circle(x + 22, y - 22, 10, hex(palette.slate)).setStrokeStyle(1, hex(palette.goldBright)));
+        this.bar.add(this.add.text(x + 22, y - 22, 'B', { fontFamily: fonts.display, fontSize: '13px', color: palette.goldBright }).setOrigin(0.5));
+      }
       if (cd > 0) this.bar.add(this.add.text(x, y, String(cd), { fontFamily: fonts.display, fontSize: '26px', color: palette.goldBright, stroke: palette.ink, strokeThickness: 4 }).setOrigin(0.5));
       bg.setInteractive({ useHandCursor: usable });
       bg.on('pointerup', () => {
@@ -301,7 +354,10 @@ export class BattleScene extends Phaser.Scene {
         this.refresh();
       });
       this.tooltip.attach(bg, () => {
-        if (!isSpell) return { title: t('battle.strike'), lines: [`${u.damage} · ${t('spell.meta', { range: u.range, cd: 0 })}`] };
+        if (!isSpell) {
+          const name = u.statuses.animagus ? t('battle.bite') : u.statuses.disarmed ? t('battle.punch') : t('battle.strike');
+          return { title: name, lines: [`${strikeDice(u)} · ${t('spell.meta', { range: strikeRange(u), cd: 0 })}`] };
+        }
         const d = describeSpell(a);
         return cd > 0 ? { ...d, lines: [...d.lines, t('spell.cooling', { n: cd })] } : d;
       });
@@ -322,14 +378,17 @@ export class BattleScene extends Phaser.Scene {
     }
   }
 
-  /** Damage (or healing) the selected action would do to `v` right now. */
+  /** Damage (or healing) the selected action would do to `v` right now; area spells show the main target. */
   private previewOn(active: Unit, v: Unit): string {
     if (this.action === 'strike') return `−${strikeDamage(this.state, active.id, v.id).damage}`;
-    const p = spellPreview(this.state, active.id, this.action, v.id, this.empower);
-    if (p.healed) return `+${p.healed}`;
-    if (p.shield) return `+${p.shield}`;
-    const text = p.damage ? `−${p.damage}` : '';
-    return p.gamble ? `${text} 🎲`.trim() : text;
+    const def = spell(this.action);
+    if (def.target === 'self' || def.target === 'fallen') return '';
+    const hits = previewHits(this.state, active.id, this.action, v.id, this.empower);
+    const main = hits.find((h) => h.unitId === v.id) ?? hits[0]!;
+    if (main.healed) return `+${main.healed}`;
+    if (main.shield) return `+${main.shield}${hits.length > 1 ? ` ×${hits.length}` : ''}`;
+    const text = main.damage ? `−${main.damage}${hits.length > 1 ? ` ×${hits.length}` : ''}` : '';
+    return def.gamble ? `${text} 🎲`.trim() : text;
   }
 
   /** Every enemy shows what it will do next: an icon and the damage, with a line to its target. */
@@ -376,24 +435,55 @@ export class BattleScene extends Phaser.Scene {
     );
   }
 
+  /** Wands knocked out of hands, lying where they fell. */
+  private drawWands(): void {
+    this.tweens.killTweensOf(this.groundItems.list);
+    this.groundItems.removeAll(true);
+    for (const w of this.state.wands) {
+      const [cx, cy] = this.tileCenter(w.x, w.y);
+      const owner = this.unit(w.owner);
+      this.groundItems.add(this.add.ellipse(cx, cy + 18, 40, 10, 0x000000, 0.45));
+      // A soft ring so a dropped wand is easy to spot, in the owner's side colour.
+      const ring = this.add.circle(cx, cy + 10, 22).setStrokeStyle(2, hex(owner.side === 'player' ? palette.gold : palette.failure), 0.8);
+      this.groundItems.add(ring);
+      this.tweens.add({ targets: ring, scale: 1.2, alpha: 0.3, duration: 800, yoyo: true, repeat: -1 });
+      const img = this.add.image(cx, cy + 14, 'fx-wand').setScale(4).setAngle(80);
+      this.groundItems.add(img);
+      this.tweens.add({ targets: img, y: cy + 10, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+    }
+  }
+
   /** Redraw highlights, header and action bar; hand over to the AI when it is the enemy's turn. */
   private refresh(): void {
     for (const u of this.state.units) this.updateToken(u);
     this.highlight.clear();
     this.overlay.removeAll(true);
+    this.drawWands();
     if (this.state.result) return this.showResult();
 
     const active = currentUnit(this.state);
     const mine = active.side === 'player';
     this.header.setText(`${t('battle.round', { n: this.state.round })} · ${t('battle.turn', { name: active.name })}`);
     this.endTurnBtn.setEnabled(mine && !this.busy);
-    if (mine && this.action !== 'strike' && (active.cooldowns[this.action] ?? 0) > 0) this.action = 'strike';
+    if (mine && !this.usable(active, this.action)) this.action = this.usable(active, 'strike') ? 'strike' : this.action;
     this.drawBar(mine ? active : undefined);
-    if (mine && this.action !== 'strike') this.hint.setText(t('battle.pickTarget', { spell: spellName(this.action, i18n.locale) }));
-    else this.hint.setText(t('battle.hint'));
+    if (mine && this.action !== 'strike') {
+      const def = spell(this.action);
+      this.hint.setText(
+        def.target === 'self'
+          ? t('battle.self', { name: active.name, spell: spellName(this.action, i18n.locale) })
+          : t('battle.pickTarget', { spell: spellName(this.action, i18n.locale) }),
+      );
+    } else this.hint.setText(t('battle.hint'));
 
     if (!mine) {
       this.time.delayedCall(420, () => void this.runEnemy());
+      return;
+    }
+    if (!this.busy && !canStillAct(this.state, active.id)) {
+      // Nothing left to do: pass the turn after a beat.
+      this.hint.setText(t('battle.turnDone'));
+      this.time.delayedCall(500, () => void this.onEndTurn());
       return;
     }
     const g = this.highlight;
@@ -427,8 +517,9 @@ export class BattleScene extends Phaser.Scene {
     const y = Math.floor((p.y - this.oy) / TILE);
     if (x < 0 || y < 0 || x >= this.state.width || y >= this.state.height) return;
 
-    const target = unitAt(this.state, x, y);
-    if (target && this.validTargets(active).some((v) => v.id === target.id)) {
+    // Fallen allies can be targets too (Rennervate), so look among valid targets first.
+    const target = this.validTargets(active).find((v) => v.x === x && v.y === y && (alive(v) || this.action !== 'strike'));
+    if (target) {
       this.busy = true;
       if (this.action === 'strike') {
         const { state, outcome } = attack(this.state, this.rng, active.id, target.id);
@@ -436,21 +527,24 @@ export class BattleScene extends Phaser.Scene {
         this.state = state;
       } else {
         const { state, outcome } = cast(this.state, this.rng, active.id, this.action, target.id, Math.min(this.empower, active.wp));
-        await this.playCast(outcome);
+        await this.playCast(outcome, state);
         this.state = state;
+        this.syncTokens();
       }
       this.action = 'strike';
       this.empower = 0;
-      await this.playTurnLog();
       this.busy = false;
       this.refresh();
       return;
     }
-    if (!target && reachableTiles(this.state, active.id).some(([rx, ry]) => rx === x && ry === y)) {
+    const occupied = this.state.units.some((u) => alive(u) && u.x === x && u.y === y);
+    if (!occupied && reachableTiles(this.state, active.id).some(([rx, ry]) => rx === x && ry === y)) {
       this.busy = true;
       const path = pathTo(this.state, active.id, x, y);
+      const hadWand = !active.statuses.disarmed;
       this.state = moveUnit(this.state, active.id, x, y);
       await this.walk(active.id, path);
+      if (!hadWand && !this.unit(active.id).statuses.disarmed) await this.pop(this.unit(active.id), t('battle.wandBack'), palette.success, 20);
       this.busy = false;
       this.refresh();
     }
@@ -458,7 +552,7 @@ export class BattleScene extends Phaser.Scene {
 
   private async onEndTurn(): Promise<void> {
     if (this.busy || this.state.result || !this.player()) return;
-    this.state = endTurn(this.state);
+    this.state = endTurn(this.state, this.rng);
     this.action = 'strike';
     this.busy = true;
     await this.playTurnLog();
@@ -472,24 +566,40 @@ export class BattleScene extends Phaser.Scene {
     const { state, events } = enemyTurn(this.state, this.rng);
     for (const e of events) await this.playEvent(e);
     this.state = state;
+    this.syncTokens();
     await this.playTurnLog();
     this.busy = false;
     this.refresh();
   }
 
+  /** Make tokens for anything new on the field (summoned snakes). */
+  private syncTokens(): void {
+    for (const u of this.state.units) if (!this.tokens.has(u.id)) this.tokens.set(u.id, this.makeToken(u));
+  }
+
   private async playEvent(e: AiEvent): Promise<void> {
-    if (e.type === 'move') await this.walk(e.unitId, pathTo(this.state, e.unitId, e.x, e.y));
-    else if (e.type === 'attack') await this.playAttack(e.outcome);
+    // AI events are replayed one by one against a state that follows along.
+    if (e.type === 'move') {
+      await this.walk(e.unitId, pathTo(this.state, e.unitId, e.x, e.y));
+      this.state = { ...this.state, units: this.state.units.map((u) => (u.id === e.unitId ? { ...u, x: e.x, y: e.y } : u)) };
+    } else if (e.type === 'attack') await this.playAttack(e.outcome);
     else if (e.type === 'cast') await this.playCast(e.outcome);
   }
 
-  /** Burns and stun skips that happened at the start of the new turn. */
+  /** Burns, bleeding, stun skips, returning wands, dancing feet and fading summons at the start of the new turn. */
   private async playTurnLog(): Promise<void> {
     for (const ev of this.state.log) {
       const u = this.state.units.find((v) => v.id === ev.unitId)!;
+      if (ev.type === 'dance') {
+        for (const [x, y] of ev.path) await this.tweenTo(u.id, x, y, 160, 'Back.Out');
+        await this.pop(u, t('status.dancing'), palette.goldBright, 20);
+        continue;
+      }
       this.updateToken(u);
-      const text = ev.type === 'stunned' ? t('status.stunned') : `−${ev.damage}${ev.type === 'aura' ? ` · ${t('battle.despair')}` : ''}`;
-      await this.pop(u, text, ev.type === 'stunned' ? palette.goldBright : palette.critFailure);
+      if (ev.type === 'stunned') await this.pop(u, t('status.stunned'), palette.goldBright);
+      else if (ev.type === 'wandBack') await this.pop(u, t('battle.wandBack'), palette.success, 20);
+      else if (ev.type === 'vanish') await this.pop(u, t('battle.vanish'), palette.muted, 20);
+      else await this.pop(u, `−${ev.damage}${ev.type === 'aura' ? ` · ${t('battle.despair')}` : ''}`, palette.critFailure);
     }
   }
 
@@ -560,7 +670,9 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private async playAttack(o: AttackOutcome): Promise<void> {
-    await this.castVisual(o.attackerId, o.targetId, 'strike');
+    const attacker = this.unit(o.attackerId);
+    const fx = attacker.statuses.animagus ? 'bite' : o.punch ? 'punch' : 'strike';
+    await this.castVisual(o.attackerId, o.targetId, fx);
     const target = this.unit(o.targetId);
     this.updateToken({ ...target, hp: Math.max(0, target.hp - o.damage) });
     this.flinch(o.targetId);
@@ -568,36 +680,86 @@ export class BattleScene extends Phaser.Scene {
     await this.pop(target, `−${o.damage}`, palette.critFailure);
   }
 
-  private async playCast(o: CastOutcome): Promise<void> {
+  /** Dice, the spell's own visual, then what happened to everyone it reached. */
+  private async playCast(o: CastOutcome, after?: BattleState): Promise<void> {
     const c = this.unit(o.casterId);
-    const target = this.unit(o.targetId);
+    const aimed = this.unit(o.targetId);
     const name = spellName(o.spellId, i18n.locale);
     const def = spell(o.spellId);
-    await this.castVisual(o.casterId, o.targetId, o.spellId);
+    // A reflected spell lands on the caster.
+    const centre = o.reflected ? c : aimed;
     if (o.check && def.kind !== 'save') {
       const verdict = o.landed ? (o.check.outcome === 'critical_success' ? t('battle.critHit') : t('battle.hit')) : t('battle.miss');
-      await showDiceRoll(this, t('battle.castTitle', { caster: c.name, spell: name }), o.check, (c.spellAttack ?? 0) + (target.mods?.enemyAttack ?? 0), verdict, 'ac', this.verdictColor(o.landed, c));
+      await showDiceRoll(this, t('battle.castTitle', { caster: c.name, spell: name }), o.check, c.spellAttack ?? 0, verdict, 'ac', this.verdictColor(o.landed, c));
     } else if (o.check) {
-      const mod = target.saves?.[def.save!] ?? 0;
-      await showDiceRoll(this, t('battle.saveTitle', { target: target.name, spell: name }), o.check, mod, o.landed ? t('battle.landed') : t('battle.resisted'), 'dc', this.verdictColor(o.landed, c));
+      const mod = centre.saves?.[def.save!] ?? 0;
+      await showDiceRoll(this, t('battle.saveTitle', { target: centre.name, spell: name }), o.check, mod, o.landed ? t('battle.landed') : t('battle.resisted'), 'dc', this.verdictColor(o.landed, c));
     }
-    if (o.pushedTo) await this.tweenTo(o.targetId, o.pushedTo[0], o.pushedTo[1], 220, 'Cubic.Out');
-    if (o.collidedWith) {
-      const other = this.unit(o.collidedWith);
-      this.flinch(o.collidedWith);
-      void this.pop(other, `−2`, palette.critFailure);
+    if (def.target === 'self') {
+      this.animateCast(o.casterId);
+      this.swingWand(o.casterId);
+      const tok = this.tokens.get(o.casterId)!;
+      await castFx(this, o.spellId, [tok.x, tok.y - 22], [tok.x, tok.y - 22]);
+    } else {
+      await this.castVisual(o.casterId, o.targetId, o.spellId, { radius: def.area });
     }
-    const after = { ...target, hp: Math.max(0, Math.min(target.maxHp, target.hp - o.damage + o.healed)) };
-    this.updateToken(after);
-    if (o.damage) {
-      this.flinch(o.targetId);
-      void this.popBonuses(target, o.bonuses);
-      await this.pop(target, `−${o.damage}`, palette.critFailure);
+    if (o.reflected) {
+      await this.pop(aimed, t('bonus.reflected'), palette.goldBright, 22);
+      const [ax, ay] = this.tileCenter(aimed.x, aimed.y);
+      const tok = this.tokens.get(c.id)!;
+      await castFx(this, o.spellId, [ax, ay - 22], [tok.x, tok.y - 22], tok);
     }
-    if (o.healed) await this.pop(target, `+${o.healed}`, palette.success);
-    if (o.shield) await this.pop(target, `+${o.shield}`, palette.success);
-    if (o.status && !o.damage) await this.pop(target, t(`status.${o.status}`), palette.goldBright);
-    if (!o.landed && !o.damage && def.kind !== 'heal' && def.kind !== 'ward') await this.pop(target, t('battle.resisted'), palette.muted);
+    if (!o.landed) {
+      await this.pop(centre, t('battle.resisted'), palette.muted);
+      return;
+    }
+    await Promise.all(o.hits.map((h, i) => this.playHit(h, i * 90)));
+    if (o.summoned && after) {
+      const snake = after.units.find((u) => u.id === o.summoned)!;
+      this.state = { ...this.state, units: [...this.state.units.filter((u) => u.id !== snake.id), snake] };
+      this.tokens.set(snake.id, this.makeToken(snake));
+      await this.pop(snake, t('battle.summoned'), palette.success, 20);
+    }
+  }
+
+  /** One unit reached by a spell: knockback, flying wand, numbers and conditions. */
+  private async playHit(h: Hit, delay: number): Promise<void> {
+    if (delay) await new Promise((r) => this.time.delayedCall(delay, r));
+    const u = this.unit(h.unitId);
+    if (h.wandTo) {
+      const tok = this.tokens.get(u.id)!;
+      void wandFlight(this, [tok.x, tok.y], this.tileCenter(h.wandTo[0], h.wandTo[1]));
+      void this.pop(u, t('battle.wandFlies'), palette.goldBright, 20);
+      const wand = tok.getData('wand') as Phaser.GameObjects.Image | undefined;
+      wand?.setVisible(false);
+    }
+    if (h.movedTo) {
+      await this.tweenTo(u.id, h.movedTo[0], h.movedTo[1], 220, 'Cubic.Out');
+      this.state = { ...this.state, units: this.state.units.map((v) => (v.id === u.id ? { ...v, x: h.movedTo![0], y: h.movedTo![1] } : v)) };
+    }
+    if (h.collidedWith) {
+      const other = this.unit(h.collidedWith);
+      this.flinch(h.collidedWith);
+      void this.pop(other, '−2', palette.critFailure);
+    }
+    const hp = h.revived ? h.healed : Math.max(0, Math.min(u.maxHp, u.hp - h.damage + h.healed));
+    this.updateToken({ ...u, hp, statuses: { ...u.statuses, ...Object.fromEntries(h.statuses.map((k) => [k, 1])) } });
+    if (h.revived) {
+      const tok = this.tokens.get(u.id)!;
+      this.tweens.add({ targets: tok, alpha: 1, scale: 1, duration: 300 });
+      await this.pop(u, t('battle.revived'), palette.success);
+      return;
+    }
+    if (h.damage) {
+      this.flinch(h.unitId);
+      void this.popBonuses(u, h.bonuses);
+      await this.pop(u, `−${h.damage}`, palette.critFailure);
+    } else if (h.bonuses.includes('steadfast')) {
+      await this.pop(u, t('bonus.steadfast'), palette.muted, 20);
+    }
+    if (h.healed) await this.pop(u, `+${h.healed}`, palette.success);
+    if (h.shield) await this.pop(u, `+${h.shield}`, palette.success);
+    for (const st of h.statuses) if (st !== 'disarmed') await this.pop(u, t(`status.${st}`), palette.goldBright, 20);
   }
 
   private showResult(): void {

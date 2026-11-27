@@ -17,6 +17,7 @@ describe('whole-run simulation', () => {
       winRate: `${Math.round((rs.filter((r) => r.status === 'won').length / rs.length) * 100)}%`,
       avgFloor: (rs.reduce((s, r) => s + r.floor, 0) / rs.length).toFixed(1),
       avgSpells: (rs.reduce((s, r) => s + r.spells, 0) / rs.length).toFixed(1),
+      avgParty: (rs.reduce((s, r) => s + r.party, 0) / rs.length).toFixed(1),
       longestBattle: Math.max(...rs.map((r) => r.longestBattle)),
     }));
     console.table(rows);

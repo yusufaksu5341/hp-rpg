@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 
-type Shape = 'bolt' | 'stream' | 'heal' | 'shield' | 'gust' | 'slash' | 'lightning' | 'flash';
+type Shape = 'bolt' | 'stream' | 'heal' | 'shield' | 'gust' | 'slash' | 'lightning' | 'flash' | 'pull' | 'self' | 'rock' | 'swarm' | 'fireworks';
 
 interface SpellFx {
   shape: Shape;
@@ -38,6 +38,25 @@ const FX: Record<string, SpellFx> = {
   lumos_maxima: { shape: 'flash', color: 0xffffff },
   crucio: { shape: 'lightning', color: 0xc040ff, spark: 0xff4080, burst: 18 },
   dolohov_curse: { shape: 'stream', color: 0x9a3aff, spark: 0xd090ff, burst: 26 },
+  accio: { shape: 'pull', color: 0xbfe0ff },
+  finite: { shape: 'heal', color: 0xffffff },
+  rennervate: { shape: 'heal', color: 0xffd76a },
+  wingardium: { shape: 'rock', color: 0x8a8070 },
+  silencio: { shape: 'bolt', color: 0x8a9ab0, spark: 0xd0d8e8, burst: 10 },
+  tarantallegra: { shape: 'swarm', color: 0xff9ad0 },
+  animagus: { shape: 'self', color: 0x2a2a2a },
+  metamorph: { shape: 'self', color: 0xff6ad5 },
+  vigilance: { shape: 'self', color: 0x6ab0ff },
+  riddikulus: { shape: 'bolt', color: 0xffe08a, spark: 0xffffff, burst: 18 },
+  sectumsempra: { shape: 'slash', color: 0xc01010, burst: 24 },
+  levicorpus: { shape: 'gust', color: 0xe8e0ff, burst: 8 },
+  bat_bogey: { shape: 'swarm', color: 0x3a2a3a },
+  whizbang: { shape: 'fireworks', color: 0xff6a2a, spark: 0x6aff9a },
+  protego_maxima: { shape: 'shield', color: 0xbfe8ff },
+  elf_magic: { shape: 'gust', color: 0xfff0a0, burst: 14 },
+  umbrella_jinx: { shape: 'bolt', color: 0xff8ac8, spark: 0xffd0e8, burst: 12 },
+  punch: { shape: 'slash', color: 0xe8dcc0, burst: 6 },
+  bite: { shape: 'slash', color: 0x9a1010, burst: 14 },
 };
 
 const PIXEL = 'fx-pixel';
@@ -79,6 +98,7 @@ export async function castFx(
   from: [number, number],
   to: [number, number],
   target?: Phaser.GameObjects.Container,
+  opts: { wandTo?: [number, number]; radius?: number } = {},
 ): Promise<void> {
   ensurePixel(scene);
   const fx = FX[spellId] ?? FX.strike!;
@@ -102,6 +122,53 @@ export async function castFx(
       await new Promise((r) => scene.time.delayedCall(550, r));
       p.stop();
       scene.time.delayedCall(800, () => p.destroy());
+      return;
+    }
+    case 'pull': {
+      // Ribbons run from the target back to the caster.
+      for (let i = 0; i < 3; i++) {
+        const arc = scene.add.ellipse(tx, ty + (i - 1) * 10, 30, 14).setStrokeStyle(2, fx.color, 0.9).setDepth(60);
+        void tween(scene, { targets: arc, x: fx0, y: fy0 + (i - 1) * 6, scaleX: 0.4, alpha: 0, duration: duration + i * 70 }).then(() => arc.destroy());
+      }
+      await new Promise((r) => scene.time.delayedCall(duration, r));
+      return;
+    }
+    case 'self': {
+      // A swirl of colour closes in around the caster.
+      const ring = scene.add.circle(fx0, fy0 + 10, 48).setStrokeStyle(4, fx.color, 0.9).setDepth(60);
+      await tween(scene, { targets: ring, radius: 8, alpha: 0.1, duration: 420, ease: 'Cubic.In' });
+      ring.destroy();
+      burst(scene, fx0, fy0, fx.color, 24, 120);
+      return;
+    }
+    case 'rock': {
+      const rock = scene.add.rectangle(tx, ty - 160, 22, 18, fx.color).setStrokeStyle(2, 0x000000).setDepth(62);
+      await tween(scene, { targets: rock, y: ty - 6, angle: 200, duration: 300, ease: 'Quad.In' });
+      rock.destroy();
+      burst(scene, tx, ty, fx.color, 18, 140);
+      scene.cameras.main.shake(120, 0.004);
+      return;
+    }
+    case 'swarm': {
+      // A cloud of little flapping things pours onto the target.
+      for (let i = 0; i < 8; i++) {
+        const b = scene.add.rectangle(fx0, fy0, 6, 4, fx.color).setDepth(61);
+        void tween(scene, {
+          targets: b, x: tx + Phaser.Math.Between(-22, 22), y: ty + Phaser.Math.Between(-26, 10),
+          angle: Phaser.Math.Between(-180, 180), duration: duration + i * 40, ease: 'Sine.InOut',
+        }).then(() => tween(scene, { targets: b, alpha: 0, duration: 200 }).then(() => b.destroy()));
+      }
+      await new Promise((r) => scene.time.delayedCall(duration + 200, r));
+      return;
+    }
+    case 'fireworks': {
+      const r = (opts.radius ?? 1) * 70;
+      for (let i = 0; i < 5; i++) {
+        const x = tx + Phaser.Math.Between(-r, r);
+        const y = ty + Phaser.Math.Between(-r, r / 2);
+        burst(scene, x, y, i % 2 ? fx.color : (fx.spark ?? fx.color), 16, 180);
+        await new Promise((res) => scene.time.delayedCall(90, res));
+      }
       return;
     }
     case 'shield': {
@@ -171,18 +238,24 @@ export async function castFx(
       head.destroy();
       trail.stop();
       scene.time.delayedCall(500, () => trail.destroy());
-      burst(scene, tx, ty, fx.spark ?? fx.color, fx.burst ?? 14);
-      if (fx.disarm && target) {
-        // The target's wand spins away and the target staggers back.
-        const wand = scene.add.image(tx, ty - 10, 'fx-wand').setDepth(62).setScale(2);
+      burst(scene, tx, ty, fx.spark ?? fx.color, (fx.burst ?? 14) * (opts.radius ? 2 : 1), opts.radius ? 260 : 160);
+      if (target) {
+        // The target staggers back from the hit.
         const dir = tx > fx0 ? 1 : -1;
-        void tween(scene, { targets: wand, x: tx + dir * 90, y: ty - 70, angle: 540 * dir, duration: 520, ease: 'Quad.Out' }).then(() =>
-          tween(scene, { targets: wand, y: ty + 20, alpha: 0, duration: 300 }).then(() => wand.destroy()),
-        );
-        await tween(scene, { targets: target, x: target.x + dir * 22, duration: 110, yoyo: true, ease: 'Quad.Out' });
+        await tween(scene, { targets: target, x: target.x + dir * (fx.disarm ? 22 : 8), duration: 110, yoyo: true, ease: 'Quad.Out' });
       }
     }
   }
+}
+
+/** Expelliarmus: the wand spins out of the target's hand and lands on its tile. */
+export async function wandFlight(scene: Phaser.Scene, from: [number, number], to: [number, number]): Promise<void> {
+  const wand = scene.add.image(from[0], from[1] - 10, 'fx-wand').setDepth(62).setScale(2.4);
+  const dir = to[0] >= from[0] ? 1 : -1;
+  const peak = Math.min(from[1], to[1]) - 90;
+  await tween(scene, { targets: wand, x: (from[0] + to[0]) / 2, y: peak, angle: 360 * dir, duration: 300, ease: 'Quad.Out' });
+  await tween(scene, { targets: wand, x: to[0], y: to[1] + 10, angle: 720 * dir, duration: 300, ease: 'Quad.In' });
+  wand.destroy();
 }
 
 /**

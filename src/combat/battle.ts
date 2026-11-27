@@ -1,140 +1,40 @@
-import { spell, type SpellDef } from '../content/spells';
-import { rollD20, type SkillCheckResult } from '../core/dice';
+import { spell, spellCost, type SpellDef } from '../content/spells';
+import { rollD20 } from '../core/dice';
 import type { Rng } from '../core/rng';
-import type { AbilityId, Look } from '../core/state';
+import {
+  alive,
+  applyEffect,
+  byId,
+  hasWand,
+  hurt,
+  isFree,
+  manhattan,
+  mapUnit,
+  nextToRubble,
+  stumble,
+  summonSnake,
+  unitAt,
+} from './effects';
+import type { AttackOutcome, BattleState, Bonus, CastOutcome, Hit, Side, TurnEvent, Unit, UnitSpec } from './types';
 
-export type Side = 'player' | 'enemy';
-
-export interface UnitSpec {
-  id: string;
-  name: string;
-  side: Side;
-  x: number;
-  y: number;
-  maxHp: number;
-  /** Starting HP if not full (the player's HP carries over between battles). */
-  hp?: number;
-  /** Armour class: what risky (gamble) attack spells have to beat. */
-  ac: number;
-  move: number;
-  /** Kept for content and descriptions; strikes no longer roll. */
-  attackBonus: number;
-  /** Dice notation for the basic strike, e.g. "1d8+2". Damage is the average, no roll. */
-  damage: string;
-  /** Basic strike reach in tiles (1 = melee). */
-  range: number;
-  spells?: string[];
-  /** Bonus to the d20 for risky attack spells. */
-  spellAttack?: number;
-  /** DC enemies must beat when resisting this unit's risky save spells. */
-  saveDc?: number;
-  /** Ability modifiers used when this unit resists a risky spell. */
-  saves?: Partial<Record<AbilityId, number>>;
-  /** Maximum willpower; spend it to empower spells. */
-  willpower?: number;
-  /** Flat bonuses from boons. enemyAttack lowers damage this unit takes from enemy strikes. */
-  mods?: { damage?: number; range?: number; cooldown?: number; enemyAttack?: number };
-  /** Damage multiplier per spell id, e.g. Inferi fear fire: { incendio: 2 }. */
-  weakTo?: Record<string, number>;
-  /** Only these spells really hurt; anything else does at most 1 damage (Dementors). */
-  onlyHurtBy?: string[];
-  /** Hurts every enemy within `range` at the start of that enemy's turn. */
-  aura?: { damage: number; range: number };
-  /** Full-body look; creatures without one use `icon`. */
-  look?: Look;
-  icon?: string;
-  /** Sprite size multiplier (half-giants are big, house-elves small). */
-  size?: number;
-}
-
-export interface Statuses {
-  stunned?: number;
-  disarmed?: number;
-  slowed?: number;
-  burning?: number;
-  /** Just shook off a stun or disarm: cannot be stunned or disarmed again for a while. */
-  steadfast?: number;
-  /** Temporary hit points that absorb damage first. */
-  shield?: number;
-}
-
-export interface Unit extends UnitSpec {
-  hp: number;
-  /** Willpower left to spend. */
-  wp: number;
-  moved: boolean;
-  cooldowns: Record<string, number>;
-  statuses: Statuses;
-}
-
-export interface BattleState {
-  width: number;
-  height: number;
-  blocked: [number, number][];
-  units: Unit[];
-  activeId: string;
-  /** Per side, the index in that side's roster to try next. */
-  cursor: Record<Side, number>;
-  round: number;
-  result: 'won' | 'lost' | null;
-  /** Things that happened automatically at turn start (burning, auras, stunned skips), for the UI. */
-  log: TurnEvent[];
-}
-
-export type TurnEvent =
-  | { type: 'burn'; unitId: string; damage: number; downed: boolean }
-  | { type: 'aura'; unitId: string; sourceId: string; damage: number; downed: boolean }
-  | { type: 'stunned'; unitId: string };
-
-/** Why a hit did more (or less) damage than usual, for popups. */
-export type Bonus = 'empowered' | 'exposed' | 'flank' | 'weak' | 'resisted' | 'collision' | 'steadfast';
-
-export interface AttackOutcome {
-  attackerId: string;
-  targetId: string;
-  damage: number;
-  bonuses: Bonus[];
-  downed: boolean;
-}
-
-export interface CastOutcome {
-  casterId: string;
-  targetId: string;
-  spellId: string;
-  /** Risky spells only: the d20 the caster (attack) or the target (save) rolled. */
-  check?: SkillCheckResult;
-  gamble: boolean;
-  landed: boolean;
-  damage: number;
-  healed: number;
-  shield: number;
-  status?: keyof Statuses | 'pushed';
-  pushedTo?: [number, number];
-  /** A unit the target was pushed into (both take collision damage). */
-  collidedWith?: string;
-  bonuses: Bonus[];
-  /** Willpower spent on this cast. */
-  empower: number;
-  /** The target was weak to this spell. */
-  weak: boolean;
-  downed: boolean;
-}
+export * from './types';
+export { alive, hasWand, manhattan, unitAt };
 
 export const EMPOWER_DAMAGE = 2;
 export const EMPOWER_HEAL = 3;
 export const FLANK_DAMAGE = 2;
-export const COLLISION_DAMAGE = 2;
 export const BURN_DAMAGE = 2;
+export const BLEED_DAMAGE = 3;
+export const SUNDER_DAMAGE = 2;
+/** A disarmed wizard punches. */
+export const PUNCH = '1d4';
+/** Padfoot's bite. */
+export const BITE = '2d6+2';
+export const ANIMAGUS_MOVE = 2;
 
-const manhattan = (ax: number, ay: number, bx: number, by: number) => Math.abs(ax - bx) + Math.abs(ay - by);
-
-export const alive = (u: Unit) => u.hp > 0;
+/** Summoned creatures fight but do not decide the battle. */
+const fighters = (s: BattleState, side: Side) => s.units.filter((u) => u.side === side && u.lifetime === undefined);
 const roster = (s: BattleState, side: Side) => s.units.filter((u) => u.side === side);
-const byId = (s: BattleState, id: string) => s.units.find((u) => u.id === id);
-
-function mapUnit(s: BattleState, id: string, fn: (u: Unit) => Unit): BattleState {
-  return { ...s, units: s.units.map((u) => (u.id === id ? fn(u) : u)) };
-}
 
 /** Average of a dice notation like "2d6+1" (damage is deterministic outside risky spells). */
 export function averageOf(notation: string): number {
@@ -156,7 +56,9 @@ export function createBattle(opts: { width: number; height: number; blocked: [nu
     ...u,
     hp: Math.min(u.maxHp, u.hp ?? u.maxHp),
     wp: u.willpower ?? 0,
-    moved: false,
+    moveLeft: u.move,
+    acted: false,
+    bonusUsed: false,
     cooldowns: {},
     statuses: {},
   }));
@@ -167,11 +69,13 @@ export function createBattle(opts: { width: number; height: number; blocked: [nu
     height: opts.height,
     blocked: opts.blocked.map(([x, y]) => [x, y]),
     units,
+    wands: [],
     activeId: first.id,
     cursor: { player: 1, enemy: 0 },
     round: 1,
     result: null,
     log: [],
+    spawned: 0,
   };
 }
 
@@ -181,16 +85,6 @@ export function currentUnit(s: BattleState): Unit {
   return u;
 }
 
-export function unitAt(s: BattleState, x: number, y: number): Unit | undefined {
-  return s.units.find((u) => alive(u) && u.x === x && u.y === y);
-}
-
-function isFree(s: BattleState, x: number, y: number): boolean {
-  if (x < 0 || y < 0 || x >= s.width || y >= s.height) return false;
-  if (s.blocked.some(([bx, by]) => bx === x && by === y)) return false;
-  return !unitAt(s, x, y);
-}
-
 function assertActive(s: BattleState, id: string): Unit {
   if (s.result) throw new Error('The battle is over');
   const u = currentUnit(s);
@@ -198,21 +92,34 @@ function assertActive(s: BattleState, id: string): Unit {
   return u;
 }
 
+/** Movement a unit gets at the start of its turn. */
 export function effectiveMove(u: Unit): number {
-  return u.statuses.slowed ? Math.min(1, u.move) : u.move;
+  if (u.statuses.bound || u.statuses.dancing) return 0;
+  const move = u.move + (u.statuses.animagus ? ANIMAGUS_MOVE : 0);
+  return u.statuses.slowed ? Math.min(1, move) : move;
 }
 
-/** Tiles the unit could walk to (breadth-first, 4-way, no passing through anyone), ignoring whether it already moved. */
-export function walkableTiles(s: BattleState, id: string): [number, number][] {
-  const u = byId(s, id);
-  if (!u || !alive(u)) return [];
-  const move = effectiveMove(u);
+/** Reach of a strike or spell, cut to 1 tile by blindness. */
+function reach(u: Unit, base: number): number {
+  return u.statuses.blinded ? Math.min(1, base) : base;
+}
+
+export function strikeRange(u: Unit): number {
+  return reach(u, u.statuses.disarmed || u.statuses.animagus ? 1 : u.range);
+}
+
+export function spellRange(u: Unit, def: SpellDef): number {
+  return def.target === 'self' ? 0 : reach(u, def.range + (u.mods?.range ?? 0));
+}
+
+/** Tiles the unit could walk to with `steps` (breadth-first, 4-way, no passing through anyone). */
+function tilesWithin(s: BattleState, u: Unit, steps: number): [number, number][] {
   const seen = new Set<string>([`${u.x},${u.y}`]);
   const queue: [number, number, number][] = [[u.x, u.y, 0]];
   const out: [number, number][] = [];
   while (queue.length) {
     const [x, y, d] = queue.shift()!;
-    if (d === move) continue;
+    if (d >= steps) continue;
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
       const nx = x + dx;
       const ny = y + dy;
@@ -226,13 +133,19 @@ export function walkableTiles(s: BattleState, id: string): [number, number][] {
   return out;
 }
 
+/** Tiles the unit could walk to on a fresh turn (for AI planning). */
+export function walkableTiles(s: BattleState, id: string): [number, number][] {
+  const u = byId(s, id);
+  return !u || !alive(u) ? [] : tilesWithin(s, u, effectiveMove(u));
+}
+
 /** Tiles the unit can still walk to this turn. */
 export function reachableTiles(s: BattleState, id: string): [number, number][] {
   const u = byId(s, id);
-  return !u || u.moved ? [] : walkableTiles(s, id);
+  return !u || !alive(u) ? [] : tilesWithin(s, u, u.moveLeft);
 }
 
-/** Shortest walking path from the unit to (x, y), excluding its own tile (for the walk animation). */
+/** Shortest walking path from the unit to (x, y), excluding its own tile. */
 export function pathTo(s: BattleState, id: string, x: number, y: number): [number, number][] {
   const u = byId(s, id);
   if (!u) return [];
@@ -263,26 +176,32 @@ export function pathTo(s: BattleState, id: string, x: number, y: number): [numbe
   return path;
 }
 
+/** Walk to a tile, spending movement; stepping over your own dropped wand picks it up. */
 export function moveUnit(s: BattleState, id: string, x: number, y: number): BattleState {
   const u = assertActive(s, id);
-  if (u.moved) throw new Error(`${id} already moved this turn`);
-  if (!reachableTiles(s, id).some(([rx, ry]) => rx === x && ry === y)) {
-    throw new Error(`${id} cannot reach ${x},${y}`);
+  if (!reachableTiles(s, id).some(([rx, ry]) => rx === x && ry === y)) throw new Error(`${id} cannot reach ${x},${y}`);
+  const path = pathTo(s, id, x, y);
+  let state = mapUnit(s, id, (v) => ({ ...v, x, y, moveLeft: v.moveLeft - path.length }));
+  const wand = s.wands.find((w) => w.owner === id && path.some(([px, py]) => px === w.x && py === w.y));
+  if (wand && u.statuses.disarmed) {
+    state = { ...state, wands: state.wands.filter((w) => w !== wand) };
+    state = mapUnit(state, id, (v) => ({ ...v, statuses: { ...v.statuses, disarmed: undefined } }));
   }
-  return mapUnit(s, id, (v) => ({ ...v, x, y, moved: true }));
+  return state;
+}
+
+/** Whether `viewer` may pick `target` out: enemies cannot see a hidden (disguised) unit. */
+export function targetable(viewer: Unit, target: Unit): boolean {
+  return viewer.side === target.side || !target.statuses.hidden;
 }
 
 export function canAttack(s: BattleState, attackerId: string, targetId: string): boolean {
   const a = byId(s, attackerId);
   const t = byId(s, targetId);
   return (
-    !!a && !!t && alive(a) && alive(t) && !a.statuses.disarmed && a.side !== t.side &&
-    manhattan(a.x, a.y, t.x, t.y) <= a.range
+    !!a && !!t && alive(a) && alive(t) && !a.acted && !a.statuses.frightened && a.side !== t.side && targetable(a, t) &&
+    manhattan(a.x, a.y, t.x, t.y) <= strikeRange(a)
   );
-}
-
-export function spellRange(u: Unit, def: SpellDef): number {
-  return def.range + (u.mods?.range ?? 0);
 }
 
 /** Why a spell cannot be cast right now, or null if it can. */
@@ -293,28 +212,31 @@ export function castProblem(s: BattleState, casterId: string, spellId: string, t
   if (!c.spells?.includes(spellId)) return `${casterId} does not know ${spellId}`;
   if ((c.cooldowns[spellId] ?? 0) > 0) return `${spellId} is on cooldown`;
   if (c.statuses.disarmed) return `${casterId} is disarmed`;
-  if (!t || !alive(t)) return 'no living target';
+  if (c.statuses.silenced) return `${casterId} is silenced`;
+  if (c.statuses.animagus) return `${casterId} is in animal form`;
   const def = spell(spellId);
-  const friendly = t.side === c.side;
-  if (def.target === 'enemy' && friendly) return 'target must be an enemy';
-  if (def.target === 'ally' && !friendly) return 'target must be an ally';
+  if (spellCost(def) === 'action' && (c.acted || c.statuses.frightened)) return 'no action left';
+  if (spellCost(def) === 'bonus' && (c.bonusUsed || c.statuses.slowed)) return 'no bonus action left';
+  if (!t) return 'no target';
+  if (def.target === 'self') return t.id === c.id ? null : 'only on yourself';
+  if (def.target === 'fallen') {
+    if (t.side !== c.side || alive(t) || t.lifetime !== undefined) return 'target must be a fallen ally';
+  } else {
+    if (!alive(t)) return 'no living target';
+    const friendly = t.side === c.side;
+    if (def.target === 'enemy' && friendly) return 'target must be an enemy';
+    if (def.target === 'ally' && !friendly) return 'target must be an ally';
+    if (!targetable(c, t)) return `${targetId} cannot be seen`;
+  }
   if (manhattan(c.x, c.y, t.x, t.y) > spellRange(c, def)) return `${targetId} is out of range`;
   return null;
 }
 
 function withResult(s: BattleState): BattleState {
   if (s.result) return s;
-  if (!roster(s, 'enemy').some(alive)) return { ...s, result: 'won' };
-  if (!roster(s, 'player').some(alive)) return { ...s, result: 'lost' };
+  if (!fighters(s, 'enemy').some(alive)) return { ...s, result: 'won' };
+  if (!fighters(s, 'player').some(alive)) return { ...s, result: 'lost' };
   return s;
-}
-
-/** Damage goes through the shield first. */
-function hurt(u: Unit, amount: number): Unit {
-  const shield = u.statuses.shield ?? 0;
-  const absorbed = Math.min(shield, amount);
-  const statuses = { ...u.statuses, shield: shield - absorbed || undefined };
-  return { ...u, hp: Math.max(0, u.hp - (amount - absorbed)), statuses };
 }
 
 /** Another unit of the attacker's side stands next to the target. */
@@ -325,9 +247,9 @@ function flanked(s: BattleState, attacker: Unit, target: Unit): boolean {
 }
 
 /**
- * Damage after every modifier: flanking, a stunned (exposed) target, weaknesses,
- * Dementor-style immunity and boons. Shared by the rules, the UI previews and
- * enemy intents so they always agree.
+ * Damage after every modifier: flanking, exposed (stunned) or stone targets,
+ * broken armour, weaknesses, Dementor-style immunity and boons. Shared by the
+ * rules, the UI previews and enemy intents so they always agree.
  */
 export function finalDamage(
   s: BattleState,
@@ -342,10 +264,18 @@ export function finalDamage(
     damage += FLANK_DAMAGE;
     bonuses.push('flank');
   }
+  if (target.statuses.sundered) {
+    damage += SUNDER_DAMAGE;
+    bonuses.push('sundered');
+  }
   if (!spellId && target.mods?.enemyAttack) damage = Math.max(1, damage + target.mods.enemyAttack);
   if (target.statuses.stunned) {
     damage = Math.round(damage * 1.5);
     bonuses.push('exposed');
+  }
+  if (target.statuses.petrified) {
+    damage = Math.ceil(damage / 2);
+    bonuses.push('stone');
   }
   const mult = spellId ? (target.weakTo?.[spellId] ?? 1) : 1;
   if (mult !== 1) {
@@ -359,14 +289,18 @@ export function finalDamage(
   return { damage: Math.max(0, damage), bonuses };
 }
 
-/** Damage a basic strike would do right now. */
+/** What a basic strike is right now: wand jinx, punch (disarmed) or bite (Padfoot). */
+export function strikeDice(u: Unit): string {
+  return u.statuses.animagus ? BITE : u.statuses.disarmed ? PUNCH : u.damage;
+}
+
 export function strikeDamage(s: BattleState, attackerId: string, targetId: string): { damage: number; bonuses: Bonus[] } {
   const a = byId(s, attackerId)!;
   const t = byId(s, targetId)!;
-  return finalDamage(s, a, t, averageOf(a.damage), null);
+  return finalDamage(s, a, t, averageOf(strikeDice(a)), null);
 }
 
-/** Basic strike: always lands for average damage plus bonuses. Ends the attacker's turn. */
+/** Basic strike: always lands for average damage plus bonuses. Uses the action. */
 export function attack(
   s: BattleState,
   _rng: Rng,
@@ -374,31 +308,66 @@ export function attack(
   targetId: string,
 ): { state: BattleState; outcome: AttackOutcome } {
   const a = assertActive(s, attackerId);
-  const t = byId(s, targetId);
-  if (!t || !alive(t)) throw new Error(`No living target ${targetId}`);
-  if (t.side === a.side) throw new Error('Cannot attack a unit on the same side');
-  if (a.statuses.disarmed) throw new Error(`${attackerId} is disarmed`);
-  if (manhattan(a.x, a.y, t.x, t.y) > a.range) throw new Error(`${targetId} is out of range`);
+  if (!canAttack(s, attackerId, targetId)) throw new Error(`${attackerId} cannot strike ${targetId}`);
   const { damage, bonuses } = strikeDamage(s, attackerId, targetId);
-  const after = withResult(mapUnit(s, targetId, (u) => hurt(u, damage)));
-  const outcome: AttackOutcome = { attackerId, targetId, damage, bonuses, downed: !alive(byId(after, targetId)!) };
-  return { state: after.result ? after : endTurn(after), outcome };
+  let state = mapUnit(s, targetId, (u) => hurt(u, damage));
+  state = mapUnit(state, attackerId, (u) => ({ ...u, acted: true, statuses: { ...u.statuses, hidden: undefined } }));
+  state = withResult(state);
+  const outcome: AttackOutcome = {
+    attackerId,
+    targetId,
+    damage,
+    bonuses,
+    downed: !alive(byId(state, targetId)!),
+    punch: !!a.statuses.disarmed && !a.statuses.animagus,
+  };
+  return { state, outcome };
 }
 
-/** Push `t` straight away from `from`; reports where it stops and what it hit. */
-function pushAway(s: BattleState, from: Unit, t: Unit, tiles: number): { to: [number, number]; blocked: boolean; into?: string } {
-  const dx = Math.sign(t.x - from.x);
-  const dy = dx === 0 ? Math.sign(t.y - from.y) : 0;
-  let [x, y] = [t.x, t.y];
-  for (let i = 0; i < tiles; i++) {
-    if (!isFree(s, x + dx, y + dy)) return { to: [x, y], blocked: true, into: unitAt(s, x + dx, y + dy)?.id };
-    x += dx;
-    y += dy;
-  }
-  return { to: [x, y], blocked: false };
+/** Everyone a spell aimed at `target` reaches: the target plus, for area spells, everyone nearby. */
+export function spellTargets(s: BattleState, caster: Unit, def: SpellDef, target: Unit): Unit[] {
+  if (!def.area) return [target];
+  return s.units.filter((u) => {
+    if (u.id === target.id) return true;
+    if (!alive(u) || manhattan(u.x, u.y, target.x, target.y) > def.area!) return false;
+    // Wards only shield friends; blasts hit whoever is standing there.
+    return def.kind === 'ward' ? u.side === caster.side : true;
+  });
 }
 
-/** What a spell would do right now, without rolling: for previews and AI plans. */
+function baseDamage(c: Unit, def: SpellDef, empower: number): number {
+  if (!def.damage) return 0;
+  return (def.gamble ? maximumOf(def.damage) : averageOf(def.damage)) + (c.mods?.damage ?? 0) + empower * EMPOWER_DAMAGE;
+}
+
+/** What a spell would do to each unit it reaches, without rolling: for previews and AI plans. */
+export function previewHits(s: BattleState, casterId: string, spellId: string, targetId: string, empower = 0): Hit[] {
+  const c = byId(s, casterId)!;
+  const t = byId(s, targetId)!;
+  const def = spell(spellId);
+  const rubble = def.effects?.find((e) => e.type === 'rubble');
+  return spellTargets(s, c, def, t).map((u) => {
+    const hit: Hit = { unitId: u.id, damage: 0, healed: 0, shield: 0, statuses: [], bonuses: [], downed: false };
+    if (def.damage) {
+      let base = baseDamage(c, def, empower);
+      if (rubble?.type === 'rubble' && nextToRubble(s, u)) {
+        base += rubble.damage;
+        hit.bonuses.push('rubble');
+      }
+      const r = finalDamage(s, c, u, base, spellId);
+      hit.damage = r.damage;
+      hit.bonuses.push(...r.bonuses);
+      if (def.effects?.some((e) => e.type === 'pierce')) hit.bonuses.push('pierce');
+    }
+    if (def.kind === 'heal') hit.healed = Math.min(averageOf(def.amount!) + empower * EMPOWER_HEAL, u.maxHp - u.hp);
+    if (def.kind === 'ward') hit.shield = Number(def.amount) + empower * EMPOWER_HEAL;
+    for (const e of def.effects ?? []) if (e.type === 'status') hit.statuses.push(e.status);
+    hit.downed = alive(u) && hit.damage >= u.hp;
+    return hit;
+  });
+}
+
+/** Single-number summary of a spell on its main target, for simple previews. */
 export function spellPreview(
   s: BattleState,
   casterId: string,
@@ -406,21 +375,17 @@ export function spellPreview(
   targetId: string,
   empower = 0,
 ): { damage: number; bonuses: Bonus[]; healed: number; shield: number; gamble: boolean } {
-  const c = byId(s, casterId)!;
-  const t = byId(s, targetId)!;
-  const def = spell(spellId);
-  const base = def.damage ? (def.gamble ? maximumOf(def.damage) : averageOf(def.damage)) + (c.mods?.damage ?? 0) : 0;
-  const hit = def.damage ? finalDamage(s, c, t, base + empower * EMPOWER_DAMAGE, spellId) : { damage: 0, bonuses: [] as Bonus[] };
-  const healed = def.kind === 'heal' ? Math.min(averageOf(def.amount!) + empower * EMPOWER_HEAL, t.maxHp - t.hp) : 0;
-  const shield = def.kind === 'ward' ? Number(def.amount) + empower * EMPOWER_HEAL : 0;
-  return { damage: hit.damage, bonuses: hit.bonuses, healed, shield, gamble: !!def.gamble };
+  const hits = previewHits(s, casterId, spellId, targetId, empower);
+  const main = hits.find((h) => h.unitId === targetId) ?? hits[0]!;
+  return { damage: main.damage, bonuses: main.bonuses, healed: main.healed, shield: main.shield, gamble: !!spell(spellId).gamble };
 }
 
 /**
  * Cast a known spell, optionally spending willpower to empower it. Ordinary
  * spells always land. Risky (gamble) spells roll a d20, against AC for attack
  * spells or the target's save for save spells, and land at full power or not
- * at all. Ends the caster's turn and starts the cooldown.
+ * at all. A target under Protego turns harmful spells back on the caster.
+ * Uses the action or bonus action and starts the cooldown; the turn goes on.
  */
 export function cast(
   s: BattleState,
@@ -434,31 +399,47 @@ export function cast(
   const problem = castProblem(s, casterId, spellId, targetId);
   if (problem) throw new Error(problem);
   const c = byId(s, casterId)!;
-  const t = byId(s, targetId)!;
   if (!Number.isInteger(empower) || empower < 0 || empower > c.wp) throw new Error(`Cannot spend ${empower} willpower`);
   const def = spell(spellId);
-  const preview = spellPreview(s, casterId, spellId, targetId, empower);
+  const harmful = def.target === 'enemy';
   const outcome: CastOutcome = {
     casterId,
     targetId,
     spellId,
     gamble: !!def.gamble,
     landed: true,
+    reflected: false,
+    hits: [],
+    empower,
     damage: 0,
     healed: 0,
     shield: 0,
-    bonuses: empower > 0 ? ['empowered'] : [],
-    empower,
-    weak: false,
     downed: false,
   };
-  let state = mapUnit(s, casterId, (u) => ({ ...u, wp: u.wp - empower }));
+  const cooldown = Math.max(1, def.cooldown + (c.mods?.cooldown ?? 0));
+  let state = mapUnit(s, casterId, (u) => ({
+    ...u,
+    wp: u.wp - empower,
+    acted: u.acted || spellCost(def) === 'action',
+    bonusUsed: u.bonusUsed || spellCost(def) === 'bonus',
+    cooldowns: { ...u.cooldowns, [spellId]: cooldown },
+    // Attacking gives a disguise away.
+    statuses: harmful ? { ...u.statuses, hidden: undefined } : u.statuses,
+  }));
+
+  let aim = byId(state, targetId)!;
+  if (harmful && aim.statuses.reflecting) {
+    // Protego: the spell bounces back and the shield charm is spent.
+    state = mapUnit(state, aim.id, (u) => ({ ...u, statuses: { ...u.statuses, reflecting: undefined } }));
+    outcome.reflected = true;
+    aim = byId(state, casterId)!;
+  }
 
   if (def.gamble) {
     const roll = rollD20(rng);
     const save = def.kind === 'save';
-    const modifier = save ? (t.saves?.[def.save!] ?? 0) : (c.spellAttack ?? 0);
-    const dc = save ? (c.saveDc ?? 12) : t.ac;
+    const modifier = save ? (aim.saves?.[def.save!] ?? 0) : (c.spellAttack ?? 0);
+    const dc = save ? (c.saveDc ?? 12) : aim.ac;
     const total = roll.kept + modifier;
     const beat = roll.kept === 20 || (roll.kept !== 1 && total >= dc);
     outcome.check = {
@@ -473,71 +454,67 @@ export function cast(
   }
 
   if (outcome.landed) {
-    if (def.kind === 'heal') {
-      outcome.healed = preview.healed;
-      state = mapUnit(state, targetId, (u) => ({ ...u, hp: u.hp + outcome.healed, statuses: { ...u.statuses, burning: undefined } }));
-    } else if (def.kind === 'ward') {
-      outcome.shield = preview.shield;
-      state = mapUnit(state, targetId, (u) => ({ ...u, statuses: { ...u.statuses, shield: (u.statuses.shield ?? 0) + outcome.shield } }));
-    } else {
-      outcome.damage = preview.damage;
-      outcome.bonuses.push(...preview.bonuses);
-      outcome.weak = preview.bonuses.includes('weak');
-      state = mapUnit(state, targetId, (u) => hurt(u, outcome.damage));
-      const st = def.status;
-      if (st && alive(byId(state, targetId)!)) {
-        outcome.status = st.id === 'shielded' ? 'shield' : st.id;
-        if (st.id === 'pushed') {
-          const push = pushAway(state, c, byId(state, targetId)!, st.turns);
-          outcome.pushedTo = push.to;
-          state = mapUnit(state, targetId, (u) => ({ ...u, x: push.to[0], y: push.to[1] }));
-          if (push.blocked) {
-            // Slammed into a wall, the edge of the field or another unit.
-            outcome.bonuses.push('collision');
-            outcome.damage += COLLISION_DAMAGE;
-            state = mapUnit(state, targetId, (u) => hurt(u, COLLISION_DAMAGE));
-            if (push.into) {
-              outcome.collidedWith = push.into;
-              state = mapUnit(state, push.into, (u) => hurt(u, COLLISION_DAMAGE));
-            }
-          }
-        } else if ((st.id === 'stunned' || st.id === 'disarmed') && byId(state, targetId)!.statuses.steadfast) {
-          // Too soon after the last stun or disarm: it slides off.
-          outcome.status = undefined;
-          outcome.bonuses.push('steadfast');
-        } else if (st.id !== 'shielded') {
-          const key = st.id;
-          state = mapUnit(state, targetId, (u) => ({
-            ...u,
-            statuses: { ...u.statuses, [key]: Math.max(u.statuses[key] ?? 0, st.turns) },
-          }));
-        }
+    const caster = byId(state, casterId)!;
+    const pierce = !!def.effects?.some((e) => e.type === 'pierce');
+    for (const preview of previewHits(state, casterId, spellId, aim.id, empower)) {
+      const hit: Hit = { ...preview, statuses: [], bonuses: [...preview.bonuses], downed: false };
+      if (outcome.reflected) hit.bonuses.push('reflected');
+      if (hit.damage) state = mapUnit(state, hit.unitId, (u) => hurt(u, hit.damage, pierce));
+      if (hit.healed) state = mapUnit(state, hit.unitId, (u) => ({ ...u, hp: u.hp + hit.healed }));
+      if (hit.shield) {
+        state = mapUnit(state, hit.unitId, (u) => ({ ...u, statuses: { ...u.statuses, shield: (u.statuses.shield ?? 0) + hit.shield } }));
       }
+      for (const e of def.effects ?? []) {
+        if (e.type !== 'summon') state = applyEffect({ state, caster, rng, hit }, e);
+      }
+      hit.downed = !alive(byId(state, hit.unitId)!) && !hit.revived;
+      outcome.hits.push(hit);
+    }
+    const summon = def.effects?.find((e) => e.type === 'summon');
+    if (summon?.type === 'summon') {
+      const r = summonSnake(state, caster, aim, summon.turns, 'Snake');
+      state = r.state;
+      outcome.summoned = r.id;
     }
   }
 
-  outcome.downed = !alive(byId(state, targetId)!);
-  const cooldown = Math.max(1, def.cooldown + (c.mods?.cooldown ?? 0));
-  state = mapUnit(state, casterId, (u) => ({ ...u, cooldowns: { ...u.cooldowns, [spellId]: cooldown } }));
-  state = withResult(state);
-  return { state: state.result ? state : endTurn(state), outcome };
+  outcome.damage = outcome.hits.reduce((n, h) => n + h.damage, 0);
+  outcome.healed = outcome.hits.reduce((n, h) => n + h.healed, 0);
+  outcome.shield = outcome.hits.reduce((n, h) => n + h.shield, 0);
+  outcome.downed = outcome.hits.some((h) => h.downed);
+  return { state: withResult(state), outcome };
 }
 
-/** Statuses that last "until the end of your next turn" tick down here. */
+/** Anything left to do this turn? Lets the UI end turns on its own. */
+export function canStillAct(s: BattleState, id: string): boolean {
+  const u = byId(s, id);
+  if (!u || !alive(u) || s.result) return false;
+  if (u.moveLeft > 0 && reachableTiles(s, id).length > 0) return true;
+  if (s.units.some((v) => canAttack(s, id, v.id))) return true;
+  return (u.spells ?? []).some((sp) => s.units.some((v) => castProblem(s, id, sp, v.id) === null));
+}
+
+/** Conditions that hamper the unit's own turn wear off when that turn ends. */
+const END_OF_TURN: (keyof Unit['statuses'])[] = [
+  'slowed', 'bound', 'frightened', 'blinded', 'silenced', 'sundered', 'dancing', 'hidden', 'animagus', 'steadfast',
+];
+
 function endOfTurn(u: Unit): Unit {
-  const dec = (n?: number) => (n && n > 1 ? n - 1 : undefined);
-  // Coming out of a disarm makes you steadfast for your next two turns.
-  const freed = u.statuses.disarmed === 1;
-  const steadfast = freed ? 2 : dec(u.statuses.steadfast);
-  return { ...u, statuses: { ...u.statuses, disarmed: dec(u.statuses.disarmed), slowed: dec(u.statuses.slowed), steadfast } };
+  const statuses = { ...u.statuses };
+  for (const k of END_OF_TURN) {
+    const n = statuses[k];
+    statuses[k] = n && n > 1 ? n - 1 : undefined;
+  }
+  return { ...u, statuses };
 }
 
 /**
  * Pass to the other side's next living unit (or stay on this side if the other
  * has none). At the start of a unit's turn: willpower recovers by 1, cooldowns
- * tick, burning and auras hurt, and a stunned unit loses the turn.
+ * tick, movement and actions refresh, fire, bleeding and auras hurt, a lost wand
+ * may fly back, dancers stumble, summons fade, and stunned or stone units lose the turn.
  */
-export function endTurn(s: BattleState): BattleState {
+export function endTurn(s: BattleState, rng?: Rng): BattleState {
   if (s.result) throw new Error('The battle is over');
   let state = mapUnit({ ...s, log: [] }, s.activeId, endOfTurn);
   const log: TurnEvent[] = [];
@@ -547,11 +524,13 @@ export function endTurn(s: BattleState): BattleState {
     const cooldowns = Object.fromEntries(
       Object.entries(u.cooldowns).map(([k, v]) => [k, Math.max(0, v - 1)]).filter(([, v]) => (v as number) > 0),
     );
-    u = { ...u, cooldowns, wp: Math.min(u.willpower ?? 0, u.wp + 1) };
-    if (u.statuses.burning) {
-      u = hurt(u, BURN_DAMAGE);
-      u = { ...u, statuses: { ...u.statuses, burning: u.statuses.burning! > 1 ? u.statuses.burning! - 1 : undefined } };
-      log.push({ type: 'burn', unitId: u.id, damage: BURN_DAMAGE, downed: !alive(u) });
+    u = { ...u, cooldowns, wp: Math.min(u.willpower ?? 0, u.wp + 1), acted: false, bonusUsed: false };
+    u = { ...u, statuses: { ...u.statuses, reflecting: undefined } };
+    for (const [key, dmg, type] of [['burning', BURN_DAMAGE, 'burn'], ['bleeding', BLEED_DAMAGE, 'bleed']] as const) {
+      if (!u.statuses[key]) continue;
+      u = hurt(u, dmg);
+      u = { ...u, statuses: { ...u.statuses, [key]: u.statuses[key]! > 1 ? u.statuses[key]! - 1 : undefined } };
+      log.push({ type, unitId: u.id, damage: dmg, downed: !alive(u) });
     }
     for (const src of state.units) {
       if (!src.aura || !alive(src) || src.side === u.side || !alive(u)) continue;
@@ -559,16 +538,45 @@ export function endTurn(s: BattleState): BattleState {
       u = hurt(u, src.aura.damage);
       log.push({ type: 'aura', unitId: u.id, sourceId: src.id, damage: src.aura.damage, downed: !alive(u) });
     }
-    const stunned = alive(u) && !!u.statuses.stunned;
-    if (stunned) {
-      const still = u.statuses.stunned! > 1 ? u.statuses.stunned! - 1 : undefined;
-      // Losing a turn to a stun makes you steadfast once it wears off.
-      u = { ...u, statuses: { ...u.statuses, stunned: still, steadfast: still ? u.statuses.steadfast : 2 } };
+    if (u.statuses.disarmed) {
+      const left = u.statuses.disarmed - 1;
+      if (left <= 0) {
+        // The wand flies back to its owner's hand.
+        state = { ...state, wands: state.wands.filter((w) => w.owner !== u.id) };
+        u = { ...u, statuses: { ...u.statuses, disarmed: undefined, steadfast: 2 } };
+        log.push({ type: 'wandBack', unitId: u.id });
+      } else {
+        u = { ...u, statuses: { ...u.statuses, disarmed: left } };
+      }
+    }
+    if (u.lifetime !== undefined) {
+      const lifetime = u.lifetime - 1;
+      u = { ...u, lifetime };
+      if (lifetime <= 0 && alive(u)) {
+        u = { ...u, hp: 0 };
+        log.push({ type: 'vanish', unitId: u.id });
+      }
+    }
+    u = { ...u, moveLeft: effectiveMove(u) };
+    if (alive(u) && u.statuses.dancing && rng) {
+      const path = stumble(mapUnit(state, u.id, () => u), u, rng);
+      if (path.length) {
+        const [x, y] = path[path.length - 1]!;
+        u = { ...u, x, y };
+        log.push({ type: 'dance', unitId: u.id, path });
+      }
+    }
+    const locked = alive(u) && (!!u.statuses.stunned || !!u.statuses.petrified);
+    if (locked) {
+      const key = u.statuses.stunned ? 'stunned' : 'petrified';
+      const still = u.statuses[key]! > 1 ? u.statuses[key]! - 1 : undefined;
+      // Losing a turn makes you steadfast once it wears off.
+      u = { ...u, statuses: { ...u.statuses, [key]: still, steadfast: still ? u.statuses.steadfast : 2 } };
       log.push({ type: 'stunned', unitId: u.id });
     }
     state = withResult(mapUnit(state, u.id, () => u));
     if (state.result) return { ...state, log };
-    if (alive(u) && !stunned) return { ...state, log };
+    if (alive(u) && !locked) return { ...state, log };
   }
   throw new Error('No unit could take a turn');
 }
@@ -592,13 +600,11 @@ function advance(s: BattleState): BattleState {
     }
   }
   if (!next) throw new Error('No living unit to act');
-  return {
-    ...s,
-    round,
-    activeId: next.id,
-    cursor: { ...s.cursor, [nextSide]: cursor % list.length },
-    units: s.units.map((u) => (u.id === next.id ? { ...u, moved: false } : u)),
-  };
+  return { ...s, round, activeId: next.id, cursor: { ...s.cursor, [nextSide]: cursor % list.length } };
 }
 
-export { manhattan };
+/** The tile of a unit's dropped wand, if it lost one. */
+export function wandOf(s: BattleState, id: string): [number, number] | undefined {
+  const w = s.wands.find((v) => v.owner === id);
+  return w ? [w.x, w.y] : undefined;
+}

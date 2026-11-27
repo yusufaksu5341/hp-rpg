@@ -6,7 +6,7 @@ export const ICONS = [
   'node-battle', 'node-elite', 'node-boss', 'node-event', 'node-rest', 'node-treasure', 'node-shop',
   'spell-stun', 'spell-fire', 'spell-ice', 'spell-swirl', 'spell-unlock', 'spell-feather', 'spell-ghost', 'spell-blast',
   'spell-heal', 'spell-shield', 'spell-break', 'spell-push', 'spell-light', 'spell-spark', 'spell-sparkles', 'spell-water',
-  'spell-potion', 'spell-staff', 'spell-skull', 'spell-snake', 'spell-vine', 'boon', 'hp',
+  'spell-potion', 'spell-staff', 'spell-skull', 'spell-snake', 'spell-vine', 'spell-bat', 'spell-firework', 'boon', 'hp',
   'foe-spider', 'foe-wolf', 'foe-zombie', 'foe-hood', 'foe-mask', 'map-steps', 'prophet', 'owl', 'obs-stones', 'obs-tree', 'obs-deadwood', 'obs-tomb',
 ] as const;
 

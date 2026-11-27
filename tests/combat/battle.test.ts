@@ -56,10 +56,12 @@ describe('movement', () => {
     expect(tiles).not.toContain('3,0'); // would need 5 steps around the block
   });
 
-  it('moves a unit once per turn', () => {
+  it('spends movement a tile at a time and lets a turn split it', () => {
+    const hero0 = battle().units.find((u) => u.id === 'hero')!;
     let s = moveUnit(battle(), 'hero', 0, 1);
-    expect(s.units.find((u) => u.id === 'hero')).toMatchObject({ x: 0, y: 1, moved: true });
-    expect(() => moveUnit(s, 'hero', 0, 0)).toThrow(/already moved/);
+    expect(s.units.find((u) => u.id === 'hero')).toMatchObject({ x: 0, y: 1, moveLeft: hero0.move - 1 });
+    s = moveUnit(s, 'hero', 0, 0);
+    expect(s.units.find((u) => u.id === 'hero')!.moveLeft).toBe(hero0.move - 2);
   });
 
   it('rejects occupied, out-of-bounds and out-of-range tiles', () => {
@@ -84,8 +86,8 @@ describe('strikes', () => {
 
   it('rejects targets out of range or on the same side', () => {
     const s = battle([hero, ally, { ...thug, x: 7, y: 5 }]);
-    expect(() => attack(s, new Rng(1), 'hero', 'thug')).toThrow(/range/);
-    expect(() => attack(battle(), new Rng(1), 'hero', 'ally')).toThrow(/same side/);
+    expect(() => attack(s, new Rng(1), 'hero', 'thug')).toThrow(/cannot strike/);
+    expect(() => attack(battle(), new Rng(1), 'hero', 'ally')).toThrow(/cannot strike/);
   });
 
   it('ends the battle exactly once when the last enemy falls', () => {

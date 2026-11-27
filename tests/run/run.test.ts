@@ -32,8 +32,7 @@ describe('startRun', () => {
 
   it('applies the half-giant max-health boon', () => {
     const giant = startRun({ name: 'X', race: 'half_giant', look: DEFAULT_LOOK, seed: 1, now: 0 });
-    // base 22 + con 16 (+3)*2 + giant blood 4
-    expect(giant.maxHp).toBe(22 + 6 + 4);
+    expect(giant.maxHp).toBe(19 + 6 + 4); // base 19 + con 16 (+3)*2 + giant blood 4
   });
 });
 

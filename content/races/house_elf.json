@@ -26,9 +26,9 @@
   },
   "originEvent": "origin_house_elf",
   "startingSpells": [
-    "aguamenti",
-    "depulso",
-    "impedimenta"
+    "elf_magic",
+    "impedimenta",
+    "aguamenti"
   ],
   "innateBoon": "elf_magic",
   "baseHp": 22,

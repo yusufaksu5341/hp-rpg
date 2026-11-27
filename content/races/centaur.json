@@ -26,7 +26,8 @@
   },
   "originEvent": "origin_centaur",
   "startingSpells": [
-    "herbivicus"
+    "herbivicus",
+    "lumos_maxima"
   ],
   "innateBoon": "star_reader",
   "baseHp": 25,

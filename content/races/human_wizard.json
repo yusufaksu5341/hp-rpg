@@ -26,10 +26,12 @@
   },
   "originEvent": "origin_human_wizard",
   "startingSpells": [
-    "stupefy"
+    "stupefy",
+    "expelliarmus",
+    "protego"
   ],
   "innateBoon": "wand_training",
-  "baseHp": 20,
+  "baseHp": 21,
   "galleons": 15,
   "look": {
     "bodies": [

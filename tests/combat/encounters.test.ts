@@ -11,7 +11,7 @@ describe('encounters', () => {
     // int 15 (+2), dex 12 (+1), level 1 (prof +2), innate wand training +1 spell attack
     const s = { ...human(), hp: 9 };
     expect(playerUnit(s, 1, 2)).toMatchObject({
-      hp: 9, ac: 12, move: 3, attackBonus: 4, damage: '1d8+2', range: 4, spellAttack: 5, saveDc: 12, spells: ['stupefy'],
+      hp: 9, ac: 12, move: 3, attackBonus: 4, damage: '1d8+2', range: 4, spellAttack: 5, saveDc: 12, spells: ['stupefy', 'expelliarmus', 'protego'],
     });
     const booted = addBoon(addBoon(s, 'seven_league_boots'), 'dragonhide_coat');
     expect(playerUnit(booted, 0, 0)).toMatchObject({ move: 4, ac: 13 });
