@@ -9,6 +9,10 @@ export interface EventDef {
   weight: number;
   /** Restrict to these races; omitted means everyone. */
   races?: RaceId[];
+  /** Flags that must be set earlier in the run (path-based events). */
+  requires?: string[];
+  /** Flags that must not be set. */
+  excludes?: string[];
 }
 
 export const EVENTS: EventDef[] = rawEvents as EventDef[];
@@ -21,7 +25,9 @@ export function chooseEvent(state: GameState, rng: Rng, row: number): EventDef |
     (e) =>
       row >= e.minRow &&
       !state.flags[seenFlag(e.id)] &&
-      (!e.races || e.races.includes(state.player.race)),
+      (!e.races || e.races.includes(state.player.race)) &&
+      (e.requires ?? []).every((f) => !!state.flags[f]) &&
+      !(e.excludes ?? []).some((f) => !!state.flags[f]),
   );
   if (options.length === 0) return null;
   let roll = rng.int(1, options.reduce((s, e) => s + e.weight, 0));

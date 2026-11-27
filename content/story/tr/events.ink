@@ -11,6 +11,8 @@ EXTERNAL has_spell(id)
 EXTERNAL galleons()
 EXTERNAL recruit(id)
 EXTERNAL party_full()
+EXTERNAL has_companion(id)
+EXTERNAL has_flag(id)
 
 VAR race = ""
 VAR player_name = ""
@@ -241,20 +243,20 @@ Yaşlı bir cadı yoldan geçen herkese yahni pişiriyor. Soru sormuyor.
 
 === travelling_duelist ===
 # bg:map
-Gümüş maskeli bir düellocu yolu kesiyor. Büyücü düelloları artık yasak, galiba mesele de bu.
-Düellocu: Tek bir raunt. Kazanırsan sana bir şey öğretirim.
+Slytherin yeşili giymiş genç bir büyücü asasını çevirerek yolu kesiyor. Büyücü düelloları artık yasak, galiba mesele de bu.
+Rosier: Evan Rosier. Adımı duymuşsundur. Tek bir raunt. Kazanırsan sana bir şey öğretirim.
 * [Düelloyu kabul et]
     İkiniz de eğiliyorsunuz. İkiniz de içten değilsiniz. # battle:duelist:travelling_duelist.after_duel
     -> DONE
 * [Reddet]
-    Düellocu: Yazık.
+    Rosier: Yazık. Karanlık Lord senden çok hayal kırıklığına uğrayacak.
 - -> END
 = after_duel
 { battle_result == "won":
-    Düellocu: Adil. O zaman asa elimi izle.
+    Rosier: Adil. O zaman asa elimi izle.
     ~ learn_spell("random")
 - else:
-    Düellocu eğiliyor, zahmeti için kesenden on Galleon alıyor ve ıslık çalarak uzaklaşıyor.
+    Rosier eğiliyor, zahmeti için kesenden on Galleon alıyor ve ıslık çalarak uzaklaşıyor.
     ~ gain("galleons", -10)
 }
 -> END
@@ -378,87 +380,212 @@ Bir asa ustasının arabasının tekerleği çamura gömülmüş. İçerideki ya
 
 // ───────────────────────────────────────────── Yoldaşlar ──
 
-=== tamsin_crossroads ===
+=== sirius_motorbike ===
 # bg:map
-Bol yamalı paltolu genç bir cadı bir kilometre taşına oturmuş, elma yiyip yolu izliyor.
-Tamsin: Tamsin Reed. İnsanları kuzeye götürür, çoğunu geri getiririm. Buna ihtiyacın olacak gibi görünüyor.
-* {not party_full() && galleons() >= 20} [Onu tut (20 Galleon)]
-    ~ gain("galleons", -20)
-    ~ recruit("tamsin")
-    Tamsin: Seninle iş yapmak güzel. Ortalık gürültülenince arkamda dur.
-* {not party_full()} [Onu bedavaya gelmeye ikna et #check:persuasion:13]
-    ~ temp r = check("persuasion", 13)
+Tepede bir kükreme. Kocaman siyah bir motosiklet bulutların arasından düşüyor, öksürüyor ve bir çalılığa gömülüyor.
+Uzun siyah saçlı genç bir adam alıçların arasından gülerek çıkıyor.
+Sirius: Sirius Black. McGonagall'a söyleme. Reparo'dan anlar mısın?
+* {not party_full()} [Motosikleti onun için tamir et #check:charms:12]
+    ~ temp r = check("charms", 12)
     { r >= 1:
-        Tamsin: Ya dürüstsün ya da yalanda çok iyisin. Peki. Zaten kuzeye gidiyordum.
-        ~ recruit("tamsin")
+        Motor yeniden mırlamaya başlıyor. Sirius sevinçle bağırıyor.
+        Sirius: Harika. O zaman kuzeye benimle geliyorsun. Birinin beni beladan uzak tutması lazım.
     - else:
-        Tamsin: İyi denemeydi. Altının olunca gel.
-        Cevap veremeden gitmiş oluyor.
+        Far yere düşüyor. Sirius o kadar gülüyor ki oturmak zorunda kalıyor.
+        Sirius: Peki, yürürüz. En azından ilginç birisin.
+        ~ gain("hp", -2)
     }
-* {party_full()} [Ona kuzeye en güvenli yolu sor]
-    Asasıyla toprağa sana bir harita çiziyor ve paranı almıyor.
-    ~ gain("hp", 5)
-* [Yalnız devam et]
+    ~ recruit("sirius")
+* {not party_full() && galleons() >= 10} [O kendisi tamir ederken ona bir kaymakbirası ısmarla (10 Galleon)]
+    ~ gain("galleons", -10)
+    Sirius: Zevk sahibi biri. James seni severdi. Sana katılsam olur mu?
+    ~ recruit("sirius")
+* {party_full()} [Ona yardım et ve el sallayarak uğurla]
+    Kükreyerek uzaklaşmadan önce heybeden sana bir kese fırlatıyor.
+    ~ gain("galleons", 20)
+* [Onu çalılıkta bırak]
 - -> END
 
-=== chained_elf ===
+=== dobby_carriage ===
 # bg:event
-Terk edilmiş bir Yakalayıcı arabası, bir tekerleği hendekte. Dingile çay havlusu giymiş bir ev cini zincirlenmiş, kıpırdamadan seni izliyor.
-Yirmi adım ötede iki Yakalayıcı bir ateşin başında tartışıyor.
-* [Zincirleri sessizce kır #check:charms:13]
-    ~ temp r = check("charms", 13)
+Kapısında gümüş bir M harfi olan siyah bir araba yolda durmuş. Beyaz sarısı saçlı uzun boylu bir adam bir ev cinini bastonla dövüyor.
+Lucius: Beceriksiz yaratık. Bunun için ellerini ütüleyeceksin.
+Arabacı yerinde iki maskeli muhafız oturuyor, asaları ellerinde, canları sıkkın.
+* [Malfoy'u bir çorap düşürmeye kandır #check:deception:14]
+    ~ temp r = check("deception", 14)
     { r >= 1:
-        Halkalar yumuşayıp ses çıkarmadan düşüyor.
+        Ona çarpıyor, özür diliyor ve pelerininin kıvrımlarına eski bir çorap sıkıştırıyorsun. Tiksinerek fırlatıp atıyor ve cin onu yakalıyor.
         -> freed
     - else:
-        Zincir kırbaç gibi şaklayarak kırılıyor. Yakalayıcılar dönüyor. # battle:road_ambush:chained_elf.after_fight
+        Lucius: Beni aptal mı sanıyorsun?
+        Muhafızlara işaret ediyor. # battle:death_eater_patrol:dobby_carriage.after_fight
         -> DONE
     }
-* [Yakalayıcılarla dövüş]
-    Asan çoktan havada, ateşin ışığına çıkıyorsun. # battle:road_ambush:chained_elf.after_fight
+* [Muhafızlara saldır]
+    Asan havada, yola çıkıyorsun. # battle:death_eater_patrol:dobby_carriage.after_fight
     -> DONE
-* [Arabayı geride bırak]
-    Cin arkandan seslenmiyor. Bu daha kötü.
+* [Başını çevir]
+    Baston arkanda uzun süre kalkıp iniyor.
     -> END
 = after_fight
 { battle_result == "won":
+    Malfoy cinsiz yola devam ediyor, tehditler savurarak. Cin yere düşmüş bir eldiveni alıp hazine gibi tutuyor.
     -> freed
 - else:
-    Kaçıp kurtuluyorsun. Araba da cin de olduğu yerde kalıyor.
+    Araba yoluna devam ediyor. Cin pencereden sana bakıyor.
     -> END
 }
 = freed
 { party_full():
-    Pip: Pip özgür! Pip'in verecek bir şeyi yok, bundan başka. Pip bunu arabada buldu.
+    Dobby: Dobby özgür! Dobby'nin verecek bir şeyi yok, Efendi'nin paltosunda bulduğu bundan başka.
     ~ boon("random")
 - else:
-    Pip: Pip özgür. Pip artık senin gittiğin yere gider, Pip'i istersen.
-    ~ recruit("pip")
+    Dobby: Dobby özgür! Dobby iyi kalpli cadı ya da büyücüyle nereye giderse gider!
+    ~ recruit("dobby")
 }
 -> END
 
-=== lost_giant ===
+=== hagrid_forest ===
 # bg:rest
-Sis tepelerden aşağı inmiş. İçinde çok büyük bir şey oturmuş, sessizce ağlıyor.
-{ race == "half_giant":
-    Ayak seslerini duyup kabile dilinde bir şey söylüyor. Her kelimesini anlıyorsun.
-}
-Brann: Kayboldu. Kabile yukarı gitti. Brann aşağı geldi. Aç.
-* {not party_full()} [Yiyeceğini onunla paylaş]
-    Neyin varsa iki lokmada yiyor, sonra sana dünyanın en önemli insanıymışsın gibi bakıyor.
-    ~ gain("hp", -4)
-    ~ recruit("brann")
-* {not party_full()} [Seninle gelmeye ikna et #check:persuasion:12]
-    ~ temp r = check("persuasion", 12)
-    { r >= 1 or race == "half_giant":
-        Brann: Sen kuzeye mi? Brann kuzeye.
-        ~ recruit("brann")
+Karanlık bir ormanın kenarında köstebek derisi paltolu kocaman bir adam çalıların arasında dolaşıp yumuşak bir sesle sesleniyor.
+Hagrid: Gel kızım. Haydi. Ah, merhaba. Bir thestral görmedin, değil mi? Siyah, sıska, kanatlı? Ürktü de.
+* {not party_full()} [Aramasına yardım et #check:creatures:12]
+    ~ temp r = check("creatures", 12)
+    { r >= 1:
+        Onu bir açıklıkta, pek yakından bakmak istemeyeceğin bir şey yerken buluyorsun. Hagrid çok seviniyor.
     - else:
-        Brann: Hayır. Brann kabileyi bekler.
-        Çok nazikçe sana sırtını dönüyor.
+        Onu üstüne yürüyerek buluyorsun. Acıyor. Hagrid yine de çok seviniyor.
+        ~ gain("hp", -3)
     }
-* {party_full()} [Onu dağlara doğru yönlendir]
-    Seni yerden kaldırarak teşekkür ediyor, bu biraz acıtıyor.
+    Hagrid: Dumbledore kuzey yoluna göz kulak olmamı istedi. Bu arada sana da göz kulak olurum herhalde.
+    ~ recruit("hagrid")
+* {not party_full()} [Yiyeceğini paylaş ve gelmesini iste]
+    Hagrid: Kaya kek mi? Sağ ol. Peki, bir süre seninle yürürüm.
+    ~ gain("hp", -3)
+    ~ recruit("hagrid")
+* {party_full()} [Ona yardım et ve devam et]
+    Sana "bir barda bulduğu" bir ejderha yumurtası veriyor. Geri veriyorsun. Onun yerine kaya keklerinden veriyor.
     ~ gain("max_hp", 3)
-* [Onu sisin içinde bırak]
+* [Yürümeye devam et]
 - -> END
+
+// ───────────────────────────────────────────── Kanon anlar ──
+
+=== marauders_broomsticks ===
+# bg:rest
+Üç Süpürge sıcak ve gürültülü. Köşedeki bölmede Gryffindor atkılı dört çocuk yıpranmış bir parşömenin üstünde fısıldaşıyor.
+{ has_companion("sirius"):
+    Sirius el sallayıp seni çağırıyor ve arkadaşlarının yanına kayıyor. James Potter gözlüklerinin üstünden sana sırıtıyor.
+- else:
+    Biri, dağınık siyah saçlı ve yuvarlak gözlüklü bir çocuk, göz göze geliyor ve göz kırpıyor.
+}
+James: Bir gözcüye ihtiyacımız var. Rosmerta, Filch'in birasına ne girdiğini görmemeli.
+* [Şakaya yardım et #check:sleight_of_hand:12]
+    ~ temp r = check("sleight_of_hand", 12)
+    { r >= 1:
+        Filch'in kulakları mor renge dönüp şarkı söylemeye başlıyor. Bütün bar alkışlıyor. James sana kazançtan bir kese sıkıştırıyor.
+        ~ gain("galleons", 20)
+    - else:
+        Birayı Filch'in kucağına döküyorsun. Akşamı bir mahzende saklanarak geçiriyorsun.
+        ~ gain("hp", -3)
+    }
+* [Sadece bir kaymakbirası iç (3 Galleon)]
+    ~ gain("galleons", -3)
+    Sıcak, tatlı ve tam da ihtiyacın olan şey.
+    ~ gain("hp", 6)
+- -> END
+
+=== order_moody ===
+# bg:event
+Yüzü yara izleriyle dolu, tahta bacaklı bir adam gölgelerden çıkıyor. Asası çoktan kalbine doğrultulmuş.
+Moody: Alastor Moody. Dumbledore sana güvenilebileceğini söylüyor. Ben kanıtla diyorum. Bu yolda görmemen gereken ne gördün?
+* [Ona dürüstçe cevap ver #check:insight:13]
+    ~ temp r = check("insight", 13)
+    { r >= 1:
+        Ona her şeyi anlatıyorsun ve yeninde sakladığı ikinci asayı fark ediyorsun. Neredeyse gülümsüyor.
+        Moody: Güzel. Daimi tetikte ol. Zümrüdüanka Yoldaşlığı'na hoş geldin.
+        ~ boon("constant_vigilance")
+    - else:
+        İkinci asayı kaçırıyorsun. Cümleni bitirmeden seni lanetliyor.
+        Moody: Birinci ders. Yine de içeridesin. Adamımız az.
+        ~ gain("hp", -4)
+    }
+    ~ set_flag("order_member", true)
+* [Sana asa doğrultan birine cevap vermeyi reddet]
+    Moody: Hm. En azından aptal değilsin.
+    Bir çatırtıyla kayboluyor.
+- -> END
+
+=== lupin_patronus ===
+# bg:rest
+Eski paltolu zayıf bir genç adam bir kamp ateşinin başında oturuyor. Yüzünde yara izleri var ve ay neredeyse dolunay.
+Lupin: Remus Lupin. Kuzeye mi gidiyorsun? Bozkırlarda Ruh Emiciler var. Patronus Tılsımı'nı biliyor musun?
+{ has_spell("patronus"):
+    Lupin: Ah, biliyorsun. O zaman bari çikolatamı paylaşayım.
+    ~ gain("hp", 8)
+    -> END
+}
+* [Sana öğretmesini iste #check:charms:13]
+    ~ temp r = check("charms", 13)
+    { r >= 1:
+        Bildiğin en mutlu şeyi düşünüyorsun. Asandan gümüş bir ışık akıyor ve bir şekle bürünüyor.
+    - else:
+        Önce yalnızca gümüş bir sis. Bütün gece sürüyor. Lupin çok sabırlı.
+        ~ gain("hp", -3)
+    }
+    ~ learn_spell("patronus")
+    Lupin: Unutma: mutlu bir anı, gerçek bir anı.
+* [Teşekkür et ve yoluna devam et]
+    Yine de eline bir çikolata tutuşturuyor.
+    ~ gain("hp", 4)
+- -> END
+
+=== dumbledore_hogshead ===
+# bg:event
+Domuz Kafası karanlık ve keçi kokuyor. Arka odada uzun gümüş sakallı, yarım ay gözlüklü yaşlı bir büyücü seni bekliyor.
+Dumbledore: Alastor senden iyi söz ediyor, ki bu nadirdir. Otur. Biraz vaktimiz var ve Bellatrix Lestrange sandığından daha yakın.
+Sandalyesinin arkasındaki bir anka kuşu başını kaldırıp sana bakıyor.
+* [Ondan tavsiye iste]
+    Dumbledore: Sevdiği lanetler zekice değil, acımasız. Al bunu. Bir dostuma aitti.
+    ~ boon("random")
+* [Fawkes'tan bir şarkı iste]
+    Anka kuşu şarkı söylüyor. Evden ayrıldığından beri taşıdığın her sızı hafifliyor.
+    ~ boon("phoenix_song")
+    ~ gain("hp", 20)
+- -> END
+
+=== dementor_moor ===
+# bg:boss
+Bozkırdaki sis soğuyor. Funda çalılarının üstüne kırağı yayılıyor. Uzun, kapüşonlu şekiller sisten çıkıp sana doğru süzülüyor.
+Çok uzaklardan, hayatının en kötü anını duyuyorsun.
+* {has_spell("patronus")} [Expecto Patronum! #check:charms:12]
+    ~ temp r = check("charms", 12)
+    { r >= 1:
+        Asandan gümüş bir ışık patlıyor. Ruh Emiciler fırtınadaki duman gibi dağılıyor.
+        ~ gain("max_hp", 4)
+    - else:
+        Işık titreyip sönüyor. Soğuk yaklaşıyor. # battle:dementors:dementor_moor.after_fight
+        -> DONE
+    }
+* [Dur ve savaş]
+    Asanı kaldırıyor ve mutlu bir şeye tutunmaya çalışıyorsun. # battle:dementors:dementor_moor.after_fight
+    -> DONE
+* [Yola doğru koş #check:athletics:14]
+    ~ temp r2 = check("athletics", 14)
+    { r2 >= 1:
+        Kırağı peşini bırakana kadar koşuyorsun.
+    - else:
+        Düşüyorsun. Uzun süre neden kalkman gerektiğini hatırlayamıyorsun.
+        ~ gain("hp", -8)
+    }
+- -> END
+= after_fight
+{ battle_result == "won":
+    Sonuncusu da sise karışıyor. Dünyaya sıcaklık yavaşça geri dönüyor.
+    ~ gain("max_hp", 3)
+- else:
+    Fundalıkta donmuş ve bomboş uyanıyorsun. Senden bir şey alınmış.
+    ~ gain("max_hp", -3)
+}
+-> END
+

@@ -3,14 +3,14 @@ import { ENCOUNTERS } from '../../src/combat/encounters';
 import { RACES, RACE_ORDER } from '../../src/content/races';
 import { STORY_LOCALES, storyFor } from '../../src/content/stories';
 import { Rng } from '../../src/core/rng';
-import { DEFAULT_AVATAR, type RaceId } from '../../src/core/state';
+import { DEFAULT_LOOK, type RaceId } from '../../src/core/state';
 import { StoryRunner } from '../../src/narrative/StoryRunner';
 import { EVENTS, chooseEvent, markSeen } from '../../src/run/events';
 import { startRun } from '../../src/run/run';
 import { recruit } from '../../src/run/party';
 
 const run = (race: RaceId, seed: number, galleons = 50) => ({
-  ...startRun({ name: 'Tess', race, avatar: DEFAULT_AVATAR, seed, now: 0 }),
+  ...startRun({ name: 'Tess', race, look: DEFAULT_LOOK, seed, now: 0 }),
   galleons,
 });
 
@@ -85,7 +85,7 @@ describe('event battles', () => {
 describe('companion events', () => {
   const party = (locale: 'en' | 'tr', knot: string, pick: number, battle: 'won' | 'lost', full = false) => {
     const base = run('goblin', 1);
-    const state = full ? recruit(recruit(base, 'tamsin'), 'brann') : base;
+    const state = full ? recruit(recruit(base, 'sirius'), 'hagrid') : base;
     const runner = new StoryRunner(storyFor(locale), state);
     runner.goTo(knot);
     for (let guard = 0; guard < 40 && !runner.ended; guard++) {
@@ -100,22 +100,45 @@ describe('companion events', () => {
     return runner.state;
   };
 
-  it.each(['en', 'tr'] as const)('%s: hiring Tamsin adds her for 20 Galleons', (locale) => {
-    const s = party(locale, 'tamsin_crossroads', 0, 'won');
-    expect(s.party.map((c) => c.id)).toEqual(['tamsin']);
-    expect(s.galleons).toBe(30);
+  it.each(['en', 'tr'] as const)('%s: buying Sirius a butterbeer brings him along for 10 Galleons', (locale) => {
+    const s = party(locale, 'sirius_motorbike', 1, 'won');
+    expect(s.party.map((c) => c.id)).toEqual(['sirius']);
+    expect(s.galleons).toBe(40);
   });
 
-  it.each(['en', 'tr'] as const)('%s: winning the fight frees Pip; losing does not', (locale) => {
-    expect(party(locale, 'chained_elf', 1, 'won').party.map((c) => c.id)).toEqual(['pip']);
-    expect(party(locale, 'chained_elf', 1, 'lost').party).toEqual([]);
+  it.each(['en', 'tr'] as const)('%s: Moody makes you an Order member, which unlocks Dumbledore', (locale) => {
+    const s = party(locale, 'order_moody', 0, 'won');
+    expect(s.flags.order_member).toBe(true);
+    const rng = new Rng(1);
+    const ids = new Set<string>();
+    for (let i = 0; i < 200; i++) ids.add(chooseEvent(s, rng, 6)!.id);
+    expect(ids.has('dumbledore_hogshead')).toBe(true);
+    expect(ids.has('order_moody')).toBe(false);
+    const outsider = run('goblin', 1);
+    for (let i = 0; i < 200; i++) expect(chooseEvent(outsider, rng, 6)!.id).not.toBe('dumbledore_hogshead');
+  });
+
+  it.each(['en', 'tr'] as const)('%s: Lupin always teaches the Patronus Charm', (locale) => {
+    for (const seed of [1, 2, 3]) {
+      const runner = new StoryRunner(storyFor(locale), run('goblin', seed));
+      runner.goTo('lupin_patronus');
+      runner.next();
+      runner.choose(0);
+      runner.next();
+      expect(runner.state.spells).toContain('patronus');
+    }
+  });
+
+  it.each(['en', 'tr'] as const)('%s: beating the guards frees Dobby; losing does not', (locale) => {
+    expect(party(locale, 'dobby_carriage', 1, 'won').party.map((c) => c.id)).toEqual(['dobby']);
+    expect(party(locale, 'dobby_carriage', 1, 'lost').party).toEqual([]);
   });
 
   it.each(['en', 'tr'] as const)('%s: with a full party, companion events give something else', (locale) => {
-    const pip = party(locale, 'chained_elf', 1, 'won', true);
-    expect(pip.party.map((c) => c.id)).toEqual(['tamsin', 'brann']);
-    expect(pip.boons.length).toBe(2);
-    const giant = party(locale, 'lost_giant', 0, 'won', true);
+    const dobby = party(locale, 'dobby_carriage', 1, 'won', true);
+    expect(dobby.party.map((c) => c.id)).toEqual(['sirius', 'hagrid']);
+    expect(dobby.boons.length).toBe(2);
+    const giant = party(locale, 'hagrid_forest', 0, 'won', true);
     expect(giant.party).toHaveLength(2);
   });
 });
@@ -125,7 +148,8 @@ describe('chooseEvent', () => {
     let state = run('goblin', 3);
     const seen = new Set<string>();
     const rng = new Rng(11);
-    for (let i = 0; i < EVENTS.length; i++) {
+    const open = EVENTS.filter((e) => !e.requires?.length);
+    for (let i = 0; i < open.length; i++) {
       const e = chooseEvent(state, rng, 11)!;
       expect(seen.has(e.id)).toBe(false);
       seen.add(e.id);

@@ -65,18 +65,49 @@
     "weight": 3
   },
   {
-    "id": "tamsin_crossroads",
+    "id": "sirius_motorbike",
     "minRow": 1,
     "weight": 4
   },
   {
-    "id": "chained_elf",
+    "id": "dobby_carriage",
     "minRow": 2,
     "weight": 4
   },
   {
-    "id": "lost_giant",
+    "id": "hagrid_forest",
     "minRow": 3,
+    "weight": 4
+  },
+  {
+    "id": "marauders_broomsticks",
+    "minRow": 1,
+    "weight": 3
+  },
+  {
+    "id": "order_moody",
+    "minRow": 2,
+    "weight": 4,
+    "excludes": [
+      "order_member"
+    ]
+  },
+  {
+    "id": "lupin_patronus",
+    "minRow": 3,
+    "weight": 4
+  },
+  {
+    "id": "dumbledore_hogshead",
+    "minRow": 5,
+    "weight": 6,
+    "requires": [
+      "order_member"
+    ]
+  },
+  {
+    "id": "dementor_moor",
+    "minRow": 5,
     "weight": 4
   }
 ]

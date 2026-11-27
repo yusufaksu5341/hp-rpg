@@ -214,5 +214,36 @@
    "en": "Earn 25% more Galleons.",
    "tr": "%25 daha fazla Galleon kazan."
   }
+ },
+ {
+  "id": "constant_vigilance",
+  "icon": "spell-shield",
+  "mods": {
+   "ac": 1
+  },
+  "name": {
+   "en": "Constant Vigilance",
+   "tr": "Daimi Tetikte Olmak"
+  },
+  "desc": {
+   "en": "Moody's lesson: +1 armour class.",
+   "tr": "Moody'nin dersi: +1 zırh sınıfı."
+  }
+ },
+ {
+  "id": "phoenix_song",
+  "icon": "spell-light",
+  "mods": {
+   "healAfterBattle": 3,
+   "maxHp": 4
+  },
+  "name": {
+   "en": "Phoenix Song",
+   "tr": "Anka Şarkısı"
+  },
+  "desc": {
+   "en": "Fawkes sang for you: +4 max health, heal 3 after every battle.",
+   "tr": "Fawkes senin için şarkı söyledi: +4 azami can, her savaştan sonra 3 can."
+  }
  }
 ]

@@ -232,6 +232,8 @@ export class StoryRunner {
       },
       false,
     );
+    this.story.BindExternalFunction('has_companion', (id: unknown) => this.gameState.party.some((c) => c.id === String(id)), true);
+    this.story.BindExternalFunction('has_flag', (id: unknown) => !!this.gameState.flags[String(id)], true);
     this.story.BindExternalFunction('party_full', () => this.gameState.party.length >= MAX_COMPANIONS, true);
     this.story.BindExternalFunction('has_spell', (id: unknown) => this.gameState.spells.includes(String(id)), true);
     this.story.BindExternalFunction('galleons', () => this.gameState.galleons, true);

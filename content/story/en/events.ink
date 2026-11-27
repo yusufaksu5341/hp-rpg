@@ -19,6 +19,8 @@ EXTERNAL has_spell(id)
 EXTERNAL galleons()
 EXTERNAL recruit(id)
 EXTERNAL party_full()
+EXTERNAL has_companion(id)
+EXTERNAL has_flag(id)
 
 VAR race = ""
 VAR player_name = ""
@@ -249,20 +251,20 @@ An old witch is cooking stew for anyone who comes down the road. She doesn't ask
 
 === travelling_duelist ===
 # bg:map
-A duelist in a silver mask is blocking the road. Wizard duels are illegal now, which seems to be the point.
-Duelist: One bout. Win, and I'll teach you something.
+A young wizard in Slytherin green is blocking the road, twirling his wand. Wizard duels are illegal now, which seems to be the point.
+Rosier: Evan Rosier. You'll have heard of me. One bout. Win, and I'll teach you something.
 * [Accept the duel]
     You both bow. Neither of you means it. # battle:duelist:travelling_duelist.after_duel
     -> DONE
 * [Refuse]
-    Duelist: Pity.
+    Rosier: Pity. The Dark Lord will be so disappointed in you.
 - -> END
 = after_duel
 { battle_result == "won":
-    Duelist: Fair. Watch my wand hand, then.
+    Rosier: Fair. Watch my wand hand, then.
     ~ learn_spell("random")
 - else:
-    The duelist bows, takes ten Galleons from your purse for the trouble, and walks away whistling.
+    Rosier bows, takes ten Galleons from your purse for the trouble, and walks away whistling.
     ~ gain("galleons", -10)
 }
 -> END
@@ -386,87 +388,212 @@ Smoke from a camp ahead. Snatchers, by the sound of it, and at least one prisone
 
 // ───────────────────────────────────────────── Companions ──
 
-=== tamsin_crossroads ===
+=== sirius_motorbike ===
 # bg:map
-A young witch in a much-patched coat is sitting on a milestone, eating an apple and watching the road.
-Tamsin: Tamsin Reed. I take people north and bring most of them back. You look like you'll need it.
-* {not party_full() && galleons() >= 20} [Hire her (20 Galleons)]
-    ~ gain("galleons", -20)
-    ~ recruit("tamsin")
-    Tamsin: Pleasure doing business. Stay behind me when it gets loud.
-* {not party_full()} [Talk her into coming for free #check:persuasion:13]
-    ~ temp r = check("persuasion", 13)
+A roar overhead. A huge black motorbike drops out of the clouds, coughs, and ploughs into a hedge.
+A young man with long black hair climbs out of the hawthorn, laughing.
+Sirius: Sirius Black. Don't tell McGonagall. Know anything about Reparo?
+* {not party_full()} [Fix the bike for him #check:charms:12]
+    ~ temp r = check("charms", 12)
     { r >= 1:
-        Tamsin: You're either honest or very good at lying. Fine. I was going north anyway.
-        ~ recruit("tamsin")
+        The engine purrs back to life. Sirius whoops.
+        Sirius: Brilliant. You're coming north with me, then. Someone has to keep me out of trouble.
     - else:
-        Tamsin: Nice try. Come back when you've got gold.
-        She is gone before you can answer.
+        The headlamp falls off. Sirius laughs so hard he has to sit down.
+        Sirius: Fine, we walk. You're interesting, at least.
+        ~ gain("hp", -2)
     }
-* {party_full()} [Ask her the safest way north]
-    She draws you a map in the dirt with her wand, and refuses your money.
-    ~ gain("hp", 5)
-* [Go on alone]
+    ~ recruit("sirius")
+* {not party_full() && galleons() >= 10} [Buy him a butterbeer while he fixes it himself (10 Galleons)]
+    ~ gain("galleons", -10)
+    Sirius: A person of taste. James would like you. Mind if I tag along?
+    ~ recruit("sirius")
+* {party_full()} [Help him and wave him off]
+    He throws you a pouch from the saddlebag before he roars away.
+    ~ gain("galleons", 20)
+* [Leave him in the hedge]
 - -> END
 
-=== chained_elf ===
+=== dobby_carriage ===
 # bg:event
-An abandoned Snatcher cart, one wheel in the ditch. Chained to the axle is a house-elf in a tea towel, very still, watching you.
-Two Snatchers are arguing over a fire twenty yards away.
-* [Break the chains quietly #check:charms:13]
-    ~ temp r = check("charms", 13)
+A black carriage with a silver M on the door has stopped on the road. A tall man with white-blond hair is beating a house-elf with a cane.
+Lucius: Clumsy creature. You will iron your hands for this.
+Two masked guards sit on the box, wands out, bored.
+* [Trick Malfoy into dropping a sock #check:deception:14]
+    ~ temp r = check("deception", 14)
     { r >= 1:
-        The links soften and fall away without a sound.
+        You stumble into him, apologise, and press an old sock into the folds of his cloak. He flings it off in disgust, and the elf catches it.
         -> freed
     - else:
-        The chain breaks with a crack like a whip. The Snatchers turn around. # battle:road_ambush:chained_elf.after_fight
+        Lucius: Do you take me for a fool?
+        He signals the guards. # battle:death_eater_patrol:dobby_carriage.after_fight
         -> DONE
     }
-* [Take the Snatchers on]
-    You step into the firelight with your wand already up. # battle:road_ambush:chained_elf.after_fight
+* [Attack the guards]
+    You step into the road with your wand raised. # battle:death_eater_patrol:dobby_carriage.after_fight
     -> DONE
-* [Leave the cart behind]
-    The elf does not call after you. That is worse.
+* [Look away]
+    The cane rises and falls behind you for a long time.
     -> END
 = after_fight
 { battle_result == "won":
+    Malfoy drives off without his elf, shouting threats. The elf picks up a fallen glove and holds it like treasure.
     -> freed
 - else:
-    You get away. The cart, and the elf, stay where they are.
+    The carriage rolls on. The elf looks back at you through the window.
     -> END
 }
 = freed
 { party_full():
-    Pip: Pip is free! Pip has nothing to give except this. Pip found it in the cart.
+    Dobby: Dobby is free! Dobby has nothing to give but this, which Dobby found in Master's coat.
     ~ boon("random")
 - else:
-    Pip: Pip is free. Pip goes where you go now, if you will have Pip.
-    ~ recruit("pip")
+    Dobby: Dobby is free! Dobby will go with the kind witch or wizard, wherever they go!
+    ~ recruit("dobby")
 }
 -> END
 
-=== lost_giant ===
+=== hagrid_forest ===
 # bg:rest
-Fog has come down off the fells. Something very large is sitting in it, crying quietly.
-{ race == "half_giant":
-    He hears your footsteps and says something in the clan tongue. You understand every word.
-}
-Brann: Lost. Clan went up. Brann went down. Hungry.
-* {not party_full()} [Share your food with him]
-    He eats everything you have in two bites, then looks at you as if you are the most important person alive.
-    ~ gain("hp", -4)
-    ~ recruit("brann")
-* {not party_full()} [Talk him into coming with you #check:persuasion:12]
-    ~ temp r = check("persuasion", 12)
-    { r >= 1 or race == "half_giant":
-        Brann: You go north? Brann goes north.
-        ~ recruit("brann")
+At the edge of a dark wood a huge man in a moleskin coat is crashing about in the undergrowth, calling softly.
+Hagrid: Here, girl. C'mon. Oh, hello. You haven't seen a thestral, have yeh? Black, skinny, wings? Only she got spooked.
+* {not party_full()} [Help him look #check:creatures:12]
+    ~ temp r = check("creatures", 12)
+    { r >= 1:
+        You find her in a clearing, eating something you don't look at too closely. Hagrid is overjoyed.
     - else:
-        Brann: No. Brann waits for clan.
-        He turns his back on you, very gently.
+        You find her by walking into her. It hurts. Hagrid is overjoyed anyway.
+        ~ gain("hp", -3)
     }
-* {party_full()} [Point him toward the mountains]
-    He thanks you by lifting you off the ground, which hurts a little.
+    Hagrid: Dumbledore asked me to keep an eye on the road north. Reckon I'll keep an eye on you while I'm at it.
+    ~ recruit("hagrid")
+* {not party_full()} [Share your food and ask him to come along]
+    Hagrid: Rock cakes, eh? Bless yeh. Go on then, I'll walk with yeh a while.
+    ~ gain("hp", -3)
+    ~ recruit("hagrid")
+* {party_full()} [Help him and go on]
+    He gives you a dragon egg he "found in a pub". You give it back. He gives you some of his rock cakes instead.
     ~ gain("max_hp", 3)
-* [Leave him in the fog]
+* [Keep walking]
 - -> END
+
+// ───────────────────────────────────────────── Canon moments ──
+
+=== marauders_broomsticks ===
+# bg:rest
+The Three Broomsticks is warm and loud. In the corner booth, four boys in Gryffindor scarves are whispering over a battered piece of parchment.
+{ has_companion("sirius"):
+    Sirius waves you over and slides into the booth next to his friends. James Potter grins at you over his glasses.
+- else:
+    One of them, a boy with messy black hair and round glasses, catches your eye and winks.
+}
+James: We need a lookout. Rosmerta mustn't see what goes in Filch's pint.
+* [Help with the prank #check:sleight_of_hand:12]
+    ~ temp r = check("sleight_of_hand", 12)
+    { r >= 1:
+        Filch's ears turn bright purple and start to sing. The whole pub cheers. James slips you a bag of winnings.
+        ~ gain("galleons", 20)
+    - else:
+        You knock the pint into Filch's lap. You spend the evening hiding in a cellar.
+        ~ gain("hp", -3)
+    }
+* [Just have a butterbeer (3 Galleons)]
+    ~ gain("galleons", -3)
+    It is warm, sweet, and exactly what you needed.
+    ~ gain("hp", 6)
+- -> END
+
+=== order_moody ===
+# bg:event
+A man with a scarred face and a wooden leg steps out of the shadows. His wand is already pointing at your heart.
+Moody: Alastor Moody. Dumbledore says you can be trusted. I say prove it. What did you see on this road that you shouldn't have?
+* [Answer him straight #check:insight:13]
+    ~ temp r = check("insight", 13)
+    { r >= 1:
+        You tell him everything, and you notice the second wand he is hiding up his sleeve. He almost smiles.
+        Moody: Good. Constant vigilance. Welcome to the Order of the Phoenix.
+        ~ boon("constant_vigilance")
+    - else:
+        You miss the second wand. It hexes you before you finish your sentence.
+        Moody: Lesson one. You're in anyway. We're short of people.
+        ~ gain("hp", -4)
+    }
+    ~ set_flag("order_member", true)
+* [Refuse to answer a man pointing a wand at you]
+    Moody: Hm. Not stupid, at least.
+    He vanishes with a crack.
+- -> END
+
+=== lupin_patronus ===
+# bg:rest
+A thin young man in a shabby coat is sitting by a campfire. There are scars on his face, and the moon is nearly full.
+Lupin: Remus Lupin. You're heading north? There are Dementors on the moors. Do you know the Patronus Charm?
+{ has_spell("patronus"):
+    Lupin: Ah, you do. Then let me at least share my chocolate.
+    ~ gain("hp", 8)
+    -> END
+}
+* [Ask him to teach you #check:charms:13]
+    ~ temp r = check("charms", 13)
+    { r >= 1:
+        You think of the happiest thing you know. Silver light pours out of your wand and takes shape.
+    - else:
+        Only silver mist, at first. It takes all night. Lupin is very patient.
+        ~ gain("hp", -3)
+    }
+    ~ learn_spell("patronus")
+    Lupin: Remember: a happy memory, a real one.
+* [Thank him and move on]
+    He hands you a bar of chocolate anyway.
+    ~ gain("hp", 4)
+- -> END
+
+=== dumbledore_hogshead ===
+# bg:event
+The Hog's Head is dark and smells of goats. In the back room an old wizard with a long silver beard and half-moon spectacles is waiting for you.
+Dumbledore: Alastor speaks well of you, which is rare. Sit. We have a little time, and Bellatrix Lestrange is closer than you think.
+A phoenix on the back of his chair lifts its head and looks at you.
+* [Ask for his advice]
+    Dumbledore: The curses she favours are cruel, not clever. Take this. It belonged to a friend.
+    ~ boon("random")
+* [Ask Fawkes for a song]
+    The phoenix sings. Every ache you have carried since you left home eases.
+    ~ boon("phoenix_song")
+    ~ gain("hp", 20)
+- -> END
+
+=== dementor_moor ===
+# bg:boss
+The mist on the moor turns cold. Frost creeps over the heather. Tall hooded shapes glide out of the fog toward you.
+You hear, very faintly, the worst moment of your life.
+* {has_spell("patronus")} [Expecto Patronum! #check:charms:12]
+    ~ temp r = check("charms", 12)
+    { r >= 1:
+        Silver light bursts from your wand. The Dementors scatter like smoke in a gale.
+        ~ gain("max_hp", 4)
+    - else:
+        The light flickers and fails. The cold closes in. # battle:dementors:dementor_moor.after_fight
+        -> DONE
+    }
+* [Stand and fight]
+    You raise your wand and try to hold on to something happy. # battle:dementors:dementor_moor.after_fight
+    -> DONE
+* [Run for the road #check:athletics:14]
+    ~ temp r2 = check("athletics", 14)
+    { r2 >= 1:
+        You run until the frost stops following you.
+    - else:
+        You fall. For a long time you cannot remember why you should get up.
+        ~ gain("hp", -8)
+    }
+- -> END
+= after_fight
+{ battle_result == "won":
+    The last of them dissolves into mist. Warmth comes back into the world slowly.
+    ~ gain("max_hp", 3)
+- else:
+    You wake on the heather, frozen and empty. Something has been taken from you.
+    ~ gain("max_hp", -3)
+}
+-> END
+
