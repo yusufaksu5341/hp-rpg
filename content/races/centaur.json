@@ -1,0 +1,23 @@
+{
+  "id": "centaur",
+  "playable": false,
+  "abilities": {
+    "str": 15,
+    "dex": 12,
+    "con": 13,
+    "int": 10,
+    "wis": 15,
+    "cha": 9
+  },
+  "proficiencies": [
+    "divination",
+    "herbology",
+    "perception"
+  ],
+  "factions": {
+    "ministry": -10,
+    "goblins": 0,
+    "centaurs": 20
+  },
+  "startKnot": "origin_centaur"
+}

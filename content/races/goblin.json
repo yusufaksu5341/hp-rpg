@@ -1,0 +1,23 @@
+{
+  "id": "goblin",
+  "playable": true,
+  "abilities": {
+    "str": 9,
+    "dex": 14,
+    "con": 12,
+    "int": 14,
+    "wis": 12,
+    "cha": 10
+  },
+  "proficiencies": [
+    "sleight_of_hand",
+    "perception",
+    "intimidation"
+  ],
+  "factions": {
+    "ministry": -10,
+    "goblins": 15,
+    "centaurs": 0
+  },
+  "startKnot": "origin_goblin"
+}

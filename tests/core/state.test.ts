@@ -68,3 +68,13 @@ describe('changeResource', () => {
     expect(changeResource(base, 'morale', -99).resources.morale).toBe(-10);
   });
 });
+
+describe('createNewGame with race data', () => {
+  it('copies proficiencies and factions without sharing references', () => {
+    const factions = { ministry: 10 };
+    const s = createNewGame({ name: 'A', race: 'goblin', seed: 1, now: 0, proficiencies: ['stealth'], factions });
+    factions.ministry = 99;
+    expect(s.player.proficiencies).toEqual(['stealth']);
+    expect(s.factions).toEqual({ ministry: 10 });
+  });
+});

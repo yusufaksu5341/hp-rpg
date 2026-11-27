@@ -1,0 +1,23 @@
+{
+  "id": "human_wizard",
+  "playable": true,
+  "abilities": {
+    "str": 10,
+    "dex": 12,
+    "con": 10,
+    "int": 15,
+    "wis": 12,
+    "cha": 13
+  },
+  "proficiencies": [
+    "charms",
+    "dark_arts_defense",
+    "lore"
+  ],
+  "factions": {
+    "ministry": 10,
+    "goblins": 0,
+    "centaurs": -5
+  },
+  "startKnot": "origin_human"
+}

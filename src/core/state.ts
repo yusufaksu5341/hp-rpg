@@ -55,6 +55,8 @@ export interface GameState {
   factions: Record<string, number>;
   chapter: string;
   createdAt: number;
+  /** Serialised Ink state for the current chapter, if one is in progress. */
+  storyState?: string;
 }
 
 export function abilityModifier(score: number): number {
@@ -79,6 +81,8 @@ export function createNewGame(opts: {
   seed: number;
   now: number;
   abilities?: Abilities;
+  proficiencies?: string[];
+  factions?: Record<string, number>;
 }): GameState {
   const name = opts.name.trim();
   if (!name) throw new Error('Character name must not be empty');
@@ -93,12 +97,12 @@ export function createNewGame(opts: {
       race: opts.race,
       level: 1,
       abilities: { ...(opts.abilities ?? BASE_ABILITIES) },
-      proficiencies: [],
+      proficiencies: [...(opts.proficiencies ?? [])],
     },
     party: [],
     resources: { ...STARTING_RESOURCES },
     flags: {},
-    factions: {},
+    factions: { ...(opts.factions ?? {}) },
     chapter: 'origin',
     createdAt: opts.now,
   };
