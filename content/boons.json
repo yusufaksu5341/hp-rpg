@@ -245,5 +245,69 @@
    "en": "Fawkes sang for you: +4 max health, heal 3 after every battle.",
    "tr": "Fawkes senin için şarkı söyledi: +4 azami can, her savaştan sonra 3 can."
   }
+ },
+ {
+  "id": "house_gryffindor",
+  "innate": true,
+  "icon": "hp",
+  "mods": {
+   "maxHp": 4
+  },
+  "name": {
+   "en": "Gryffindor: Courage",
+   "tr": "Gryffindor: Cesaret"
+  },
+  "desc": {
+   "en": "+4 maximum health.",
+   "tr": "+4 azami can."
+  }
+ },
+ {
+  "id": "house_slytherin",
+  "innate": true,
+  "icon": "node-shop",
+  "mods": {
+   "galleonGain": 0.2
+  },
+  "name": {
+   "en": "Slytherin: Ambition",
+   "tr": "Slytherin: Hırs"
+  },
+  "desc": {
+   "en": "Earn 20% more Galleons.",
+   "tr": "%20 daha fazla Galleon kazan."
+  }
+ },
+ {
+  "id": "house_ravenclaw",
+  "innate": true,
+  "icon": "spell-staff",
+  "mods": {
+   "spellAttack": 1
+  },
+  "name": {
+   "en": "Ravenclaw: Wit",
+   "tr": "Ravenclaw: Zekâ"
+  },
+  "desc": {
+   "en": "+1 to spell attack rolls.",
+   "tr": "Büyü saldırı zarlarına +1."
+  }
+ },
+ {
+  "id": "house_hufflepuff",
+  "innate": true,
+  "icon": "spell-heal",
+  "mods": {
+   "healAfterBattle": 3
+  },
+  "name": {
+   "en": "Hufflepuff: Loyalty",
+   "tr": "Hufflepuff: Sadakat"
+  },
+  "desc": {
+   "en": "Heal 3 after every battle.",
+   "tr": "Her savaştan sonra 3 can yenile."
+  }
  }
 ]

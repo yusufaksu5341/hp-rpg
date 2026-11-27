@@ -7,6 +7,7 @@ import {
   changeGalleons,
   changeHp,
   createNewGame,
+  type House,
   type Look,
   type GameState,
   type MapNode,
@@ -16,11 +17,11 @@ import { generateMap, nextNodes } from './map';
 import { healParty } from './party';
 
 /** Start a fresh run for a character built in the creator. */
-export function startRun(opts: { name: string; race: RaceId; look: Look; seed: number; now: number }): GameState {
+export function startRun(opts: { name: string; race: RaceId; look: Look; seed: number; now: number; house?: House }): GameState {
   const race = RACES[opts.race];
   const rng = new Rng(opts.seed);
   const map = generateMap(rng);
-  const boons = [race.innateBoon];
+  const boons = [race.innateBoon, ...(opts.house ? [`house_${opts.house}`] : [])];
   const maxHp = race.baseHp + abilityModifier(race.abilities.con) * 2 + totalMods(boons).maxHp;
   const state = createNewGame({
     name: opts.name,
@@ -32,6 +33,7 @@ export function startRun(opts: { name: string; race: RaceId; look: Look; seed: n
     proficiencies: race.proficiencies,
     factions: race.factions,
     look: opts.look,
+    house: opts.house,
     maxHp,
     galleons: race.galleons,
     spells: race.startingSpells,
@@ -52,7 +54,7 @@ export function moveTo(state: GameState, row: number, col: number): GameState {
   if (!nextNodes(state.map, state.position).some((n) => n.row === row && n.col === col)) {
     throw new Error(`Cannot move to ${row},${col}`);
   }
-  return { ...state, position: { row, col } };
+  return { ...state, position: { row, col }, visited: [...(state.visited ?? []), [row, col]] };
 }
 
 export function currentNode(state: GameState): MapNode | undefined {

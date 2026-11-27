@@ -97,3 +97,28 @@ describe('rewards', () => {
     expect(afterBattle(s, 0).status).toBe('dead');
   });
 });
+
+describe('Hogwarts houses', () => {
+  it.each([
+    ['gryffindor', 'house_gryffindor'],
+    ['slytherin', 'house_slytherin'],
+    ['ravenclaw', 'house_ravenclaw'],
+    ['hufflepuff', 'house_hufflepuff'],
+  ] as const)('%s adds its house boon', (house, boonId) => {
+    const s = startRun({ name: 'X', race: 'human_wizard', look: DEFAULT_LOOK, seed: 1, now: 0, house });
+    expect(s.player.house).toBe(house);
+    expect(s.boons).toContain(boonId);
+  });
+
+  it('Gryffindor courage raises max health by 4', () => {
+    const plain = startRun({ name: 'X', race: 'human_wizard', look: DEFAULT_LOOK, seed: 1, now: 0 });
+    const lion = startRun({ name: 'X', race: 'human_wizard', look: DEFAULT_LOOK, seed: 1, now: 0, house: 'gryffindor' });
+    expect(lion.maxHp - plain.maxHp).toBe(4);
+  });
+
+  it('records visited map nodes for the footsteps', () => {
+    const s = start();
+    const first = nextNodes(s.map, null)[0]!;
+    expect(moveTo(s, first.row, first.col).visited).toEqual([[first.row, first.col]]);
+  });
+});

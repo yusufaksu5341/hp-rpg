@@ -1,6 +1,6 @@
 import type Phaser from 'phaser';
 import { SaveSystem } from '../core/save';
-import type { GameState, Look, RaceId } from '../core/state';
+import type { GameState, House, Look, RaceId } from '../core/state';
 import { browserStorage } from '../platform/storage';
 import { randomSeed } from '../platform/seed';
 import { startOrigin } from '../run/flow';
@@ -14,8 +14,8 @@ export const savesArePersistent = persistent;
 
 let current: GameState | null = null;
 
-export function startNewRun(name: string, race: RaceId, look: Look): GameState {
-  current = startOrigin(startRun({ name, race, look, seed: randomSeed(), now: Date.now() }));
+export function startNewRun(name: string, race: RaceId, look: Look, house?: House): GameState {
+  current = startOrigin(startRun({ name, race, look, house, seed: randomSeed(), now: Date.now() }));
   saves.save('auto', current);
   return current;
 }

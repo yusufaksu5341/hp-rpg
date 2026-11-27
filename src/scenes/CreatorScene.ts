@@ -3,7 +3,7 @@ import { boon, localized } from '../content/boons';
 import { RACES, RACE_ORDER } from '../content/races';
 import { spellName, spellPool } from '../content/spells';
 import { Rng } from '../core/rng';
-import { abilityModifier, type Look, type RaceId } from '../core/state';
+import { abilityModifier, type House, type Look, type RaceId } from '../core/state';
 import { advance, startNewRun } from '../game/session';
 import { i18n, t } from '../i18n';
 import { randomSeed } from '../platform/seed';
@@ -20,11 +20,17 @@ const SCARVES = [null, ...Object.values(HOUSE_COLORS)] as const;
 const GLASSES = [null, 'round', 'halfmoon'] as const;
 const HATS = [null, ...HAT_COLORS] as const;
 const BEARDS = [null, 'mustache', 'beard', 'winter'] as const;
+const HOUSES: House[] = ['gryffindor', 'slytherin', 'ravenclaw', 'hufflepuff'];
+/** Races who could have been sorted at Hogwarts. */
+const SORTED_RACES: RaceId[] = ['human_wizard', 'half_giant', 'veela'];
 
 /** Pick a race, build a face part by part (DiceBear "adventurer"), name the character, start a run. */
 export class CreatorScene extends Phaser.Scene {
   private race: RaceId = 'human_wizard';
   private look!: Look;
+  private house: House | null = null;
+  private houseButtons: Button[] = [];
+  private houseLabel!: Phaser.GameObjects.Text;
   private raceCards = new Map<RaceId, Phaser.GameObjects.Graphics>();
   private details!: Phaser.GameObjects.Text;
   private detailTitle!: Phaser.GameObjects.Text;
@@ -41,6 +47,7 @@ export class CreatorScene extends Phaser.Scene {
     paintingBackdrop(this, 'rest', 0.62);
     this.raceCards.clear();
     this.partValues.clear();
+    this.house = null;
     this.look = this.randomLook();
 
     this.add.text(40, 26, t('creator.title'), { fontFamily: fonts.display, fontSize: '36px', color: palette.bone });
@@ -61,6 +68,10 @@ export class CreatorScene extends Phaser.Scene {
     drawPanel(dg, 40, 330, 486, 360, { alpha: 0.9 });
     this.detailTitle = this.add.text(64, 350, '', { fontFamily: fonts.display, fontSize: '22px', color: palette.gold, wordWrap: { width: 440 } });
     this.details = this.add.text(64, 390, '', { fontFamily: fonts.body, fontSize: '18px', color: palette.bone, lineSpacing: 5, wordWrap: { width: 440 } });
+    this.houseLabel = this.add.text(64, 608, t('creator.house'), { fontFamily: fonts.display, fontSize: '16px', color: palette.muted });
+    this.houseButtons = HOUSES.map((h, i) =>
+      new Button(this, 64 + 58 + i * 116, 652, t(`house.${h}`), () => this.pickHouse(h), { width: 108, height: 34, fontSize: 13, variant: 'ghost' }),
+    );
 
     // Portrait.
     const pg = this.add.graphics();
@@ -217,6 +228,23 @@ export class CreatorScene extends Phaser.Scene {
     };
   }
 
+  private pickHouse(h: House | null): void {
+    this.house = h;
+    if (h) this.look = { ...this.look, scarf: HOUSE_COLORS[h] };
+    this.houseButtons.forEach((b, i) => b.label.setColor(HOUSES[i] === h ? palette.goldBright : palette.bone));
+    this.refreshAvatar();
+    this.refreshHouseNote();
+  }
+
+  private refreshHouseNote(): void {
+    const sorted = SORTED_RACES.includes(this.race);
+    this.houseLabel.setVisible(sorted);
+    for (const b of this.houseButtons) b.setVisible(sorted);
+    if (!sorted) return;
+    const trait = this.house ? boon(`house_${this.house}`) : null;
+    this.houseLabel.setText(trait ? `${t('creator.house')} · ${localized(trait.desc, i18n.locale)}` : t('creator.house'));
+  }
+
   private pickRace(id: RaceId): void {
     this.race = id;
     // Keep the look valid for the new race (body type, head and skin options differ).
@@ -245,7 +273,9 @@ export class CreatorScene extends Phaser.Scene {
         t('creator.stats', { hp, gold: race.galleons }),
       ].join('\n'),
     );
+    if (!SORTED_RACES.includes(id)) this.house = null;
     this.refreshAvatar();
+    this.refreshHouseNote?.();
   }
 
   private refreshAvatar(): void {
@@ -301,6 +331,6 @@ export class CreatorScene extends Phaser.Scene {
   private start(): void {
     const name = this.nameInput.value.trim();
     if (!name) return;
-    advance(this, startNewRun(name, this.race, this.look));
+    advance(this, startNewRun(name, this.race, this.look, SORTED_RACES.includes(this.race) ? (this.house ?? undefined) : undefined));
   }
 }

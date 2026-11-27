@@ -1,4 +1,4 @@
-export type { Look } from './look';
+export type { House, Look } from './look';
 /** Bump when the shape of GameState changes, and add a migration in save.ts. */
 export const SAVE_VERSION = 3;
 
@@ -16,7 +16,7 @@ export const ABILITY_IDS = ['str', 'dex', 'con', 'int', 'wis', 'cha'] as const;
 export type AbilityId = (typeof ABILITY_IDS)[number];
 export type Abilities = Record<AbilityId, number>;
 
-import type { Look } from './look';
+import type { House, Look } from './look';
 
 export interface Character {
   id: string;
@@ -28,6 +28,8 @@ export interface Character {
   proficiencies: string[];
   /** Full-body look built in the character creator. */
   look: Look;
+  /** Hogwarts house, for those who were sorted. */
+  house?: House;
 }
 
 /** A companion who joined during this run. Everything else comes from content/companions/<id>.json. */
@@ -93,6 +95,8 @@ export interface GameState {
   status: RunStatus;
   /** Serialised Ink state while an event is in progress. */
   storyState?: string;
+  /** Map nodes visited this run, in order (drawn as footsteps). */
+  visited?: [number, number][];
   /** What the player is doing right now; absent means "choosing on the map". */
   pending?: Pending;
 }
@@ -131,6 +135,7 @@ export function createNewGame(opts: {
   proficiencies?: string[];
   factions?: Record<string, number>;
   look?: Look;
+  house?: House;
   maxHp?: number;
   galleons?: number;
   spells?: string[];
@@ -153,6 +158,7 @@ export function createNewGame(opts: {
       abilities: { ...(opts.abilities ?? BASE_ABILITIES) },
       proficiencies: [...(opts.proficiencies ?? [])],
       look: structuredClone(opts.look ?? DEFAULT_LOOK),
+      ...(opts.house ? { house: opts.house } : {}),
     },
     hp: maxHp,
     maxHp,
