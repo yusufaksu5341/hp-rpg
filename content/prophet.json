@@ -1,32 +1,268 @@
 [
-  { "id": "goblin_wanted", "minRow": 1, "race": "goblin",
-    "headline": { "en": "Gringotts offers reward for missing clerk", "tr": "Gringotts kayıp kâtip için ödül koydu" },
-    "body": { "en": "The bank will not say what was taken. It will only say that it wants it back, and quickly.", "tr": "Banka neyin alındığını söylemiyor. Sadece geri istediğini, hem de hemen istediğini söylüyor." } },
-  { "id": "sirius_bike", "minRow": 1, "companion": "sirius",
-    "headline": { "en": "Black heir seen on flying motorbike", "tr": "Black varisi uçan motosikletle görüldü" },
-    "body": { "en": "Muggles in three counties report a roaring black machine in the clouds. The Improper Use of Magic Office is 'looking into it'.", "tr": "Üç ilçede Muggle'lar bulutların arasında kükreyen siyah bir makine gördüklerini söylüyor. Büyünün Uygunsuz Kullanımı Ofisi konuyu 'inceliyor'." } },
-  { "id": "dobby_missing", "minRow": 1, "companion": "dobby",
-    "headline": { "en": "Malfoy house-elf missing; Lucius 'deeply offended'", "tr": "Malfoy ev cini kayıp; Lucius 'derinden gücendi'" },
-    "body": { "en": "Mr Malfoy has offered a generous reward for the return of 'family property' and declined to answer further questions.", "tr": "Bay Malfoy 'aile mülkünün' iadesi için cömert bir ödül teklif etti ve başka soruları yanıtlamayı reddetti." } },
-  { "id": "hagrid_prints", "minRow": 1, "companion": "hagrid",
-    "headline": { "en": "Giant footprints reported on the north road", "tr": "Kuzey yolunda dev ayak izleri görüldü" },
-    "body": { "en": "Experts at the Department for the Regulation of Magical Creatures say there is 'probably no cause for alarm'.", "tr": "Sihirli Yaratıkları Düzenleme Departmanı uzmanları 'muhtemelen endişeye gerek olmadığını' söylüyor." } },
-  { "id": "order_denied", "minRow": 1, "flag": "order_member",
-    "headline": { "en": "Ministry denies existence of secret society", "tr": "Bakanlık gizli bir cemiyetin varlığını reddetti" },
-    "body": { "en": "Rumours of a private army 'named after some sort of bird' are nonsense, says a Ministry spokeswizard.", "tr": "Bir Bakanlık sözcüsüne göre 'bir tür kuşun adını taşıyan' özel bir ordu söylentileri saçmalık." } },
-  { "id": "silver_light", "minRow": 1, "spell": "patronus",
-    "headline": { "en": "Silver light on the moors baffles witnesses", "tr": "Bozkırlardaki gümüş ışık tanıkları şaşırttı" },
-    "body": { "en": "Several farmers describe a shining animal chasing 'cold shadows' across the heather.", "tr": "Birkaç çiftçi, fundalıkta 'soğuk gölgeleri' kovalayan parlak bir hayvan gördüklerini anlatıyor." } },
-  { "id": "families_vanish", "minRow": 1,
-    "headline": { "en": "Third family vanishes in the north", "tr": "Kuzeyde üçüncü aile kayboldu" },
-    "body": { "en": "The Ministry insists the situation is under control. Readers are advised to stay indoors after dark.", "tr": "Bakanlık durumun kontrol altında olduğunda ısrar ediyor. Okurlara karanlık çöktükten sonra evde kalmaları tavsiye ediliyor." } },
-  { "id": "dementors_loose", "minRow": 4,
-    "headline": { "en": "Dementors seen far from Azkaban", "tr": "Ruh Emiciler Azkaban'dan çok uzakta görüldü" },
-    "body": { "en": "The Ministry says the guards are 'on patrol'. Nobody will say whose orders they are following.", "tr": "Bakanlık muhafızların 'devriyede' olduğunu söylüyor. Kimin emrini dinledikleriniyse kimse söylemiyor." } },
-  { "id": "lestrange_sighted", "minRow": 7,
-    "headline": { "en": "Lestrange sighted near the north road", "tr": "Lestrange kuzey yolunun yakınında görüldü" },
-    "body": { "en": "Aurors urge travellers to turn back. Those who have met her are not available for comment.", "tr": "Seherbazlar yolculara geri dönmelerini öğütlüyor. Onunla karşılaşanlar yorum yapamayacak durumda." } },
-  { "id": "dark_mark", "minRow": 10,
-    "headline": { "en": "Dark Mark over the northern hills", "tr": "Kuzey tepelerinin üstünde Karanlık İşaret" },
-    "body": { "en": "A green skull hung in the sky for an hour last night. The Ministry asks for calm.", "tr": "Dün gece bir saat boyunca gökyüzünde yeşil bir kafatası asılı kaldı. Bakanlık sakin olunmasını istiyor." } }
+ {
+  "id": "goblin_wanted",
+  "minRow": 1,
+  "maxRow": 11,
+  "race": "goblin",
+  "headline": {
+   "en": "Gringotts offers reward for missing clerk",
+   "tr": "Gringotts kayıp kâtip için ödül koydu"
+  },
+  "body": {
+   "en": "The bank will not say what was taken. It will only say that it wants it back, and quickly.",
+   "tr": "Banka neyin alındığını söylemiyor. Sadece geri istediğini, hem de hemen istediğini söylüyor."
+  }
+ },
+ {
+  "id": "sirius_seen",
+  "minRow": 1,
+  "maxRow": 11,
+  "companion": "sirius",
+  "headline": {
+   "en": "Sirius Black sighted again",
+   "tr": "Sirius Black yeniden görüldü"
+  },
+  "body": {
+   "en": "Witnesses describe a thin man and, oddly, a very large black dog. The Ministry repeats its warning: do not approach.",
+   "tr": "Tanıklar zayıf bir adamı ve, tuhaf bir şekilde, çok iri siyah bir köpeği tarif ediyor. Bakanlık uyarısını yineliyor: yaklaşmayın."
+  }
+ },
+ {
+  "id": "elf_knockturn",
+  "minRow": 1,
+  "maxRow": 11,
+  "companion": "dobby",
+  "headline": {
+   "en": "House-elf attacks Malfoy in Knockturn Alley",
+   "tr": "Knockturn Sokağı'nda ev cini Malfoy'a saldırdı"
+  },
+  "body": {
+   "en": "Mr Lucius Malfoy describes the elf as 'deranged' and the incident as 'an outrage'. The elf could not be reached for comment.",
+   "tr": "Bay Lucius Malfoy cini 'aklını kaçırmış', olayı da 'rezalet' olarak nitelendiriyor. Cine yorum için ulaşılamadı."
+  }
+ },
+ {
+  "id": "giant_forest",
+  "minRow": 1,
+  "maxRow": 11,
+  "companion": "hagrid",
+  "headline": {
+   "en": "Giant footprints in the Forbidden Forest",
+   "tr": "Yasak Orman'da dev ayak izleri"
+  },
+  "body": {
+   "en": "Hogwarts' gamekeeper, Rubeus Hagrid, says he knows 'nothing about it'. He said so several times.",
+   "tr": "Hogwarts'ın av bekçisi Rubeus Hagrid bu konuda 'hiçbir şey bilmediğini' söylüyor. Bunu birkaç kez söyledi."
+  }
+ },
+ {
+  "id": "order_denied",
+  "minRow": 1,
+  "maxRow": 11,
+  "flag": "order_member",
+  "headline": {
+   "en": "Ministry denies existence of secret society",
+   "tr": "Bakanlık gizli bir cemiyetin varlığını reddetti"
+  },
+  "body": {
+   "en": "Rumours of a private army 'named after some sort of bird' are nonsense, says a Ministry spokeswizard.",
+   "tr": "Bir Bakanlık sözcüsüne göre 'bir tür kuşun adını taşıyan' özel bir ordu söylentileri saçmalık."
+  }
+ },
+ {
+  "id": "silver_light",
+  "minRow": 1,
+  "maxRow": 11,
+  "spell": "patronus",
+  "headline": {
+   "en": "Silver light on the moors baffles witnesses",
+   "tr": "Bozkırlardaki gümüş ışık tanıkları şaşırttı"
+  },
+  "body": {
+   "en": "Several farmers describe a shining animal chasing 'cold shadows' across the heather.",
+   "tr": "Birkaç çiftçi, fundalıkta 'soğuk gölgeleri' kovalayan parlak bir hayvan gördüklerini anlatıyor."
+  }
+ },
+ {
+  "id": "mass_breakout",
+  "minRow": 1,
+  "maxRow": 4,
+  "headline": {
+   "en": "Mass breakout from Azkaban",
+   "tr": "Azkaban'dan toplu kaçış"
+  },
+  "body": {
+   "en": "Ten prisoners, among them Bellatrix Lestrange, are at large. The Minister blames Sirius Black.",
+   "tr": "Aralarında Bellatrix Lestrange'ın da bulunduğu on mahkûm kaçak. Bakan suçu Sirius Black'e atıyor."
+  }
+ },
+ {
+  "id": "not_returned",
+  "minRow": 1,
+  "maxRow": 6,
+  "headline": {
+   "en": "Ministry: He-Who-Must-Not-Be-Named has NOT returned",
+   "tr": "Bakanlık: Adı Anılmaması Gereken Kişi geri DÖNMEDİ"
+  },
+  "body": {
+   "en": "A spokeswizard calls the rumours 'the ravings of an old man and a troubled boy'.",
+   "tr": "Bir sözcü söylentileri 'yaşlı bir adamın ve sorunlu bir çocuğun saçmalıkları' olarak niteliyor."
+  }
+ },
+ {
+  "id": "families_vanish",
+  "minRow": 1,
+  "maxRow": 7,
+  "headline": {
+   "en": "Another family vanishes in the north",
+   "tr": "Kuzeyde bir aile daha kayboldu"
+  },
+  "body": {
+   "en": "The Ministry insists the situation is under control. Readers are advised to stay indoors after dark.",
+   "tr": "Bakanlık durumun kontrol altında olduğunda ısrar ediyor. Okurlara karanlık çöktükten sonra evde kalmaları tavsiye ediliyor."
+  }
+ },
+ {
+  "id": "inquisitor",
+  "minRow": 1,
+  "maxRow": 7,
+  "headline": {
+   "en": "New High Inquisitor 'restoring order' at Hogwarts",
+   "tr": "Yeni Yüksek Müfettiş Hogwarts'ta 'düzeni sağlıyor'"
+  },
+  "body": {
+   "en": "Parents are assured that Educational Decree Number Twenty-Eight is 'entirely for the good of the students'.",
+   "tr": "Velilere Yirmi Sekiz Numaralı Eğitim Kararnamesi'nin 'tamamen öğrencilerin iyiliği için' olduğu garanti ediliyor."
+  }
+ },
+ {
+  "id": "knight_bus",
+  "minRow": 1,
+  "maxRow": 8,
+  "headline": {
+   "en": "Knight Bus conductor questioned",
+   "tr": "Gece Otobüsü kondüktörü sorgulandı"
+  },
+  "body": {
+   "en": "Stan Shunpike denies boasting about Death Eater plans in a pub. His friends say he 'just likes to talk'.",
+   "tr": "Stan Shunpike bir barda Ölüm Yiyen planlarıyla övündüğünü reddediyor. Arkadaşları 'sadece konuşmayı sevdiğini' söylüyor."
+  }
+ },
+ {
+  "id": "gringotts_security",
+  "minRow": 2,
+  "maxRow": 9,
+  "headline": {
+   "en": "Gringotts doubles its security",
+   "tr": "Gringotts güvenliğini iki katına çıkardı"
+  },
+  "body": {
+   "en": "Customers now face Probity Probes at every door. The goblins refuse to say what they are afraid of.",
+   "tr": "Müşteriler artık her kapıda Dürüstlük Sondalarıyla karşılaşıyor. Goblinler neden korktuklarını söylemiyor."
+  }
+ },
+ {
+  "id": "wheezes",
+  "minRow": 2,
+  "maxRow": 9,
+  "headline": {
+   "en": "Joke shop opens in Diagon Alley despite the dark times",
+   "tr": "Karanlık günlere rağmen Diagon Yolu'nda şaka dükkânı açıldı"
+  },
+  "body": {
+   "en": "The owners, two former Hogwarts students, say 'people need a laugh now more than ever'.",
+   "tr": "Dükkânın sahipleri, iki eski Hogwarts öğrencisi, 'insanların şimdi her zamankinden çok gülmeye ihtiyacı olduğunu' söylüyor."
+  }
+ },
+ {
+  "id": "dementors_loose",
+  "minRow": 4,
+  "maxRow": 10,
+  "headline": {
+   "en": "Dementors seen far from Azkaban",
+   "tr": "Ruh Emiciler Azkaban'dan çok uzakta görüldü"
+  },
+  "body": {
+   "en": "The Ministry says the guards are 'on patrol'. Nobody will say whose orders they are following.",
+   "tr": "Bakanlık muhafızların 'devriyede' olduğunu söylüyor. Kimin emrini dinledikleriniyse kimse söylemiyor."
+  }
+ },
+ {
+  "id": "bridge",
+  "minRow": 4,
+  "maxRow": 10,
+  "headline": {
+   "en": "Bridge collapse blamed on 'freak weather'",
+   "tr": "Köprü çöküşü 'tuhaf havaya' bağlandı"
+  },
+  "body": {
+   "en": "Muggle newspapers are baffled. Ministry Obliviators have been working through the night.",
+   "tr": "Muggle gazeteleri şaşkın. Bakanlık Hafıza Değiştiricileri bütün gece çalıştı."
+  }
+ },
+ {
+  "id": "inferi_rumours",
+  "minRow": 4,
+  "maxRow": 10,
+  "headline": {
+   "en": "Inferi? 'Pure rumour', says Ministry",
+   "tr": "Inferiler mi? Bakanlığa göre 'tamamen söylenti'"
+  },
+  "body": {
+   "en": "Even so, the Ministry has posted leaflets advising witches and wizards what to do if a dead neighbour comes calling.",
+   "tr": "Yine de Bakanlık, ölü bir komşu kapıyı çalarsa ne yapılacağını anlatan broşürler dağıttı."
+  }
+ },
+ {
+  "id": "lestrange_sighted",
+  "minRow": 7,
+  "maxRow": 10,
+  "headline": {
+   "en": "Lestrange sighted near the north road",
+   "tr": "Lestrange kuzey yolunun yakınında görüldü"
+  },
+  "body": {
+   "en": "Aurors urge travellers to turn back. Those who have met her are not available for comment.",
+   "tr": "Seherbazlar yolculara geri dönmelerini öğütlüyor. Onunla karşılaşanlar yorum yapamayacak durumda."
+  }
+ },
+ {
+  "id": "greyback_bites",
+  "minRow": 6,
+  "maxRow": 10,
+  "headline": {
+   "en": "Werewolf attacks rise in the north",
+   "tr": "Kuzeyde kurt adam saldırıları arttı"
+  },
+  "body": {
+   "en": "Fenrir Greyback's name is whispered in every village. The Ministry has issued 'guidance'.",
+   "tr": "Her köyde Fenrir Greyback'in adı fısıldanıyor. Bakanlık 'rehber' yayımladı."
+  }
+ },
+ {
+  "id": "dark_mark",
+  "minRow": 10,
+  "maxRow": 11,
+  "headline": {
+   "en": "Dark Mark over the northern hills",
+   "tr": "Kuzey tepelerinin üstünde Karanlık İşaret"
+  },
+  "body": {
+   "en": "A green skull hung in the sky for an hour last night. The Ministry asks for calm.",
+   "tr": "Dün gece bir saat boyunca gökyüzünde yeşil bir kafatası asılı kaldı. Bakanlık sakin olunmasını istiyor."
+  }
+ },
+ {
+  "id": "fudge_calm",
+  "minRow": 10,
+  "maxRow": 11,
+  "headline": {
+   "en": "Fudge: 'No cause for panic'",
+   "tr": "Fudge: 'Paniğe gerek yok'"
+  },
+  "body": {
+   "en": "The Minister spoke from behind six Aurors. He did not take questions.",
+   "tr": "Bakan altı Seherbazın arkasından konuştu. Soru almadı."
+  }
+ }
 ]

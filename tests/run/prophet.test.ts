@@ -27,7 +27,7 @@ describe('Daily Prophet', () => {
 
   it('prefers stories about what you did', () => {
     const withSirius = recruit(at(1), 'sirius');
-    expect(prophetFor(withSirius)!.id).toBe('sirius_bike');
+    expect(prophetFor(withSirius)!.id).toBe('sirius_seen');
     expect(prophetFor(at(1, { flags: { order_member: true } }))!.id).toBe('order_denied');
   });
 
@@ -37,8 +37,15 @@ describe('Daily Prophet', () => {
     expect(later.id).not.toBe(first.id);
   });
 
-  it('runs the late-road general news when nothing personal fits', () => {
-    expect(prophetFor(at(10))!.id).toBe('dark_mark');
-    expect(prophetFor(at(7))!.id).toBe('lestrange_sighted');
+  it('picks general news that fits the stage of the road', () => {
+    const late = prophetFor(at(10))!;
+    expect(PROPHET.find((p) => p.id === late.id)!.maxRow ?? 99).toBeGreaterThanOrEqual(10);
+    expect(late.minRow).toBeLessThanOrEqual(10);
+  });
+
+  it('different runs read different papers', () => {
+    const ids = new Set<string>();
+    for (let seed = 1; seed <= 30; seed++) ids.add(prophetFor(at(1, { seed }))!.id);
+    expect(ids.size).toBeGreaterThanOrEqual(4);
   });
 });

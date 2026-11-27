@@ -7,6 +7,8 @@ type Localized = Partial<Record<Locale, string>> & { en: string };
 export interface ProphetDef {
   id: string;
   minRow: number;
+  /** Last row this story can run (general news fits a stage of the road). */
+  maxRow?: number;
   race?: RaceId;
   companion?: string;
   flag?: string;
@@ -31,14 +33,18 @@ const personal = (p: ProphetDef) => !!(p.race || p.companion || p.flag || p.spel
 
 /**
  * The paper due at the player's current row, if any: stories about what the
- * player did come first, then the general news for this stage of the road.
- * Each story runs at most once per run.
+ * player did come first, then a seeded pick from the general news for this
+ * stage of the road. Each story runs at most once per run.
  */
 export function prophetFor(state: GameState): (ProphetDef & { flag: string }) | null {
   const row = state.position?.row;
   if (row === undefined || !PROPHET_ROWS.includes(row) || state.flags[`prophet@${row}`]) return null;
   const seen = (p: ProphetDef) => Object.values(state.flags).includes(p.id);
-  const options = PROPHET.filter((p) => row >= p.minRow && !seen(p) && fits(p, state));
-  const pick = options.find(personal) ?? options.sort((a, b) => b.minRow - a.minRow)[0];
-  return pick ? { ...pick, flag: `prophet@${row}` } : null;
+  const options = PROPHET.filter((p) => row >= p.minRow && row <= (p.maxRow ?? 99) && !seen(p) && fits(p, state));
+  const mine = options.filter(personal);
+  const pool = mine.length ? mine : options;
+  if (pool.length === 0) return null;
+  // Different runs (seeds) read different papers; the same run always gets the same one.
+  const h = Math.abs(Math.imul(state.seed ^ (row * 2654435761), 2246822519)) >>> 0;
+  return { ...pool[h % pool.length]!, flag: `prophet@${row}` };
 }
