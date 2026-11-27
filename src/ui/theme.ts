@@ -20,11 +20,16 @@ export const palette = {
   critFailure: '#ff5a4a',
   dieFace: '#2a3550',
   dieFaceDark: '#141a2a',
+  mapInk: '#3a2414',
+  inkRed: '#7a1e14',
+  inkFaded: '#7a6248',
 } as const;
 
 export const fonts = {
   display: '"Cinzel", Georgia, serif',
   body: '"EB Garamond", Georgia, serif',
+  /** Old ink handwriting for the map and the Daily Prophet. */
+  hand: '"IM Fell English", Georgia, serif',
 } as const;
 
 /** Phaser wants numeric colours for shapes. */

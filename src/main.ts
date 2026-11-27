@@ -19,6 +19,8 @@ async function start(): Promise<void> {
     document.fonts.load('700 32px Cinzel'),
     document.fonts.load('400 20px "EB Garamond"'),
     document.fonts.load('italic 400 20px "EB Garamond"'),
+    document.fonts.load('400 20px "IM Fell English"'),
+    document.fonts.load('italic 400 20px "IM Fell English"'),
   ]);
   document.documentElement.lang = (await import('./i18n')).i18n.locale;
   installDisplayCaps();

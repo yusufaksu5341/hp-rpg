@@ -1,13 +1,13 @@
 import Phaser from 'phaser';
 import { fonts, palette } from '../ui/theme';
 
-export const ART = ['title', 'map', 'battle', 'event', 'rest', 'boss'] as const;
+export const ART = ['title', 'map', 'battle', 'event', 'rest', 'boss', 'parchment'] as const;
 export const ICONS = [
   'node-battle', 'node-elite', 'node-boss', 'node-event', 'node-rest', 'node-treasure', 'node-shop',
   'spell-stun', 'spell-fire', 'spell-ice', 'spell-swirl', 'spell-unlock', 'spell-feather', 'spell-ghost', 'spell-blast',
   'spell-heal', 'spell-shield', 'spell-break', 'spell-push', 'spell-light', 'spell-spark', 'spell-sparkles', 'spell-water',
   'spell-potion', 'spell-staff', 'spell-skull', 'spell-snake', 'spell-vine', 'boon', 'hp',
-  'foe-spider', 'foe-wolf', 'foe-zombie', 'foe-hood', 'foe-mask',
+  'foe-spider', 'foe-wolf', 'foe-zombie', 'foe-hood', 'foe-mask', 'map-steps', 'prophet', 'owl',
 ] as const;
 
 /** Loads every painting and icon once, with a progress bar. */

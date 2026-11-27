@@ -8,11 +8,12 @@ Background paintings are public-domain works downloaded from Wikimedia Commons (
 - `art/event.jpg`: Caspar David Friedrich - Abtei im Eichwald - Google Art Project, by Caspar David Friedrich. Public domain. https://commons.wikimedia.org/wiki/File:Caspar_David_Friedrich_-_Abtei_im_Eichwald_-_Google_Art_Project.jpg
 - `art/rest.jpg`: Caspar David Friedrich - Winterlandschaft mit Kirche (Dortmund), by Caspar David Friedrich. Public domain. https://commons.wikimedia.org/wiki/File:Caspar_David_Friedrich_-_Winterlandschaft_mit_Kirche_(Dortmund).jpg
 - `art/boss.jpg`: Arnold Böcklin - Die Toteninsel III (Alte Nationalgalerie, Berlin), by Arnold Böcklin. Public domain. https://commons.wikimedia.org/wiki/File:Arnold_B%C3%B6cklin_-_Die_Toteninsel_III_(Alte_Nationalgalerie,_Berlin).jpg
+- `art/parchment.jpg`: Old Paper texture. Public domain. https://commons.wikimedia.org/wiki/File:Old_Paper_texture.jpg
 
 ## Icons
 
 Icons in `icons/` are from https://game-icons.net, licensed CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/).
-Authors: Carl Olsen, Delapouite, Lorc.
+Authors: Caro Asercion, Carl Olsen, Delapouite, Lorc.
 
 ## Characters
 

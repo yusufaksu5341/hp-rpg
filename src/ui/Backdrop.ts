@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 
-export type ArtKey = 'title' | 'map' | 'battle' | 'event' | 'rest' | 'boss';
+export type ArtKey = 'title' | 'map' | 'battle' | 'event' | 'rest' | 'boss' | 'parchment';
 
 /** Tags in the Ink events use these ids; anything unknown falls back to the event painting. */
 const TAG_TO_ART: Record<string, ArtKey> = {
