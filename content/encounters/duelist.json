@@ -14,10 +14,10 @@
  ],
  "enemies": [
   {
-   "id": "duelist",
+   "id": "rosier",
    "name": {
-    "en": "Masked Duelist",
-    "tr": "Maskeli Düellocu"
+    "en": "Evan Rosier",
+    "tr": "Evan Rosier"
    },
    "x": 6,
    "y": 2,
@@ -27,7 +27,22 @@
    "attackBonus": 4,
    "damage": "1d6",
    "range": 1,
-   "icon": "foe-mask",
+   "look": {
+    "body": "male",
+    "skin": "light",
+    "head": "human_male",
+    "hair": {
+     "style": "parted",
+     "color": "blonde"
+    },
+    "outfit": {
+     "kind": "frock",
+     "color": "forest"
+    },
+    "scarf": "forest",
+    "legs": "black",
+    "feet": "black"
+   },
    "spells": [
     "stupefy",
     "expelliarmus",

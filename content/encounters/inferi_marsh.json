@@ -25,15 +25,25 @@
    },
    "x": 6,
    "y": 0,
-   "maxHp": 7,
+   "maxHp": 8,
    "ac": 9,
    "move": 2,
    "attackBonus": 3,
    "damage": "1d6+1",
    "range": 1,
-   "icon": "foe-zombie",
+   "look": {
+    "body": "zombie",
+    "skin": "zombie",
+    "head": "zombie",
+    "legs": "gray"
+   },
    "saves": {
     "con": 2
+   },
+   "weakTo": {
+    "incendio": 2,
+    "confringo": 2,
+    "lumos_maxima": 2
    }
   },
   {
@@ -44,15 +54,25 @@
    },
    "x": 7,
    "y": 2,
-   "maxHp": 7,
+   "maxHp": 8,
    "ac": 9,
    "move": 2,
    "attackBonus": 3,
    "damage": "1d6+1",
    "range": 1,
-   "icon": "foe-zombie",
+   "look": {
+    "body": "zombie",
+    "skin": "zombie",
+    "head": "zombie",
+    "legs": "gray"
+   },
    "saves": {
     "con": 2
+   },
+   "weakTo": {
+    "incendio": 2,
+    "confringo": 2,
+    "lumos_maxima": 2
    }
   },
   {
@@ -63,15 +83,25 @@
    },
    "x": 6,
    "y": 5,
-   "maxHp": 7,
+   "maxHp": 8,
    "ac": 9,
    "move": 2,
    "attackBonus": 3,
    "damage": "1d6+1",
    "range": 1,
-   "icon": "foe-zombie",
+   "look": {
+    "body": "zombie",
+    "skin": "zombie",
+    "head": "zombie",
+    "legs": "gray"
+   },
    "saves": {
     "con": 2
+   },
+   "weakTo": {
+    "incendio": 2,
+    "confringo": 2,
+    "lumos_maxima": 2
    }
   }
  ],

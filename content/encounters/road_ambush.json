@@ -35,7 +35,25 @@
    "attackBonus": 3,
    "damage": "1d6+1",
    "range": 1,
-   "avatarSeed": "snatcher-a",
+   "look": {
+    "body": "male",
+    "skin": "olive",
+    "head": "human_male",
+    "hair": {
+     "style": "unkempt",
+     "color": "dark_brown"
+    },
+    "beard": {
+     "style": "beard",
+     "color": "dark_brown"
+    },
+    "outfit": {
+     "kind": "frock",
+     "color": "brown"
+    },
+    "legs": "charcoal",
+    "feet": "brown"
+   },
    "saves": {
     "str": 0,
     "dex": 0,
@@ -57,7 +75,21 @@
    "attackBonus": 3,
    "damage": "1d6+1",
    "range": 1,
-   "avatarSeed": "snatcher-b",
+   "look": {
+    "body": "male",
+    "skin": "olive",
+    "head": "human_male",
+    "hair": {
+     "style": "buzzcut",
+     "color": "dark_brown"
+    },
+    "outfit": {
+     "kind": "frock",
+     "color": "brown"
+    },
+    "legs": "charcoal",
+    "feet": "brown"
+   },
    "saves": {
     "str": 0,
     "dex": 0,

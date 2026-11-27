@@ -1,0 +1,106 @@
+{
+ "id": "dolohov",
+ "tier": "elite",
+ "minRow": 4,
+ "blocked": [
+  [
+   3,
+   1
+  ],
+  [
+   3,
+   4
+  ]
+ ],
+ "enemies": [
+  {
+   "id": "dolohov",
+   "name": {
+    "en": "Antonin Dolohov",
+    "tr": "Antonin Dolohov"
+   },
+   "x": 7,
+   "y": 2,
+   "maxHp": 22,
+   "ac": 13,
+   "move": 3,
+   "attackBonus": 4,
+   "damage": "1d6",
+   "range": 1,
+   "look": {
+    "body": "male",
+    "skin": "light",
+    "head": "human_male_gaunt",
+    "hair": {
+     "style": "plain",
+     "color": "black"
+    },
+    "outfit": {
+     "kind": "frock",
+     "color": "black"
+    },
+    "cape": "black",
+    "legs": "black",
+    "feet": "black"
+   },
+   "spells": [
+    "dolohov_curse",
+    "stupefy"
+   ],
+   "spellAttack": 5,
+   "saves": {
+    "dex": 2,
+    "wis": 1
+   }
+  },
+  {
+   "id": "de_escort",
+   "name": {
+    "en": "Death Eater",
+    "tr": "Ölüm Yiyen"
+   },
+   "x": 6,
+   "y": 4,
+   "maxHp": 10,
+   "ac": 12,
+   "move": 3,
+   "attackBonus": 3,
+   "damage": "1d6",
+   "range": 1,
+   "look": {
+    "body": "male",
+    "skin": "light",
+    "head": "human_male_gaunt",
+    "outfit": {
+     "kind": "frock",
+     "color": "black"
+    },
+    "cape": "black",
+    "hat": {
+     "kind": "hood",
+     "color": "black"
+    },
+    "mask": "steel",
+    "legs": "black",
+    "feet": "black"
+   },
+   "spells": [
+    "crucio"
+   ],
+   "spellAttack": 4,
+   "saveDc": 12,
+   "saves": {
+    "str": 0,
+    "dex": 0,
+    "con": 0,
+    "wis": 0
+   }
+  }
+ ],
+ "width": 8,
+ "height": 6,
+ "playerStart": [
+  1,
+  2
+ ]
+}

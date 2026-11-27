@@ -1,5 +1,5 @@
 {
- "id": "werewolf",
+ "id": "fenrir_greyback",
  "tier": "elite",
  "minRow": 4,
  "blocked": [
@@ -18,20 +18,29 @@
  ],
  "enemies": [
   {
-   "id": "werewolf",
+   "id": "greyback",
    "name": {
-    "en": "Werewolf",
-    "tr": "Kurt Adam"
+    "en": "Fenrir Greyback",
+    "tr": "Fenrir Greyback"
    },
    "x": 6,
    "y": 2,
-   "maxHp": 26,
-   "ac": 12,
+   "maxHp": 30,
+   "ac": 13,
    "move": 4,
    "attackBonus": 5,
-   "damage": "2d6+1",
+   "damage": "2d6+2",
    "range": 1,
-   "icon": "foe-wolf",
+   "look": {
+    "body": "male",
+    "skin": "fur_grey",
+    "head": "wolf",
+    "outfit": {
+     "kind": "shirt",
+     "color": "brown"
+    },
+    "legs": "brown"
+   },
    "saves": {
     "str": 3,
     "con": 3

@@ -27,7 +27,25 @@
    "attackBonus": 3,
    "damage": "1d6",
    "range": 1,
-   "avatarSeed": "patrol-a",
+   "look": {
+    "body": "male",
+    "skin": "light",
+    "head": "human_male",
+    "hair": {
+     "style": "parted",
+     "color": "chestnut"
+    },
+    "outfit": {
+     "kind": "frock",
+     "color": "navy"
+    },
+    "hat": {
+     "kind": "wizard",
+     "color": "navy"
+    },
+    "legs": "navy",
+    "feet": "black"
+   },
    "spells": [
     "stupefy"
    ],
@@ -53,7 +71,25 @@
    "attackBonus": 3,
    "damage": "1d6",
    "range": 1,
-   "avatarSeed": "patrol-b",
+   "look": {
+    "body": "male",
+    "skin": "light",
+    "head": "human_male",
+    "hair": {
+     "style": "plain",
+     "color": "chestnut"
+    },
+    "outfit": {
+     "kind": "frock",
+     "color": "navy"
+    },
+    "hat": {
+     "kind": "wizard",
+     "color": "navy"
+    },
+    "legs": "navy",
+    "feet": "black"
+   },
    "saves": {
     "str": 0,
     "dex": 0,

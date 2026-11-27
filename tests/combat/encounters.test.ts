@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { ENCOUNTERS, buildBattle, chooseEncounter, playerUnit } from '../../src/combat/encounters';
 import { Rng } from '../../src/core/rng';
-import { DEFAULT_AVATAR } from '../../src/core/state';
+import { DEFAULT_LOOK } from '../../src/core/state';
 import { addBoon, startRun } from '../../src/run/run';
 
-const human = () => startRun({ name: 'Elara', race: 'human_wizard', avatar: DEFAULT_AVATAR, seed: 1, now: 0 });
+const human = () => startRun({ name: 'Elara', race: 'human_wizard', look: DEFAULT_LOOK, seed: 1, now: 0 });
 
 describe('encounters', () => {
   it('derives player stats from abilities, race, run HP and boons', () => {

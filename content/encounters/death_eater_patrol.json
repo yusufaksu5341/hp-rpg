@@ -1,0 +1,108 @@
+{
+ "id": "death_eater_patrol",
+ "tier": "battle",
+ "minRow": 3,
+ "blocked": [
+  [
+   3,
+   0
+  ],
+  [
+   3,
+   4
+  ],
+  [
+   3,
+   5
+  ]
+ ],
+ "enemies": [
+  {
+   "id": "de_a",
+   "name": {
+    "en": "Death Eater",
+    "tr": "Ölüm Yiyen"
+   },
+   "x": 6,
+   "y": 1,
+   "maxHp": 10,
+   "ac": 12,
+   "move": 3,
+   "attackBonus": 3,
+   "damage": "1d6",
+   "range": 1,
+   "look": {
+    "body": "male",
+    "skin": "light",
+    "head": "human_male_gaunt",
+    "outfit": {
+     "kind": "frock",
+     "color": "black"
+    },
+    "cape": "black",
+    "hat": {
+     "kind": "hood",
+     "color": "black"
+    },
+    "mask": "steel",
+    "legs": "black",
+    "feet": "black"
+   },
+   "spells": [
+    "crucio"
+   ],
+   "spellAttack": 4,
+   "saveDc": 12,
+   "saves": {
+    "dex": 1,
+    "wis": 1
+   }
+  },
+  {
+   "id": "de_b",
+   "name": {
+    "en": "Death Eater",
+    "tr": "Ölüm Yiyen"
+   },
+   "x": 7,
+   "y": 4,
+   "maxHp": 10,
+   "ac": 12,
+   "move": 3,
+   "attackBonus": 3,
+   "damage": "1d6",
+   "range": 1,
+   "look": {
+    "body": "male",
+    "skin": "light",
+    "head": "human_male_gaunt",
+    "outfit": {
+     "kind": "frock",
+     "color": "black"
+    },
+    "cape": "black",
+    "hat": {
+     "kind": "hood",
+     "color": "black"
+    },
+    "mask": "steel",
+    "legs": "black",
+    "feet": "black"
+   },
+   "spells": [
+    "stupefy"
+   ],
+   "spellAttack": 4,
+   "saves": {
+    "dex": 1,
+    "wis": 1
+   }
+  }
+ ],
+ "width": 8,
+ "height": 6,
+ "playerStart": [
+  1,
+  2
+ ]
+}

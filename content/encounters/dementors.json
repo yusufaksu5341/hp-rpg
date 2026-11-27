@@ -1,0 +1,113 @@
+{
+ "id": "dementors",
+ "tier": "elite",
+ "minRow": 4,
+ "blocked": [
+  [
+   2,
+   2
+  ],
+  [
+   5,
+   1
+  ],
+  [
+   5,
+   4
+  ]
+ ],
+ "enemies": [
+  {
+   "id": "dementor_a",
+   "name": {
+    "en": "Dementor",
+    "tr": "Ruh Emici"
+   },
+   "x": 6,
+   "y": 1,
+   "maxHp": 18,
+   "ac": 10,
+   "move": 3,
+   "attackBonus": 4,
+   "damage": "1d6",
+   "range": 1,
+   "look": {
+    "body": "skeleton",
+    "skin": "light",
+    "head": "skeleton",
+    "outfit": {
+     "kind": "shirt",
+     "color": "black"
+    },
+    "cape": "black",
+    "hat": {
+     "kind": "hood",
+     "color": "black"
+    }
+   },
+   "saves": {
+    "con": 5,
+    "wis": 5
+   },
+   "onlyHurtBy": [
+    "patronus"
+   ],
+   "weakTo": {
+    "patronus": 3
+   },
+   "aura": {
+    "damage": 2,
+    "range": 1
+   }
+  },
+  {
+   "id": "dementor_b",
+   "name": {
+    "en": "Dementor",
+    "tr": "Ruh Emici"
+   },
+   "x": 7,
+   "y": 4,
+   "maxHp": 18,
+   "ac": 10,
+   "move": 3,
+   "attackBonus": 4,
+   "damage": "1d6",
+   "range": 1,
+   "look": {
+    "body": "skeleton",
+    "skin": "light",
+    "head": "skeleton",
+    "outfit": {
+     "kind": "shirt",
+     "color": "black"
+    },
+    "cape": "black",
+    "hat": {
+     "kind": "hood",
+     "color": "black"
+    }
+   },
+   "saves": {
+    "con": 5,
+    "wis": 5
+   },
+   "onlyHurtBy": [
+    "patronus"
+   ],
+   "weakTo": {
+    "patronus": 3
+   },
+   "aura": {
+    "damage": 2,
+    "range": 1
+   }
+  }
+ ],
+ "width": 8,
+ "height": 6,
+ "playerStart": [
+  1,
+  2
+ ]
+}

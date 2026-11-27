@@ -1,7 +1,7 @@
 import { spell, type SpellDef } from '../content/spells';
 import { isSuccess, rollD20, rollNotation, skillCheck, type SkillCheckResult } from '../core/dice';
 import type { Rng } from '../core/rng';
-import type { AbilityId, Avatar } from '../core/state';
+import type { AbilityId, Look } from '../core/state';
 
 export type Side = 'player' | 'enemy';
 
@@ -36,7 +36,11 @@ export interface UnitSpec {
   onlyHurtBy?: string[];
   /** Hurts every enemy within `range` at the start of that enemy's turn. */
   aura?: { damage: number; range: number };
-  avatar?: Avatar;
+  /** Full-body look; creatures without one use `icon`. */
+  look?: Look;
+  icon?: string;
+  /** Sprite size multiplier (half-giants are big, house-elves small). */
+  size?: number;
 }
 
 export interface Statuses {

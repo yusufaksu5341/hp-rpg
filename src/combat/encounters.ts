@@ -3,7 +3,7 @@ import { companion } from '../content/companions';
 import { RACES } from '../content/races';
 import { SPELLS } from '../content/spells';
 import type { Rng } from '../core/rng';
-import { ABILITY_IDS, abilityModifier, proficiencyBonus, type GameState } from '../core/state';
+import { ABILITY_IDS, abilityModifier, proficiencyBonus, type GameState, type Look } from '../core/state';
 import type { Locale } from '../i18n/i18n';
 import { companionUnitId } from '../run/party';
 import { createBattle, type BattleState, type UnitSpec } from './battle';
@@ -14,9 +14,9 @@ export type EncounterTier = 'battle' | 'elite' | 'boss' | 'event';
 
 interface UnitData extends Omit<UnitSpec, 'name' | 'side'> {
   name: LocalName;
-  /** Seed for a generated DiceBear face (people). */
-  avatarSeed?: string;
-  /** Icon in public/assets/icons for creatures. */
+  /** Full-body look for people and humanoid creatures. */
+  look?: Look;
+  /** Icon in public/assets/icons for creatures with no body sprite (acromantulas). */
   icon?: string;
 }
 
@@ -57,7 +57,8 @@ export function playerUnit(state: GameState, x: number, y: number): UnitSpec & {
     saveDc: 8 + prof + power,
     saves: Object.fromEntries(ABILITY_IDS.map((a) => [a, abilityModifier(c.abilities[a])])),
     mods: { damage: mods.damage, range: mods.range, cooldown: mods.cooldown, enemyAttack: mods.enemyAttack },
-    avatar: c.avatar,
+    look: c.look,
+    size: RACES[c.race].size,
   };
 }
 
@@ -102,7 +103,8 @@ export function buildBattle(def: EncounterDef, state: GameState, locale: Locale)
       spellAttack: d.spellAttack,
       saveDc: d.saveDc,
       saves: d.saves,
-      avatar: d.avatar,
+      look: d.look,
+      size: d.size,
     };
   });
   return createBattle({
@@ -123,7 +125,7 @@ export function parseEncounter(raw: unknown): EncounterDef {
   if (!e.enemies?.length) throw new Error(`Encounter ${e.id}: no enemies`);
   for (const u of e.enemies) {
     for (const s of u.spells ?? []) if (!SPELLS[s]) throw new Error(`Encounter ${e.id}: unknown spell ${s}`);
-    if (!u.icon && !u.avatarSeed) throw new Error(`Encounter ${e.id}: ${u.id} has no look`);
+    if (!u.icon && !u.look) throw new Error(`Encounter ${e.id}: ${u.id} has no look`);
   }
   return e;
 }
