@@ -1,0 +1,44 @@
+{
+ "id": "pip",
+ "race": "house_elf",
+ "name": {
+  "en": "Pip",
+  "tr": "Pip"
+ },
+ "role": {
+  "en": "Freed house-elf. Fast, fragile, and very good with water.",
+  "tr": "Özgür bırakılmış ev cini. Hızlı, kırılgan ve suyla çok iyi."
+ },
+ "maxHp": 12,
+ "ac": 13,
+ "move": 5,
+ "attackBonus": 4,
+ "damage": "1d4+2",
+ "range": 4,
+ "spellAttack": 5,
+ "saveDc": 13,
+ "saves": {
+  "str": -2,
+  "dex": 2,
+  "con": 0,
+  "int": 1,
+  "wis": 2,
+  "cha": 0
+ },
+ "spells": [
+  "aguamenti",
+  "impedimenta"
+ ],
+ "avatar": {
+  "seed": "pip",
+  "skinColor": "b8c4a8",
+  "hair": "short05",
+  "hairColor": "afafaf",
+  "eyes": "variant20",
+  "eyebrows": "variant08",
+  "mouth": "variant05",
+  "glasses": null,
+  "earrings": "variant02",
+  "features": null
+ }
+}

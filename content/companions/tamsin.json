@@ -1,0 +1,44 @@
+{
+ "id": "tamsin",
+ "race": "human_wizard",
+ "name": {
+  "en": "Tamsin Reed",
+  "tr": "Tamsin Reed"
+ },
+ "role": {
+  "en": "Road guide. Keeps people alive from a distance.",
+  "tr": "Yol rehberi. İnsanları uzaktan hayatta tutar."
+ },
+ "maxHp": 16,
+ "ac": 12,
+ "move": 3,
+ "attackBonus": 4,
+ "damage": "1d6+2",
+ "range": 3,
+ "spellAttack": 4,
+ "saveDc": 12,
+ "saves": {
+  "str": 0,
+  "dex": 2,
+  "con": 1,
+  "int": 1,
+  "wis": 1,
+  "cha": 1
+ },
+ "spells": [
+  "expelliarmus",
+  "episkey"
+ ],
+ "avatar": {
+  "seed": "tamsin",
+  "skinColor": "f2d3b1",
+  "hair": "long12",
+  "hairColor": "ab2a18",
+  "eyes": "variant09",
+  "eyebrows": "variant03",
+  "mouth": "variant12",
+  "glasses": null,
+  "earrings": null,
+  "features": "freckles"
+ }
+}

@@ -40,11 +40,11 @@ export interface Character {
   avatar: Avatar;
 }
 
-/** A companion who joined during this run. Fights next to the player. */
-export interface Companion extends Character {
+/** A companion who joined during this run. Everything else comes from content/companions/<id>.json. */
+export interface Companion {
+  id: string;
   hp: number;
   maxHp: number;
-  spells: string[];
 }
 
 export type FlagValue = boolean | number | string;
@@ -74,7 +74,7 @@ export type RunStatus = 'active' | 'won' | 'dead';
 export type Pending =
   | { type: 'event'; eventId: string; origin?: boolean }
   | { type: 'battle'; encounterId: string; tier: 'battle' | 'elite' | 'boss' }
-  | { type: 'reward'; tier: 'battle' | 'elite' | 'boss'; gold: number; spells: string[]; boon: string | null }
+  | { type: 'reward'; tier: 'battle' | 'elite' | 'boss'; gold: number; spells: string[]; boon: string | null; fallen: string[] }
   | { type: 'rest'; spells: string[] }
   | { type: 'shop'; spells: string[]; boon: string | null; sold: string[] }
   | { type: 'treasure'; boon: string | null };

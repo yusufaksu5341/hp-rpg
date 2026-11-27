@@ -1,0 +1,43 @@
+{
+ "id": "brann",
+ "race": "half_giant",
+ "name": {
+  "en": "Brann",
+  "tr": "Brann"
+ },
+ "role": {
+  "en": "Half-giant from the mountain clans. Stands in front and does not move.",
+  "tr": "Dağ kabilelerinden bir yarı-dev. Önde durur ve kımıldamaz."
+ },
+ "maxHp": 28,
+ "ac": 11,
+ "move": 3,
+ "attackBonus": 5,
+ "damage": "2d6+1",
+ "range": 1,
+ "spellAttack": 3,
+ "saveDc": 11,
+ "saves": {
+  "str": 3,
+  "dex": -1,
+  "con": 3,
+  "int": -1,
+  "wis": 0,
+  "cha": 0
+ },
+ "spells": [
+  "depulso"
+ ],
+ "avatar": {
+  "seed": "brann",
+  "skinColor": "a0522d",
+  "hair": "short11",
+  "hairColor": "0e0e0e",
+  "eyes": "variant02",
+  "eyebrows": "variant12",
+  "mouth": "variant22",
+  "glasses": null,
+  "earrings": null,
+  "features": "mustache"
+ }
+}

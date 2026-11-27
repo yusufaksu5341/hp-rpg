@@ -13,6 +13,7 @@ import {
   type RaceId,
 } from '../core/state';
 import { generateMap, nextNodes } from './map';
+import { healParty } from './party';
 
 /** Start a fresh run for a character built in the creator. */
 export function startRun(opts: { name: string; race: RaceId; avatar: Avatar; seed: number; now: number }): GameState {
@@ -98,8 +99,11 @@ export function randomBoon(state: GameState, rng: Rng): string | null {
   return options.length ? options[rng.int(0, options.length - 1)]!.id : null;
 }
 
+export const REST_HEAL = 0.3;
+
+/** Rest heals the player and every companion by 30% of their max health. */
 export function restHeal(state: GameState): GameState {
-  return changeHp(state, Math.ceil(state.maxHp * 0.3));
+  return healParty(changeHp(state, Math.ceil(state.maxHp * REST_HEAL)), REST_HEAL);
 }
 
 export function battleGold(rng: Rng, kind: 'battle' | 'elite' | 'boss'): number {
