@@ -3,30 +3,35 @@ import { boon, localized } from '../content/boons';
 import { RACES, RACE_ORDER } from '../content/races';
 import { spellName, spellPool } from '../content/spells';
 import { Rng } from '../core/rng';
-import { abilityModifier, type Avatar, type RaceId } from '../core/state';
+import { abilityModifier, type Look, type RaceId } from '../core/state';
 import { advance, startNewRun } from '../game/session';
 import { i18n, t } from '../i18n';
 import { randomSeed } from '../platform/seed';
-import { AVATAR_OPTIONS, avatarTexture, randomAvatar, type AvatarPart } from '../ui/avatar';
+import { addCharacter } from '../ui/lpc/composer';
+import { FROCK_COLORS, HAIR_COLORS, HAIR_STYLES, HAT_COLORS, HOUSE_COLORS, ROBE_COLORS } from '../ui/lpc/look';
 import { paintingBackdrop } from '../ui/Backdrop';
 import { Button } from '../ui/kit/Button';
 import { drawPanel } from '../ui/kit/Panel';
 import { fonts, hex, palette } from '../ui/theme';
 
-const PARTS: AvatarPart[] = ['skinColor', 'hair', 'hairColor', 'eyes', 'eyebrows', 'mouth', 'glasses', 'earrings', 'features'];
+type Part = 'body' | 'head' | 'skin' | 'hair' | 'hairColor' | 'outfit' | 'scarf' | 'glasses' | 'hat' | 'beard';
+const PARTS: Part[] = ['body', 'head', 'skin', 'hair', 'hairColor', 'outfit', 'scarf', 'glasses', 'hat', 'beard'];
+const SCARVES = [null, ...Object.values(HOUSE_COLORS)] as const;
+const GLASSES = [null, 'round', 'halfmoon'] as const;
+const HATS = [null, ...HAT_COLORS] as const;
+const BEARDS = [null, 'mustache', 'beard', 'winter'] as const;
 
 /** Pick a race, build a face part by part (DiceBear "adventurer"), name the character, start a run. */
 export class CreatorScene extends Phaser.Scene {
   private race: RaceId = 'human_wizard';
-  private avatar!: Avatar;
+  private look!: Look;
   private raceCards = new Map<RaceId, Phaser.GameObjects.Graphics>();
   private details!: Phaser.GameObjects.Text;
   private detailTitle!: Phaser.GameObjects.Text;
-  private portrait?: Phaser.GameObjects.Image;
-  private partValues = new Map<AvatarPart, Phaser.GameObjects.Text>();
+  private portrait?: Phaser.GameObjects.Sprite;
+  private partValues = new Map<Part, Phaser.GameObjects.Text>();
   private nameInput!: HTMLInputElement;
   private begin!: Button;
-  private renderToken = 0;
 
   constructor() {
     super('Creator');
@@ -36,7 +41,7 @@ export class CreatorScene extends Phaser.Scene {
     paintingBackdrop(this, 'rest', 0.62);
     this.raceCards.clear();
     this.partValues.clear();
-    this.avatar = randomAvatar(new Rng(randomSeed()), RACES[this.race].skinTones, String(randomSeed()));
+    this.look = this.randomLook();
 
     this.add.text(40, 26, t('creator.title'), { fontFamily: fonts.display, fontSize: '36px', color: palette.bone });
 
@@ -62,16 +67,16 @@ export class CreatorScene extends Phaser.Scene {
     drawPanel(pg, 560, 90, 300, 330, { alpha: 0.9 });
     this.add.circle(710, 245, 130, hex(palette.slate), 0.6);
     new Button(this, 710, 455, t('creator.randomize'), () => {
-      this.avatar = randomAvatar(new Rng(randomSeed()), RACES[this.race].skinTones, String(randomSeed()));
+      this.look = this.randomLook();
       this.refreshAvatar();
     }, { width: 260, fontSize: 18 });
 
     // Part pickers.
     const lg = this.add.graphics();
-    drawPanel(lg, 890, 90, 350, 420, { alpha: 0.9 });
+    drawPanel(lg, 890, 90, 350, 440, { alpha: 0.9 });
     this.add.text(912, 104, t('creator.look'), { fontFamily: fonts.display, fontSize: '20px', color: palette.gold });
     PARTS.forEach((part, i) => {
-      const y = 150 + i * 39;
+      const y = 146 + i * 37;
       this.add.text(912, y, t(`part.${part}`), { fontFamily: fonts.body, fontSize: '18px', color: palette.parchment }).setOrigin(0, 0.5);
       new Button(this, 1068, y, '‹', () => this.step(part, -1), { width: 36, height: 32, fontSize: 20 });
       this.partValues.set(part, this.add.text(1130, y, '', { fontFamily: fonts.body, fontSize: '16px', color: palette.bone }).setOrigin(0.5));
@@ -88,22 +93,138 @@ export class CreatorScene extends Phaser.Scene {
     this.pickRace(this.race);
   }
 
-  private options(part: AvatarPart): readonly (string | null)[] {
-    return part === 'skinColor' ? RACES[this.race].skinTones : AVATAR_OPTIONS[part];
+  private options(part: Part): readonly (string | null)[] {
+    const race = RACES[this.race];
+    const sex = this.look.body === 'female' ? 'female' : 'male';
+    switch (part) {
+      case 'body':
+        return race.look.bodies;
+      case 'head':
+        return race.look.heads[sex];
+      case 'skin':
+        return race.look.skins;
+      case 'hair':
+        return [null, ...HAIR_STYLES];
+      case 'hairColor':
+        return HAIR_COLORS;
+      case 'outfit':
+        return sex === 'female' ? ROBE_COLORS : FROCK_COLORS;
+      case 'scarf':
+        return SCARVES;
+      case 'glasses':
+        return GLASSES;
+      case 'hat':
+        return HATS;
+      case 'beard':
+        return BEARDS;
+    }
   }
 
-  private step(part: AvatarPart, dir: number): void {
+  private value(part: Part): string | null {
+    const l = this.look;
+    switch (part) {
+      case 'body':
+        return l.body;
+      case 'head':
+        return l.head;
+      case 'skin':
+        return l.skin;
+      case 'hair':
+        return l.hair?.style ?? null;
+      case 'hairColor':
+        return l.hair?.color ?? HAIR_COLORS[1];
+      case 'outfit':
+        return l.outfit?.color ?? null;
+      case 'scarf':
+        return l.scarf ?? null;
+      case 'glasses':
+        return l.glasses?.kind ?? null;
+      case 'hat':
+        return l.hat?.color ?? null;
+      case 'beard':
+        return l.beard?.style ?? null;
+    }
+  }
+
+  private set(part: Part, v: string | null): void {
+    const l: Look = structuredClone(this.look);
+    const hairColor = l.hair?.color ?? HAIR_COLORS[1];
+    switch (part) {
+      case 'body': {
+        l.body = v as 'male' | 'female';
+        const heads = RACES[this.race].look.heads[l.body];
+        if (!heads.includes(l.head)) l.head = heads[0]!;
+        const colors: readonly string[] = l.body === 'female' ? ROBE_COLORS : FROCK_COLORS;
+        l.outfit = { kind: l.body === 'female' ? 'robe' : 'frock', color: colors.includes(l.outfit?.color ?? '') ? l.outfit!.color : colors[0]! };
+        break;
+      }
+      case 'head':
+        l.head = v as Look['head'];
+        break;
+      case 'skin':
+        l.skin = v!;
+        break;
+      case 'hair':
+        l.hair = v ? { style: v, color: hairColor } : undefined;
+        break;
+      case 'hairColor':
+        if (l.hair) l.hair.color = v!;
+        if (l.beard) l.beard.color = v!;
+        break;
+      case 'outfit':
+        l.outfit = { kind: l.body === 'female' ? 'robe' : 'frock', color: v! };
+        break;
+      case 'scarf':
+        l.scarf = v ?? undefined;
+        break;
+      case 'glasses':
+        l.glasses = v ? { kind: v as 'round' | 'halfmoon', color: v === 'halfmoon' ? 'brass' : 'black' } : undefined;
+        break;
+      case 'hat':
+        l.hat = v ? { kind: 'wizard', color: v } : undefined;
+        break;
+      case 'beard':
+        l.beard = v ? { style: v as 'beard' | 'winter' | 'mustache', color: hairColor } : undefined;
+        break;
+    }
+    this.look = l;
+  }
+
+  private step(part: Part, dir: number): void {
     const list = this.options(part);
-    const i = list.indexOf(this.avatar[part]);
-    const next = list[(i + dir + list.length) % list.length] ?? list[0]!;
-    this.avatar = { ...this.avatar, [part]: next };
+    const i = Math.max(0, list.indexOf(this.value(part)));
+    this.set(part, list[(i + dir + list.length) % list.length] ?? null);
     this.refreshAvatar();
+  }
+
+  private randomLook(): Look {
+    const rng = new Rng(randomSeed());
+    const race = RACES[this.race];
+    const pick = <T,>(xs: readonly T[]) => xs[rng.int(0, xs.length - 1)]!;
+    const body = pick(race.look.bodies);
+    const hairColor = pick(HAIR_COLORS);
+    return {
+      body,
+      skin: pick(race.look.skins),
+      head: pick(race.look.heads[body]),
+      hair: { style: pick(HAIR_STYLES), color: hairColor },
+      outfit: { kind: body === 'female' ? 'robe' : 'frock', color: pick(body === 'female' ? ROBE_COLORS : FROCK_COLORS) },
+      scarf: rng.int(1, 2) === 1 ? pick(Object.values(HOUSE_COLORS)) : undefined,
+      glasses: rng.int(1, 5) === 1 ? { kind: 'round', color: 'black' } : undefined,
+      beard: body === 'male' && rng.int(1, 4) === 1 ? { style: pick(['mustache', 'beard'] as const), color: hairColor } : undefined,
+      legs: 'charcoal',
+      feet: 'black',
+    };
   }
 
   private pickRace(id: RaceId): void {
     this.race = id;
-    const tones = RACES[id].skinTones;
-    if (!tones.includes(this.avatar.skinColor)) this.avatar = { ...this.avatar, skinColor: tones[0]! };
+    // Keep the look valid for the new race (body type, head and skin options differ).
+    const race0 = RACES[id];
+    if (!race0.look.bodies.includes(this.look.body as 'male' | 'female')) this.set('body', race0.look.bodies[0]!);
+    const sex = this.look.body === 'female' ? 'female' : 'male';
+    if (!race0.look.heads[sex].includes(this.look.head)) this.look = { ...this.look, head: race0.look.heads[sex][0]! };
+    if (!race0.look.skins.includes(this.look.skin)) this.look = { ...this.look, skin: race0.look.skins[0]! };
     for (const [rid, g] of this.raceCards) {
       const { x, y } = g.getData('pos') as { x: number; y: number };
       g.clear();
@@ -130,15 +251,12 @@ export class CreatorScene extends Phaser.Scene {
   private refreshAvatar(): void {
     for (const part of PARTS) {
       const list = this.options(part);
-      const value = this.avatar[part];
+      const value = this.value(part);
       this.partValues.get(part)?.setText(value === null ? '—' : `${list.indexOf(value) + 1}/${list.length}`);
     }
-    const token = ++this.renderToken;
-    void avatarTexture(this, this.avatar, 256).then((key) => {
-      if (token !== this.renderToken || !this.sys.isActive()) return;
-      this.portrait ??= this.add.image(710, 245, key);
-      this.portrait.setTexture(key).setDisplaySize(256, 256);
-    });
+    this.portrait?.destroy();
+    const scale = 3.6 * RACES[this.race].size;
+    this.portrait = addCharacter(this, 710, 250, this.look, 'down', scale).setOrigin(0.5, 0.62);
   }
 
   private createNameInput(x: number, y: number, w: number): HTMLInputElement {
@@ -183,6 +301,6 @@ export class CreatorScene extends Phaser.Scene {
   private start(): void {
     const name = this.nameInput.value.trim();
     if (!name) return;
-    advance(this, startNewRun(name, this.race, this.avatar));
+    advance(this, startNewRun(name, this.race, this.look));
   }
 }
