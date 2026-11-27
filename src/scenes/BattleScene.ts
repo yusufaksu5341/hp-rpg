@@ -225,7 +225,8 @@ export class BattleScene extends Phaser.Scene {
   private async playAttack(o: AttackOutcome, bonus: number): Promise<void> {
     const a = this.state.units.find((u) => u.id === o.attackerId)!;
     const target = this.state.units.find((u) => u.id === o.targetId)!;
-    await showDiceRoll(this, t('battle.attackTitle', { attacker: a.name, target: target.name }), o.check, bonus);
+    const verdict = o.critical ? t('battle.critHit') : o.hit ? t('battle.hit') : t('battle.miss');
+    await showDiceRoll(this, t('battle.attackTitle', { attacker: a.name, target: target.name }), o.check, bonus, verdict, 'ac');
     const [cx, cy] = this.tileCenter(target.x, target.y);
     const text = o.hit ? `−${o.damage}` : t('battle.miss');
     const pop = this.add

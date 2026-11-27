@@ -20,15 +20,18 @@ export async function showDiceRoll(
   title: string,
   check: SkillCheckResult,
   modifier: number,
+  /** Override the verdict text, e.g. "Hit" / "Miss" for attacks. */
+  verdictText?: string,
+  dcLabel: 'dc' | 'ac' = 'dc',
 ): Promise<void> {
   const { width, height } = scene.scale;
   const layer = scene.add.container(0, 0).setDepth(50);
-  const scrim = scene.add.rectangle(0, 0, width, height, 0x05040a, 0.72).setOrigin(0).setInteractive();
+  const scrim = scene.add.rectangle(0, 0, width, height, 0x05040a, 0.85).setOrigin(0).setInteractive();
   const heading = scene.add
     .text(width / 2, height / 2 - 200, title, { fontFamily: fonts.display, fontSize: '30px', color: palette.gold })
     .setOrigin(0.5);
   layer.add([scrim, heading]);
-  scene.tweens.add({ targets: scrim, alpha: { from: 0, to: 0.72 }, duration: 180 });
+  scene.tweens.add({ targets: scrim, alpha: { from: 0, to: 0.85 }, duration: 180 });
 
   const keptIndex = check.rolls.length > 1 ? check.rolls.indexOf(check.natural) : undefined;
   await diceRoller().roll({ values: check.rolls, keptIndex });
@@ -38,12 +41,18 @@ export async function showDiceRoll(
     .text(
       width / 2,
       height / 2 + 170,
-      t('dice.maths', { natural: check.natural, sign, mod: Math.abs(modifier), total: check.total, dc: check.dc }),
+      t(dcLabel === 'ac' ? 'dice.mathsAc' : 'dice.maths', {
+        natural: check.natural,
+        sign,
+        mod: Math.abs(modifier),
+        total: check.total,
+        dc: check.dc,
+      }),
       { fontFamily: fonts.body, fontSize: '24px', color: palette.bone },
     )
     .setOrigin(0.5);
   const verdict = scene.add
-    .text(width / 2, height / 2 + 215, t(`outcome.${check.outcome}`), {
+    .text(width / 2, height / 2 + 215, verdictText ?? t(`outcome.${check.outcome}`), {
       fontFamily: fonts.display,
       fontSize: '36px',
       color: OUTCOME_COLOR[check.outcome],
