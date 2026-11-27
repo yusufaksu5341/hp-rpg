@@ -26,10 +26,11 @@ export const palette = {
 } as const;
 
 export const fonts = {
-  display: '"Cinzel", Georgia, serif',
-  body: '"EB Garamond", Georgia, serif',
-  /** Old ink handwriting for the map and the Daily Prophet. */
-  hand: '"IM Fell English", Georgia, serif',
+  /** Everything is set in one pixel typeface, like the sprites. */
+  display: '"Pixelify Sans", monospace',
+  body: '"Pixelify Sans Body", "Pixelify Sans", monospace',
+  /** Used for the road, signposts and the Daily Prophet. */
+  hand: '"Pixelify Sans Hand", "Pixelify Sans", monospace',
 } as const;
 
 /** Phaser wants numeric colours for shapes. */

@@ -15,13 +15,7 @@ export const GAME_HEIGHT = 720;
 
 async function start(): Promise<void> {
   // Phaser draws text to canvas, so web fonts must be ready before the first scene.
-  await Promise.allSettled([
-    document.fonts.load('700 32px Cinzel'),
-    document.fonts.load('400 20px "EB Garamond"'),
-    document.fonts.load('italic 400 20px "EB Garamond"'),
-    document.fonts.load('400 20px "IM Fell English"'),
-    document.fonts.load('italic 400 20px "IM Fell English"'),
-  ]);
+  await Promise.allSettled([document.fonts.load('400 20px "Pixelify Sans"'), document.fonts.load('700 20px "Pixelify Sans"')]);
   document.documentElement.lang = (await import('./i18n')).i18n.locale;
   installDisplayCaps();
   const game = new Phaser.Game({
@@ -30,6 +24,9 @@ async function start(): Promise<void> {
     width: GAME_WIDTH,
     height: GAME_HEIGHT,
     backgroundColor: palette.ink,
+    // Pixel art: no smoothing when scaling, and snap to whole pixels.
+    pixelArt: true,
+    roundPixels: true,
     scale: {
       mode: Phaser.Scale.FIT,
       autoCenter: Phaser.Scale.CENTER_BOTH,
