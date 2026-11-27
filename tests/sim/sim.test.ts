@@ -1,0 +1,25 @@
+import { describe, expect, it } from 'vitest';
+import { simulateMany } from './simulate';
+
+describe('whole-run simulation', () => {
+  const reports = simulateMany(Number(process.env.SIM_RUNS ?? 25));
+
+  it('never crashes, gets stuck or loops forever', () => {
+    const broken = reports.filter((r) => r.error || r.stuck);
+    expect(broken.slice(0, 5)).toEqual([]);
+  });
+
+  it('prints a balance summary', () => {
+    const byRace = new Map<string, typeof reports>();
+    for (const r of reports) byRace.set(r.race, [...(byRace.get(r.race) ?? []), r]);
+    const rows = [...byRace].map(([race, rs]) => ({
+      race,
+      winRate: `${Math.round((rs.filter((r) => r.status === 'won').length / rs.length) * 100)}%`,
+      avgFloor: (rs.reduce((s, r) => s + r.floor, 0) / rs.length).toFixed(1),
+      avgSpells: (rs.reduce((s, r) => s + r.spells, 0) / rs.length).toFixed(1),
+      longestBattle: Math.max(...rs.map((r) => r.longestBattle)),
+    }));
+    console.table(rows);
+    expect(rows.length).toBe(6);
+  });
+});
