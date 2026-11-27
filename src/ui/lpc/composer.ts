@@ -140,6 +140,8 @@ export function characterTextures(scene: Phaser.Scene, look: Look): Promise<stri
       }
       if (!scene.textures.exists(`${key}-${anim}`)) {
         scene.textures.addSpriteSheet(`${key}-${anim}`, canvas as unknown as HTMLImageElement, { frameWidth: FRAME, frameHeight: FRAME });
+        // Pixel art: scale up with hard edges instead of blurring.
+        scene.textures.get(`${key}-${anim}`).setFilter(Phaser.Textures.FilterMode.NEAREST);
       }
     }
     const mk = (name: string, sheet: Anim, frames: number[], rate: number, repeat: number) => {
