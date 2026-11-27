@@ -29,7 +29,7 @@
   "kind": "attack",
   "target": "enemy",
   "range": 4,
-  "cooldown": 2,
+  "cooldown": 3,
   "rarity": "common",
   "pools": [
    "common"
@@ -52,7 +52,7 @@
   "kind": "ward",
   "target": "ally",
   "range": 3,
-  "cooldown": 3,
+  "cooldown": 4,
   "rarity": "common",
   "pools": [
    "common"
@@ -300,7 +300,7 @@
   "kind": "heal",
   "target": "ally",
   "range": 3,
-  "cooldown": 2,
+  "cooldown": 3,
   "rarity": "common",
   "pools": [
    "house_elf",

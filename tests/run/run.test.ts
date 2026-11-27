@@ -32,8 +32,8 @@ describe('startRun', () => {
 
   it('applies the half-giant max-health boon', () => {
     const giant = startRun({ name: 'X', race: 'half_giant', look: DEFAULT_LOOK, seed: 1, now: 0 });
-    // base 26 + con 16 (+3)*2 + giant blood 8
-    expect(giant.maxHp).toBe(26 + 6 + 8);
+    // base 22 + con 16 (+3)*2 + giant blood 4
+    expect(giant.maxHp).toBe(22 + 6 + 4);
   });
 });
 
@@ -93,7 +93,8 @@ describe('rewards', () => {
 
   it('after a battle, HP carries over, unicorn hair heals, and 0 HP ends the run', () => {
     const s = addBoon(start(), 'unicorn_hair');
-    expect(afterBattle(s, 5).hp).toBe(9);
+    // 5 + 15% of max health (rounded up) + 4 from unicorn hair.
+    expect(afterBattle(s, 5).hp).toBe(5 + Math.ceil(s.maxHp * 0.15) + 4);
     expect(afterBattle(s, 0).status).toBe('dead');
   });
 });

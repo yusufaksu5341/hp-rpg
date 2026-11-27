@@ -26,10 +26,12 @@
   },
   "originEvent": "origin_veela",
   "startingSpells": [
-    "incendio"
+    "incendio",
+    "everte",
+    "incarcerous"
   ],
   "innateBoon": "allure",
-  "baseHp": 18,
+  "baseHp": 23,
   "galleons": 20,
   "look": {
     "bodies": [

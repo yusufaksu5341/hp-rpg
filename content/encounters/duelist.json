@@ -49,8 +49,7 @@
    },
    "spells": [
     "stupefy",
-    "expelliarmus",
-    "protego"
+    "expelliarmus"
    ],
    "spellAttack": 5,
    "saves": {

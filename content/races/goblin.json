@@ -26,10 +26,12 @@
   },
   "originEvent": "origin_goblin",
   "startingSpells": [
-    "diffindo"
+    "diffindo",
+    "impedimenta",
+    "petrificus"
   ],
   "innateBoon": "goblin_silver",
-  "baseHp": 18,
+  "baseHp": 22,
   "galleons": 40,
   "look": {
     "bodies": [

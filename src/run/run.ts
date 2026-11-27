@@ -128,7 +128,8 @@ export function spellPrice(state: GameState, s: SpellDef): number {
 export function afterBattle(state: GameState, playerHp: number): GameState {
   const hp = Math.max(0, Math.min(state.maxHp, playerHp));
   let next: GameState = { ...state, hp, status: hp === 0 ? 'dead' : state.status };
-  if (next.status === 'active') next = changeHp(next, totalMods(state.boons).healAfterBattle);
+  // Catching your breath after a win: 15% of max health, plus boons.
+  if (next.status === 'active') next = changeHp(next, Math.ceil(next.maxHp * 0.15) + totalMods(state.boons).healAfterBattle);
   return next;
 }
 

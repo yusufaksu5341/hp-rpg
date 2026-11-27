@@ -26,10 +26,12 @@
   },
   "originEvent": "origin_house_elf",
   "startingSpells": [
-    "aguamenti"
+    "aguamenti",
+    "depulso",
+    "impedimenta"
   ],
   "innateBoon": "elf_magic",
-  "baseHp": 16,
+  "baseHp": 22,
   "galleons": 5,
   "look": {
     "bodies": [

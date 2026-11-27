@@ -57,7 +57,8 @@ export function playerUnit(state: GameState, x: number, y: number): UnitSpec & {
     saveDc: 8 + prof + power,
     willpower: 3,
     saves: Object.fromEntries(ABILITY_IDS.map((a) => [a, abilityModifier(c.abilities[a])])),
-    mods: { damage: mods.damage, range: mods.range, cooldown: mods.cooldown, enemyAttack: mods.enemyAttack },
+    // Spells hit harder with a stronger casting ability.
+    mods: { damage: mods.damage + Math.max(0, power), range: mods.range, cooldown: mods.cooldown, enemyAttack: mods.enemyAttack },
     look: c.look,
     size: RACES[c.race].size,
   };

@@ -25,11 +25,11 @@
    },
    "x": 6,
    "y": 2,
-   "maxHp": 30,
+   "maxHp": 24,
    "ac": 13,
    "move": 4,
    "attackBonus": 5,
-   "damage": "2d6+2",
+   "damage": "2d6",
    "range": 1,
    "look": {
     "body": "male",

@@ -36,15 +36,15 @@
   "innate": true,
   "icon": "hp",
   "mods": {
-   "maxHp": 8
+   "maxHp": 4
   },
   "name": {
    "en": "Giant Blood",
    "tr": "Dev Kanı"
   },
   "desc": {
-   "en": "+8 maximum health.",
-   "tr": "+8 azami can."
+   "en": "+4 maximum health.",
+   "tr": "+4 azami can."
   }
  },
  {

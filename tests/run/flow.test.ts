@@ -27,7 +27,7 @@ describe('run flow', () => {
 
   it('winning gives gold and three spell choices; claiming applies them once', () => {
     const won = finishBattle(at('battle'), 'won', { player: 12 });
-    expect(won.hp).toBe(12);
+    expect(won.hp).toBe(12 + Math.ceil(won.maxHp * 0.15));
     const p = won.pending;
     expect(p?.type).toBe('reward');
     if (p?.type !== 'reward') return;
