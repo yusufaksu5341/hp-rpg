@@ -96,3 +96,11 @@ describe('StoryRunner', () => {
     expect(() => StoryRunner.parseCheckTag('check:charms:hard')).toThrow(/DC/);
   });
 });
+
+describe('StoryRunner.goTo', () => {
+  it('jumps to a named knot', () => {
+    const runner = setup();
+    runner.goTo('start');
+    expect(runner.next()[0]).toMatchObject({ text: 'You stand in the hall, Grak.' });
+  });
+});
