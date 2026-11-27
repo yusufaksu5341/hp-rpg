@@ -1,0 +1,121 @@
+import { chooseEncounter } from '../combat/encounters';
+import { RACES } from '../content/races';
+import { spell } from '../content/spells';
+import { changeGalleons, changeHp, type GameState, type Pending } from '../core/state';
+import { chooseEvent, markSeen } from './events';
+import { nodeAt } from './map';
+import {
+  BOON_PRICE,
+  POTION_PRICE,
+  addBoon,
+  afterBattle,
+  battleGold,
+  gainGalleons,
+  learnSpell,
+  moveTo,
+  price,
+  randomBoon,
+  restHeal,
+  spellChoices,
+  spellPrice,
+  withRng,
+} from './run';
+
+/** The race's opening event, played right after character creation. */
+export function startOrigin(state: GameState): GameState {
+  return { ...state, pending: { type: 'event', eventId: RACES[state.player.race].originEvent, origin: true } };
+}
+
+/** Step onto a map node and roll what happens there. */
+export function enterNode(state: GameState, row: number, col: number): GameState {
+  if (state.pending) throw new Error('Finish the current step first');
+  const moved = moveTo(state, row, col);
+  const node = nodeAt(moved.map, row, col)!;
+  const { state: s, value: pending } = withRng(moved, (rng): Pending => {
+    switch (node.kind) {
+      case 'battle':
+      case 'elite':
+      case 'boss':
+        return { type: 'battle', tier: node.kind, encounterId: chooseEncounter(rng, node.kind, row).id };
+      case 'event': {
+        const e = chooseEvent(moved, rng, row);
+        return e
+          ? { type: 'event', eventId: e.id }
+          : { type: 'battle', tier: 'battle', encounterId: chooseEncounter(rng, 'battle', row).id };
+      }
+      case 'rest':
+        return { type: 'rest', spells: spellChoices(moved, rng, 3).map((x) => x.id) };
+      case 'shop':
+        return { type: 'shop', spells: spellChoices(moved, rng, 3).map((x) => x.id), boon: randomBoon(moved, rng), sold: [] };
+      case 'treasure':
+        return { type: 'treasure', boon: randomBoon(moved, rng) };
+    }
+  });
+  const marked = pending.type === 'event' ? markSeen(s, pending.eventId) : s;
+  return { ...marked, pending };
+}
+
+/** Apply a battle result from a map node. Wins lead to a reward screen. */
+export function finishBattle(state: GameState, result: 'won' | 'lost', playerHp: number): GameState {
+  const p = state.pending;
+  if (p?.type !== 'battle') throw new Error('No battle in progress');
+  if (result === 'lost') return { ...state, hp: 0, status: 'dead', pending: undefined };
+  const after = afterBattle(state, playerHp);
+  const { state: s, value } = withRng(after, (rng) => ({
+    gold: battleGold(rng, p.tier),
+    spells: spellChoices(after, rng, 3).map((x) => x.id),
+    boon: p.tier === 'battle' ? null : randomBoon(after, rng),
+  }));
+  return { ...s, pending: { type: 'reward', tier: p.tier, ...value } };
+}
+
+/** Take the reward: gold always, the chosen spell (or none), and the boon if there is one. */
+export function claimReward(state: GameState, spellId: string | null): GameState {
+  const p = state.pending;
+  if (p?.type !== 'reward') throw new Error('No reward to claim');
+  if (spellId && !p.spells.includes(spellId)) throw new Error(`${spellId} was not offered`);
+  let s = gainGalleons(state, p.gold);
+  if (spellId) s = learnSpell(s, spellId);
+  if (p.boon) s = addBoon(s, p.boon);
+  const won = p.tier === 'boss';
+  return { ...s, pending: undefined, status: won ? 'won' : s.status };
+}
+
+export function restChoice(state: GameState, choice: 'heal' | { spell: string }): GameState {
+  const p = state.pending;
+  if (p?.type !== 'rest') throw new Error('Not resting');
+  if (choice === 'heal') return { ...restHeal(state), pending: undefined };
+  if (!p.spells.includes(choice.spell)) throw new Error(`${choice.spell} was not offered`);
+  return { ...learnSpell(state, choice.spell), pending: undefined };
+}
+
+export type ShopItem = { spell: string } | { boon: string } | 'potion';
+
+export function shopPrice(state: GameState, item: ShopItem): number {
+  if (item === 'potion') return price(state, POTION_PRICE);
+  if ('spell' in item) return spellPrice(state, spell(item.spell));
+  return price(state, BOON_PRICE);
+}
+
+export function shopBuy(state: GameState, item: ShopItem): GameState {
+  const p = state.pending;
+  if (p?.type !== 'shop') throw new Error('Not in a shop');
+  const cost = shopPrice(state, item);
+  if (state.galleons < cost) throw new Error('Not enough Galleons');
+  const key = item === 'potion' ? 'potion' : 'spell' in item ? item.spell : item.boon;
+  if (key !== 'potion' && p.sold.includes(key)) throw new Error('Already sold');
+  if (item !== 'potion' && 'spell' in item && !p.spells.includes(item.spell)) throw new Error('Not for sale');
+  if (item !== 'potion' && 'boon' in item && p.boon !== item.boon) throw new Error('Not for sale');
+  let s = changeGalleons(state, -cost);
+  if (item === 'potion') s = changeHp(s, 10);
+  else if ('spell' in item) s = learnSpell(s, item.spell);
+  else s = addBoon(s, item.boon);
+  return { ...s, pending: { ...p, sold: key === 'potion' ? p.sold : [...p.sold, key] } };
+}
+
+/** Leave the current rest, shop, treasure or event and go back to the map. */
+export function leaveStep(state: GameState): GameState {
+  const p = state.pending;
+  if (p?.type === 'treasure' && p.boon) return { ...addBoon(state, p.boon), pending: undefined };
+  return { ...state, pending: undefined, storyState: undefined };
+}

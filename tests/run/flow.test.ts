@@ -1,0 +1,90 @@
+import { describe, expect, it } from 'vitest';
+import { DEFAULT_AVATAR, type GameState, type MapNode } from '../../src/core/state';
+import { claimReward, enterNode, finishBattle, leaveStep, restChoice, shopBuy, shopPrice, startOrigin } from '../../src/run/flow';
+import { startRun } from '../../src/run/run';
+
+const fresh = (seed = 2) => startRun({ name: 'T', race: 'human_wizard', avatar: DEFAULT_AVATAR, seed, now: 0 });
+
+/** Put the player right before a node of the given kind (rewriting the map node if needed). */
+function at(kind: MapNode['kind'], row = 6): GameState {
+  const s = fresh();
+  const node = s.map.nodes.find((n) => n.row === row)!;
+  const map = { ...s.map, nodes: s.map.nodes.map((n) => (n === node ? { ...n, kind } : n)) };
+  const parent = map.nodes.find((n) => n.row === row - 1 && n.next.includes(node.col))!;
+  return enterNode({ ...s, map, position: { row: parent.row, col: parent.col } }, node.row, node.col);
+}
+
+describe('run flow', () => {
+  it('starts with the race origin event', () => {
+    expect(startOrigin(fresh()).pending).toEqual({ type: 'event', eventId: 'origin_human_wizard', origin: true });
+  });
+
+  it('entering a battle node picks an encounter; you cannot wander off mid-step', () => {
+    const s = at('battle');
+    expect(s.pending).toMatchObject({ type: 'battle', tier: 'battle' });
+    expect(() => enterNode(s, 7, 0)).toThrow(/current step/);
+  });
+
+  it('winning gives gold and three spell choices; claiming applies them once', () => {
+    const won = finishBattle(at('battle'), 'won', 12);
+    expect(won.hp).toBe(12);
+    const p = won.pending;
+    expect(p?.type).toBe('reward');
+    if (p?.type !== 'reward') return;
+    expect(p.spells).toHaveLength(3);
+    expect(p.boon).toBeNull();
+    const claimed = claimReward(won, p.spells[0]!);
+    expect(claimed.spells).toContain(p.spells[0]);
+    expect(claimed.galleons).toBe(won.galleons + p.gold);
+    expect(claimed.pending).toBeUndefined();
+    expect(() => claimReward(claimed, null)).toThrow();
+  });
+
+  it('rewards are fixed once rolled (reloading cannot reroll them)', () => {
+    const s = at('elite');
+    expect(finishBattle(s, 'won', 10).pending).toEqual(finishBattle(s, 'won', 10).pending);
+    expect(finishBattle(s, 'won', 10).pending).toMatchObject({ tier: 'elite' });
+  });
+
+  it('losing ends the run; beating the boss wins it', () => {
+    expect(finishBattle(at('battle'), 'lost', 0).status).toBe('dead');
+    const boss = finishBattle(at('boss'), 'won', 5);
+    expect(claimReward(boss, null).status).toBe('won');
+  });
+
+  it('rest heals or teaches one of the offered spells', () => {
+    const s = { ...at('rest'), hp: 1 };
+    expect(restChoice(s, 'heal').hp).toBeGreaterThan(1);
+    const p = s.pending!;
+    if (p.type !== 'rest') throw new Error('expected rest');
+    expect(restChoice(s, { spell: p.spells[0]! }).spells).toContain(p.spells[0]);
+    expect(() => restChoice(s, { spell: 'not-offered' })).toThrow();
+  });
+
+  it('shops charge, refuse when broke, and do not sell the same spell twice', () => {
+    const s = { ...at('shop'), galleons: 500, hp: 5 };
+    const p = s.pending!;
+    if (p.type !== 'shop') throw new Error('expected shop');
+    const item = { spell: p.spells[0]! };
+    const bought = shopBuy(s, item);
+    expect(bought.galleons).toBe(500 - shopPrice(s, item));
+    expect(() => shopBuy(bought, item)).toThrow(/sold/);
+    expect(shopBuy(bought, 'potion').hp).toBe(15);
+    expect(() => shopBuy({ ...s, galleons: 0 }, 'potion')).toThrow(/Galleons/);
+    expect(leaveStep(bought).pending).toBeUndefined();
+  });
+
+  it('treasure grants its boon when you leave', () => {
+    const s = at('treasure', 5);
+    const p = s.pending!;
+    if (p.type !== 'treasure') throw new Error('expected treasure');
+    expect(leaveStep(s).boons).toContain(p.boon);
+  });
+
+  it('event nodes mark the event as seen so it does not repeat this run', () => {
+    const s = at('event', 3);
+    const p = s.pending!;
+    if (p.type !== 'event') throw new Error('expected event');
+    expect(s.flags[`seen:${p.eventId}`]).toBe(true);
+  });
+});

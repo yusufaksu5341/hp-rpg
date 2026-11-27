@@ -67,6 +67,18 @@ export interface RunMap {
 
 export type RunStatus = 'active' | 'won' | 'dead';
 
+/**
+ * The step the player is in the middle of. Saved with the run so that
+ * reloading resumes it instead of skipping or rerolling it.
+ */
+export type Pending =
+  | { type: 'event'; eventId: string; origin?: boolean }
+  | { type: 'battle'; encounterId: string; tier: 'battle' | 'elite' | 'boss' }
+  | { type: 'reward'; tier: 'battle' | 'elite' | 'boss'; gold: number; spells: string[]; boon: string | null }
+  | { type: 'rest'; spells: string[] }
+  | { type: 'shop'; spells: string[]; boon: string | null; sold: string[] }
+  | { type: 'treasure'; boon: string | null };
+
 /** Everything about the current run. A new run starts a new GameState. */
 export interface GameState {
   version: number;
@@ -91,8 +103,8 @@ export interface GameState {
   status: RunStatus;
   /** Serialised Ink state while an event is in progress. */
   storyState?: string;
-  /** Event knot in progress, if any. */
-  eventId?: string;
+  /** What the player is doing right now; absent means "choosing on the map". */
+  pending?: Pending;
 }
 
 export function abilityModifier(score: number): number {
