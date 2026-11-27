@@ -9,6 +9,8 @@ EXTERNAL learn_spell(id)
 EXTERNAL boon(id)
 EXTERNAL has_spell(id)
 EXTERNAL galleons()
+EXTERNAL recruit(id)
+EXTERNAL party_full()
 
 VAR race = ""
 VAR player_name = ""
@@ -373,3 +375,90 @@ Bir asa ustasının arabasının tekerleği çamura gömülmüş. İçerideki ya
     Kıl payı kurtuluyorsun.
 }
 -> END
+
+// ───────────────────────────────────────────── Yoldaşlar ──
+
+=== tamsin_crossroads ===
+# bg:map
+Bol yamalı paltolu genç bir cadı bir kilometre taşına oturmuş, elma yiyip yolu izliyor.
+Tamsin: Tamsin Reed. İnsanları kuzeye götürür, çoğunu geri getiririm. Buna ihtiyacın olacak gibi görünüyor.
+* {not party_full() && galleons() >= 20} [Onu tut (20 Galleon)]
+    ~ gain("galleons", -20)
+    ~ recruit("tamsin")
+    Tamsin: Seninle iş yapmak güzel. Ortalık gürültülenince arkamda dur.
+* {not party_full()} [Onu bedavaya gelmeye ikna et #check:persuasion:13]
+    ~ temp r = check("persuasion", 13)
+    { r >= 1:
+        Tamsin: Ya dürüstsün ya da yalanda çok iyisin. Peki. Zaten kuzeye gidiyordum.
+        ~ recruit("tamsin")
+    - else:
+        Tamsin: İyi denemeydi. Altının olunca gel.
+        Cevap veremeden gitmiş oluyor.
+    }
+* {party_full()} [Ona kuzeye en güvenli yolu sor]
+    Asasıyla toprağa sana bir harita çiziyor ve paranı almıyor.
+    ~ gain("hp", 5)
+* [Yalnız devam et]
+- -> END
+
+=== chained_elf ===
+# bg:event
+Terk edilmiş bir Yakalayıcı arabası, bir tekerleği hendekte. Dingile çay havlusu giymiş bir ev cini zincirlenmiş, kıpırdamadan seni izliyor.
+Yirmi adım ötede iki Yakalayıcı bir ateşin başında tartışıyor.
+* [Zincirleri sessizce kır #check:charms:13]
+    ~ temp r = check("charms", 13)
+    { r >= 1:
+        Halkalar yumuşayıp ses çıkarmadan düşüyor.
+        -> freed
+    - else:
+        Zincir kırbaç gibi şaklayarak kırılıyor. Yakalayıcılar dönüyor. # battle:road_ambush:chained_elf.after_fight
+        -> DONE
+    }
+* [Yakalayıcılarla dövüş]
+    Asan çoktan havada, ateşin ışığına çıkıyorsun. # battle:road_ambush:chained_elf.after_fight
+    -> DONE
+* [Arabayı geride bırak]
+    Cin arkandan seslenmiyor. Bu daha kötü.
+    -> END
+= after_fight
+{ battle_result == "won":
+    -> freed
+- else:
+    Kaçıp kurtuluyorsun. Araba da cin de olduğu yerde kalıyor.
+    -> END
+}
+= freed
+{ party_full():
+    Pip: Pip özgür! Pip'in verecek bir şeyi yok, bundan başka. Pip bunu arabada buldu.
+    ~ boon("random")
+- else:
+    Pip: Pip özgür. Pip artık senin gittiğin yere gider, Pip'i istersen.
+    ~ recruit("pip")
+}
+-> END
+
+=== lost_giant ===
+# bg:rest
+Sis tepelerden aşağı inmiş. İçinde çok büyük bir şey oturmuş, sessizce ağlıyor.
+{ race == "half_giant":
+    Ayak seslerini duyup kabile dilinde bir şey söylüyor. Her kelimesini anlıyorsun.
+}
+Brann: Kayboldu. Kabile yukarı gitti. Brann aşağı geldi. Aç.
+* {not party_full()} [Yiyeceğini onunla paylaş]
+    Neyin varsa iki lokmada yiyor, sonra sana dünyanın en önemli insanıymışsın gibi bakıyor.
+    ~ gain("hp", -4)
+    ~ recruit("brann")
+* {not party_full()} [Seninle gelmeye ikna et #check:persuasion:12]
+    ~ temp r = check("persuasion", 12)
+    { r >= 1 or race == "half_giant":
+        Brann: Sen kuzeye mi? Brann kuzeye.
+        ~ recruit("brann")
+    - else:
+        Brann: Hayır. Brann kabileyi bekler.
+        Çok nazikçe sana sırtını dönüyor.
+    }
+* {party_full()} [Onu dağlara doğru yönlendir]
+    Seni yerden kaldırarak teşekkür ediyor, bu biraz acıtıyor.
+    ~ gain("max_hp", 3)
+* [Onu sisin içinde bırak]
+- -> END

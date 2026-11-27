@@ -7,6 +7,7 @@ import { DEFAULT_AVATAR, type RaceId } from '../../src/core/state';
 import { StoryRunner } from '../../src/narrative/StoryRunner';
 import { EVENTS, chooseEvent, markSeen } from '../../src/run/events';
 import { startRun } from '../../src/run/run';
+import { recruit } from '../../src/run/party';
 
 const run = (race: RaceId, seed: number, galleons = 50) => ({
   ...startRun({ name: 'Tess', race, avatar: DEFAULT_AVATAR, seed, now: 0 }),
@@ -79,6 +80,44 @@ describe('event battles', () => {
       }
     },
   );
+});
+
+describe('companion events', () => {
+  const party = (locale: 'en' | 'tr', knot: string, pick: number, battle: 'won' | 'lost', full = false) => {
+    const base = run('goblin', 1);
+    const state = full ? recruit(recruit(base, 'tamsin'), 'brann') : base;
+    const runner = new StoryRunner(storyFor(locale), state);
+    runner.goTo(knot);
+    for (let guard = 0; guard < 40 && !runner.ended; guard++) {
+      const beats = runner.next();
+      if (beats.at(-1)?.kind === 'battle') {
+        runner.resumeAfterBattle(battle);
+        continue;
+      }
+      const choices = runner.choices();
+      if (choices.length) runner.choose(choices[Math.min(pick, choices.length - 1)]!.index);
+    }
+    return runner.state;
+  };
+
+  it.each(['en', 'tr'] as const)('%s: hiring Tamsin adds her for 20 Galleons', (locale) => {
+    const s = party(locale, 'tamsin_crossroads', 0, 'won');
+    expect(s.party.map((c) => c.id)).toEqual(['tamsin']);
+    expect(s.galleons).toBe(30);
+  });
+
+  it.each(['en', 'tr'] as const)('%s: winning the fight frees Pip; losing does not', (locale) => {
+    expect(party(locale, 'chained_elf', 1, 'won').party.map((c) => c.id)).toEqual(['pip']);
+    expect(party(locale, 'chained_elf', 1, 'lost').party).toEqual([]);
+  });
+
+  it.each(['en', 'tr'] as const)('%s: with a full party, companion events give something else', (locale) => {
+    const pip = party(locale, 'chained_elf', 1, 'won', true);
+    expect(pip.party.map((c) => c.id)).toEqual(['tamsin', 'brann']);
+    expect(pip.boons.length).toBe(2);
+    const giant = party(locale, 'lost_giant', 0, 'won', true);
+    expect(giant.party).toHaveLength(2);
+  });
 });
 
 describe('chooseEvent', () => {

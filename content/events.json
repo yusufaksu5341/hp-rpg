@@ -1,15 +1,82 @@
 [
-  { "id": "knockturn_peddler", "minRow": 1, "weight": 3 },
-  { "id": "wounded_hippogriff", "minRow": 1, "weight": 3 },
-  { "id": "ministry_patrol", "minRow": 2, "weight": 3 },
-  { "id": "abandoned_library", "minRow": 1, "weight": 3 },
-  { "id": "boggart_wardrobe", "minRow": 2, "weight": 3 },
-  { "id": "roadside_kitchen", "minRow": 1, "weight": 2 },
-  { "id": "travelling_duelist", "minRow": 3, "weight": 3 },
-  { "id": "gringotts_collector", "minRow": 2, "weight": 2 },
-  { "id": "centaur_sentinels", "minRow": 3, "weight": 2 },
-  { "id": "silver_mirror", "minRow": 4, "weight": 2 },
-  { "id": "potion_cauldron", "minRow": 1, "weight": 2 },
-  { "id": "travelling_wandmaker", "minRow": 3, "weight": 2 },
-  { "id": "snatcher_camp", "minRow": 2, "weight": 3 }
+  {
+    "id": "knockturn_peddler",
+    "minRow": 1,
+    "weight": 3
+  },
+  {
+    "id": "wounded_hippogriff",
+    "minRow": 1,
+    "weight": 3
+  },
+  {
+    "id": "ministry_patrol",
+    "minRow": 2,
+    "weight": 3
+  },
+  {
+    "id": "abandoned_library",
+    "minRow": 1,
+    "weight": 3
+  },
+  {
+    "id": "boggart_wardrobe",
+    "minRow": 2,
+    "weight": 3
+  },
+  {
+    "id": "roadside_kitchen",
+    "minRow": 1,
+    "weight": 2
+  },
+  {
+    "id": "travelling_duelist",
+    "minRow": 3,
+    "weight": 3
+  },
+  {
+    "id": "gringotts_collector",
+    "minRow": 2,
+    "weight": 2
+  },
+  {
+    "id": "centaur_sentinels",
+    "minRow": 3,
+    "weight": 2
+  },
+  {
+    "id": "silver_mirror",
+    "minRow": 4,
+    "weight": 2
+  },
+  {
+    "id": "potion_cauldron",
+    "minRow": 1,
+    "weight": 2
+  },
+  {
+    "id": "travelling_wandmaker",
+    "minRow": 3,
+    "weight": 2
+  },
+  {
+    "id": "snatcher_camp",
+    "minRow": 2,
+    "weight": 3
+  },
+  {
+    "id": "tamsin_crossroads",
+    "minRow": 1,
+    "weight": 4
+  },
+  {
+    "id": "chained_elf",
+    "minRow": 2,
+    "weight": 4
+  },
+  {
+    "id": "lost_giant",
+    "minRow": 3,
+    "weight": 4
+  }
 ]

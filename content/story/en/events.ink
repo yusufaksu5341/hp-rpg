@@ -5,7 +5,7 @@
 //   gain("galleons"|"hp"|"max_hp", n)
 //   learn_spell(id | "random") -> true if learned
 //   boon(id | "random")       -> true if gained
-//   has_spell(id), galleons()
+//   has_spell(id), galleons(), recruit(companion id) -> true if joined, party_full()
 //   # battle:<encounter> pauses for a battle; the result lands in battle_result
 //   choice tag #check:<skill>:<dc> shows the odds; # bg:<id> changes the backdrop
 
@@ -17,6 +17,8 @@ EXTERNAL learn_spell(id)
 EXTERNAL boon(id)
 EXTERNAL has_spell(id)
 EXTERNAL galleons()
+EXTERNAL recruit(id)
+EXTERNAL party_full()
 
 VAR race = ""
 VAR player_name = ""
@@ -381,3 +383,90 @@ Smoke from a camp ahead. Snatchers, by the sound of it, and at least one prisone
     You get away, barely.
 }
 -> END
+
+// ───────────────────────────────────────────── Companions ──
+
+=== tamsin_crossroads ===
+# bg:map
+A young witch in a much-patched coat is sitting on a milestone, eating an apple and watching the road.
+Tamsin: Tamsin Reed. I take people north and bring most of them back. You look like you'll need it.
+* {not party_full() && galleons() >= 20} [Hire her (20 Galleons)]
+    ~ gain("galleons", -20)
+    ~ recruit("tamsin")
+    Tamsin: Pleasure doing business. Stay behind me when it gets loud.
+* {not party_full()} [Talk her into coming for free #check:persuasion:13]
+    ~ temp r = check("persuasion", 13)
+    { r >= 1:
+        Tamsin: You're either honest or very good at lying. Fine. I was going north anyway.
+        ~ recruit("tamsin")
+    - else:
+        Tamsin: Nice try. Come back when you've got gold.
+        She is gone before you can answer.
+    }
+* {party_full()} [Ask her the safest way north]
+    She draws you a map in the dirt with her wand, and refuses your money.
+    ~ gain("hp", 5)
+* [Go on alone]
+- -> END
+
+=== chained_elf ===
+# bg:event
+An abandoned Snatcher cart, one wheel in the ditch. Chained to the axle is a house-elf in a tea towel, very still, watching you.
+Two Snatchers are arguing over a fire twenty yards away.
+* [Break the chains quietly #check:charms:13]
+    ~ temp r = check("charms", 13)
+    { r >= 1:
+        The links soften and fall away without a sound.
+        -> freed
+    - else:
+        The chain breaks with a crack like a whip. The Snatchers turn around. # battle:road_ambush:chained_elf.after_fight
+        -> DONE
+    }
+* [Take the Snatchers on]
+    You step into the firelight with your wand already up. # battle:road_ambush:chained_elf.after_fight
+    -> DONE
+* [Leave the cart behind]
+    The elf does not call after you. That is worse.
+    -> END
+= after_fight
+{ battle_result == "won":
+    -> freed
+- else:
+    You get away. The cart, and the elf, stay where they are.
+    -> END
+}
+= freed
+{ party_full():
+    Pip: Pip is free! Pip has nothing to give except this. Pip found it in the cart.
+    ~ boon("random")
+- else:
+    Pip: Pip is free. Pip goes where you go now, if you will have Pip.
+    ~ recruit("pip")
+}
+-> END
+
+=== lost_giant ===
+# bg:rest
+Fog has come down off the fells. Something very large is sitting in it, crying quietly.
+{ race == "half_giant":
+    He hears your footsteps and says something in the clan tongue. You understand every word.
+}
+Brann: Lost. Clan went up. Brann went down. Hungry.
+* {not party_full()} [Share your food with him]
+    He eats everything you have in two bites, then looks at you as if you are the most important person alive.
+    ~ gain("hp", -4)
+    ~ recruit("brann")
+* {not party_full()} [Talk him into coming with you #check:persuasion:12]
+    ~ temp r = check("persuasion", 12)
+    { r >= 1 or race == "half_giant":
+        Brann: You go north? Brann goes north.
+        ~ recruit("brann")
+    - else:
+        Brann: No. Brann waits for clan.
+        He turns his back on you, very gently.
+    }
+* {party_full()} [Point him toward the mountains]
+    He thanks you by lifting you off the ground, which hurts a little.
+    ~ gain("max_hp", 3)
+* [Leave him in the fog]
+- -> END
