@@ -66,6 +66,21 @@ describe('event content', () => {
   });
 });
 
+describe('event battles', () => {
+  it.each(['travelling_duelist', 'ministry_patrol', 'snatcher_camp'])(
+    '%s: winning and losing the fight lead to different outcomes',
+    (knot) => {
+      for (const locale of ['en', 'tr'] as const) {
+        const fightChoice = knot === 'ministry_patrol' ? 2 : 0;
+        const won = play(locale, knot, 'human_wizard', fightChoice, 1, 'won').runner.state;
+        const lost = play(locale, knot, 'human_wizard', fightChoice, 1, 'lost').runner.state;
+        const score = (s: typeof won) => s.spells.length * 1000 + s.galleons + s.hp;
+        expect(score(won), `${knot}/${locale}`).toBeGreaterThan(score(lost));
+      }
+    },
+  );
+});
+
 describe('chooseEvent', () => {
   it('respects minRow and never repeats a seen event', () => {
     let state = run('goblin', 3);

@@ -185,7 +185,9 @@ Three Ministry wizards stand on the bridge, checking papers. One of them has a l
     -> patrol_fight
 - -> END
 = patrol_fight
-# battle:ministry_patrol
+Wands come up all along the bridge. # battle:ministry_patrol:ministry_patrol.after_fight
+-> DONE
+= after_fight
 { battle_result == "won":
     They will remember your face. For today, the bridge is yours, and so is their purse.
     ~ gain("galleons", 20)
@@ -248,17 +250,20 @@ An old witch is cooking stew for anyone who comes down the road. She doesn't ask
 A duelist in a silver mask is blocking the road. Wizard duels are illegal now, which seems to be the point.
 Duelist: One bout. Win, and I'll teach you something.
 * [Accept the duel]
-    # battle:duelist
-    { battle_result == "won":
-        Duelist: Fair. Watch my wand hand, then.
-        ~ learn_spell("random")
-    - else:
-        The duelist bows, takes a Galleon from your purse for the trouble, and walks away whistling.
-        ~ gain("galleons", -10)
-    }
+    You both bow. Neither of you means it. # battle:duelist:travelling_duelist.after_duel
+    -> DONE
 * [Refuse]
     Duelist: Pity.
 - -> END
+= after_duel
+{ battle_result == "won":
+    Duelist: Fair. Watch my wand hand, then.
+    ~ learn_spell("random")
+- else:
+    The duelist bows, takes ten Galleons from your purse for the trouble, and walks away whistling.
+    ~ gain("galleons", -10)
+}
+-> END
 
 === gringotts_collector ===
 # bg:event
@@ -356,14 +361,8 @@ A wandmaker's cart has lost a wheel in the mud. The old man inside is happy to t
 # bg:map
 Smoke from a camp ahead. Snatchers, by the sound of it, and at least one prisoner.
 * [Attack the camp]
-    # battle:road_ambush
-    { battle_result == "won":
-        The prisoner is a Muggle-born healer. She patches you up before she runs.
-        ~ gain("hp", 8)
-        ~ gain("galleons", 15)
-    - else:
-        You get away, barely.
-    }
+    You go in fast, before they can count you. # battle:road_ambush:snatcher_camp.after_raid
+    -> DONE
 * [Sneak around it #check:stealth:12]
     ~ temp r = check("stealth", 12)
     { r >= 1:
@@ -373,3 +372,12 @@ Smoke from a camp ahead. Snatchers, by the sound of it, and at least one prisone
         ~ gain("hp", -5)
     }
 - -> END
+= after_raid
+{ battle_result == "won":
+    The prisoner is a Muggle-born healer. She patches you up before she runs.
+    ~ gain("hp", 8)
+    ~ gain("galleons", 15)
+- else:
+    You get away, barely.
+}
+-> END

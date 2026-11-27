@@ -23,8 +23,15 @@ Warden: Who goes there?
 * [Bribe the warden]
     ~ gain("galleons", -5)
     Warden: That'll do.
-- The road ahead is dark. # battle:test_ambush
-{ battle_result == "won": You won. | You lost. }
+- The road ahead is dark. # battle:test_ambush:start.after_battle
+-> DONE
+= after_battle
+{ battle_result == "won":
+    You won.
+    ~ set_flag("won_fight", true)
+- else:
+    You lost.
+}
 -> END
 
 === function check(skill, dc) ===

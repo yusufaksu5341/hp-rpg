@@ -79,6 +79,7 @@ describe('StoryRunner', () => {
     expect(runner.choices()).toEqual([]);
     runner.resumeAfterBattle('won');
     expect(runner.next()).toEqual([{ kind: 'text', text: 'You won.', tags: [] }]);
+    expect(runner.state.flags.won_fight).toBe(true);
     expect(runner.ended).toBe(true);
   });
 
@@ -118,5 +119,6 @@ describe('StoryRunner pending battle across saves', () => {
     b.resumeAfterBattle('lost');
     expect(b.pendingBattle).toBeNull();
     expect(b.next()).toEqual([{ kind: 'text', text: 'You lost.', tags: [] }]);
+    expect(b.state.flags.won_fight).toBeUndefined();
   });
 });

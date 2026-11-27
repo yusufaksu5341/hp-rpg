@@ -177,7 +177,9 @@ Köprüde üç Bakanlık büyücüsü kâğıt kontrol ediyor. Birinin elinde bi
     -> patrol_fight
 - -> END
 = patrol_fight
-# battle:ministry_patrol
+Köprü boyunca asalar kalkıyor. # battle:ministry_patrol:ministry_patrol.after_fight
+-> DONE
+= after_fight
 { battle_result == "won":
     Yüzünü hatırlayacaklar. Bugünlük köprü senin, keseleri de.
     ~ gain("galleons", 20)
@@ -240,17 +242,20 @@ Yaşlı bir cadı yoldan geçen herkese yahni pişiriyor. Soru sormuyor.
 Gümüş maskeli bir düellocu yolu kesiyor. Büyücü düelloları artık yasak, galiba mesele de bu.
 Düellocu: Tek bir raunt. Kazanırsan sana bir şey öğretirim.
 * [Düelloyu kabul et]
-    # battle:duelist
-    { battle_result == "won":
-        Düellocu: Adil. O zaman asa elimi izle.
-        ~ learn_spell("random")
-    - else:
-        Düellocu eğiliyor, zahmeti için kesenden bir Galleon alıyor ve ıslık çalarak uzaklaşıyor.
-        ~ gain("galleons", -10)
-    }
+    İkiniz de eğiliyorsunuz. İkiniz de içten değilsiniz. # battle:duelist:travelling_duelist.after_duel
+    -> DONE
 * [Reddet]
     Düellocu: Yazık.
 - -> END
+= after_duel
+{ battle_result == "won":
+    Düellocu: Adil. O zaman asa elimi izle.
+    ~ learn_spell("random")
+- else:
+    Düellocu eğiliyor, zahmeti için kesenden on Galleon alıyor ve ıslık çalarak uzaklaşıyor.
+    ~ gain("galleons", -10)
+}
+-> END
 
 === gringotts_collector ===
 # bg:event
@@ -348,14 +353,8 @@ Bir asa ustasının arabasının tekerleği çamura gömülmüş. İçerideki ya
 # bg:map
 İleride bir kamptan duman yükseliyor. Sesinden anlaşıldığı kadarıyla Yakalayıcılar, ve en az bir esir.
 * [Kampa saldır]
-    # battle:road_ambush
-    { battle_result == "won":
-        Esir, Muggle doğumlu bir şifacı. Kaçmadan önce yaralarını sarıyor.
-        ~ gain("hp", 8)
-        ~ gain("galleons", 15)
-    - else:
-        Kıl payı kurtuluyorsun.
-    }
+    Seni saymalarına fırsat vermeden hızla dalıyorsun. # battle:road_ambush:snatcher_camp.after_raid
+    -> DONE
 * [Etrafından gizlice dolaş #check:stealth:12]
     ~ temp r = check("stealth", 12)
     { r >= 1:
@@ -365,3 +364,12 @@ Bir asa ustasının arabasının tekerleği çamura gömülmüş. İçerideki ya
         ~ gain("hp", -5)
     }
 - -> END
+= after_raid
+{ battle_result == "won":
+    Esir, Muggle doğumlu bir şifacı. Kaçmadan önce yaralarını sarıyor.
+    ~ gain("hp", 8)
+    ~ gain("galleons", 15)
+- else:
+    Kıl payı kurtuluyorsun.
+}
+-> END

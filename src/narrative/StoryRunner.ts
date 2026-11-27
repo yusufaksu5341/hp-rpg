@@ -38,6 +38,8 @@ export class StoryRunner {
   private readonly rng: Rng;
   private pending: Beat[] = [];
   private battleId: string | null = null;
+  /** Ink path to continue from after the battle (`# battle:<id>:<path>`). */
+  private battleResume: string | null = null;
 
   constructor(json: string, state: GameState) {
     this.story = new Story(json);
@@ -61,6 +63,12 @@ export class StoryRunner {
     return this.gameState;
   }
 
+  /** Replace the game state (e.g. after an event battle changed HP). Keeps dice in sync. */
+  setState(next: GameState): void {
+    this.gameState = next;
+    this.rng.setState(next.rngState);
+  }
+
   /** Battle the story is paused on, if any (survives save/load). */
   get pendingBattle(): string | null {
     return this.battleId;
@@ -82,7 +90,9 @@ export class StoryRunner {
       const rest = tags.filter((tag) => tag !== battle);
       if (raw || rest.length) beats.push(textBeat(raw, rest));
       if (battle) {
-        this.battleId = battle.slice('battle:'.length);
+        const [, id, resume] = battle.split(':');
+        this.battleId = id ?? '';
+        this.battleResume = resume ?? null;
         beats.push({ kind: 'battle', id: this.battleId });
       }
     }
@@ -107,6 +117,7 @@ export class StoryRunner {
   goTo(path: string): void {
     this.story.ChoosePathString(path);
     this.battleId = null;
+    this.battleResume = null;
   }
 
   choose(index: number): void {
@@ -116,17 +127,22 @@ export class StoryRunner {
   resumeAfterBattle(result: BattleResult): void {
     if (!this.battleId) throw new Error('No battle in progress');
     this.setVar('battle_result', result);
+    // Ink evaluates ahead of the current line, so the story stops with -> DONE at the
+    // battle and continues from a separate path that reads battle_result fresh.
+    if (this.battleResume) this.story.ChoosePathString(this.battleResume);
     this.battleId = null;
+    this.battleResume = null;
   }
 
   saveState(): string {
-    return JSON.stringify({ ink: this.story.state.toJson(), battleId: this.battleId });
+    return JSON.stringify({ ink: this.story.state.toJson(), battleId: this.battleId, battleResume: this.battleResume });
   }
 
   loadState(json: string): void {
-    const saved = JSON.parse(json) as { ink: string; battleId?: string | null };
+    const saved = JSON.parse(json) as { ink: string; battleId?: string | null; battleResume?: string | null };
     this.story.state.LoadJson(saved.ink);
     this.battleId = saved.battleId ?? null;
+    this.battleResume = saved.battleResume ?? null;
   }
 
   private setVar(name: string, value: string): void {
