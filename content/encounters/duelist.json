@@ -52,7 +52,8 @@
    "saves": {
     "dex": 2,
     "wis": 2
-   }
+   },
+   "willpower": 1
   }
  ],
  "width": 8,

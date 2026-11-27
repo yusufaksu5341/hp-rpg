@@ -44,7 +44,8 @@
    "saves": {
     "str": 3,
     "con": 3
-   }
+   },
+   "willpower": 1
   }
  ],
  "width": 8,

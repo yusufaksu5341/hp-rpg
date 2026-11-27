@@ -154,7 +154,8 @@
    "en": "Full Body-Bind Curse",
    "tr": "Tam Beden Bağlama Laneti"
   },
-  "incantation": "Petrificus Totalus"
+  "incantation": "Petrificus Totalus",
+  "gamble": true
  },
  {
   "id": "confringo",
@@ -174,7 +175,8 @@
    "en": "Blasting Curse",
    "tr": "Patlatma Laneti"
   },
-  "incantation": "Confringo"
+  "incantation": "Confringo",
+  "gamble": true
  },
  {
   "id": "glacius",
@@ -264,7 +266,8 @@
    "en": "Reductor Curse",
    "tr": "Ufalama Laneti"
   },
-  "incantation": "Reducto"
+  "incantation": "Reducto",
+  "gamble": true
  },
  {
   "id": "serpensortia",
@@ -380,7 +383,8 @@
    "en": "Incarcerous Spell",
    "tr": "Bağlama Büyüsü"
   },
-  "incantation": "Incarcerous"
+  "incantation": "Incarcerous",
+  "gamble": true
  },
  {
   "id": "everte",
@@ -494,7 +498,8 @@
    "en": "Cruciatus Curse",
    "tr": "Cruciatus Laneti"
   },
-  "incantation": "Crucio"
+  "incantation": "Crucio",
+  "gamble": true
  },
  {
   "id": "dolohov_curse",
@@ -517,6 +522,7 @@
    "en": "Antonin Dolohov's curse",
    "tr": "Dolohov'un Laneti"
   },
-  "incantation": "Dolohov's Curse"
+  "incantation": "Dolohov's Curse",
+  "gamble": true
  }
 ]

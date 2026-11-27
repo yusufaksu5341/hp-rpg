@@ -55,6 +55,7 @@ export function playerUnit(state: GameState, x: number, y: number): UnitSpec & {
     spells: [...state.spells],
     spellAttack: prof + power + mods.spellAttack,
     saveDc: 8 + prof + power,
+    willpower: 3,
     saves: Object.fromEntries(ABILITY_IDS.map((a) => [a, abilityModifier(c.abilities[a])])),
     mods: { damage: mods.damage, range: mods.range, cooldown: mods.cooldown, enemyAttack: mods.enemyAttack },
     look: c.look,
@@ -103,6 +104,7 @@ export function buildBattle(def: EncounterDef, state: GameState, locale: Locale)
       spellAttack: d.spellAttack,
       saveDc: d.saveDc,
       saves: d.saves,
+      willpower: 2,
       look: d.look,
       size: d.size,
     };

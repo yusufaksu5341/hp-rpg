@@ -20,18 +20,6 @@ function battle(units: UnitSpec[] = [hero, ally, thug], blocked: [number, number
   return createBattle({ width: 8, height: 6, blocked, units });
 }
 
-/** Rng whose d20/dice faces are scripted. */
-function scripted(...faces: number[]): Rng {
-  const rng = new Rng(0);
-  let i = 0;
-  rng.int = () => {
-    const v = faces[i++];
-    if (v === undefined) throw new Error('script exhausted');
-    return v;
-  };
-  return rng;
-}
-
 describe('battle setup and turns', () => {
   it('starts with the first player unit', () => {
     expect(currentUnit(battle()).id).toBe('hero');
@@ -86,42 +74,31 @@ describe('movement', () => {
   });
 });
 
-describe('attacks', () => {
-  it('hits when d20 + bonus >= AC and deals damage', () => {
-    // d20 = 10 (+4 = 14 vs AC 10), damage d8 = 5 (+2 = 7)
-    const { state, outcome } = attack(battle(), scripted(10, 5), 'hero', 'thug');
-    expect(outcome).toMatchObject({ hit: true, damage: 7 });
-    expect(state.units.find((u) => u.id === 'thug')!.hp).toBe(1);
-  });
-
-  it('misses below AC and on a natural 1', () => {
-    expect(attack(battle(), scripted(5), 'hero', 'thug').outcome.hit).toBe(false);
-    expect(attack(battle(), scripted(1), 'hero', 'thug').outcome.hit).toBe(false);
-  });
-
-  it('doubles damage dice on a natural 20', () => {
-    const { outcome } = attack(battle(), scripted(20, 3, 4), 'hero', 'thug');
-    expect(outcome).toMatchObject({ hit: true, critical: true, damage: 3 + 4 + 2 });
+describe('strikes', () => {
+  it('always land for the average of the damage dice', () => {
+    // hero 1d8+2 -> 4 + 2 = 6
+    const { state, outcome } = attack(battle(), new Rng(1), 'hero', 'thug');
+    expect(outcome).toMatchObject({ damage: 6, bonuses: [] });
+    expect(state.units.find((u) => u.id === 'thug')!.hp).toBe(2);
   });
 
   it('rejects targets out of range or on the same side', () => {
     const s = battle([hero, ally, { ...thug, x: 7, y: 5 }]);
-    expect(() => attack(s, scripted(10, 5), 'hero', 'thug')).toThrow(/range/);
-    expect(() => attack(battle(), scripted(10, 5), 'hero', 'ally')).toThrow(/same side/);
+    expect(() => attack(s, new Rng(1), 'hero', 'thug')).toThrow(/range/);
+    expect(() => attack(battle(), new Rng(1), 'hero', 'ally')).toThrow(/same side/);
   });
 
   it('ends the battle exactly once when the last enemy falls', () => {
-    const { state } = attack(battle(), scripted(20, 8, 8), 'hero', 'thug');
+    const { state } = attack(battle([hero, ally, { ...thug, hp: 3 }]), new Rng(1), 'hero', 'thug');
     expect(state.result).toBe('won');
     expect(() => endTurn(state)).toThrow(/over/);
   });
 
   it('is lost when every player unit is down', () => {
-    let s = battle([hero, thug]);
+    let s = battle([{ ...hero, hp: 2 }, thug]);
     s = endTurn(s);
     s = { ...s, units: s.units.map((u) => (u.id === 'thug' ? { ...u, x: 1, y: 0 } : u)) };
-    const { state } = attack(s, scripted(20, 6, 6), 'thug', 'hero');
-    expect(state.result).toBe('lost');
+    expect(attack(s, new Rng(1), 'thug', 'hero').state.result).toBe('lost');
   });
 });
 
@@ -129,14 +106,14 @@ describe('enemy AI', () => {
   it('attacks an adjacent target without moving', () => {
     let s = battle([hero, { ...thug, x: 1, y: 0 }]);
     s = endTurn(s);
-    const { events } = enemyTurn(s, scripted(10, 3));
+    const { events } = enemyTurn(s, new Rng(1));
     expect(events.map((e) => e.type)).toEqual(['attack']);
   });
 
   it('moves toward the nearest player unit and attacks if it reaches', () => {
     let s = battle([hero, { ...thug, x: 3, y: 0 }]);
     s = endTurn(s);
-    const { state, events } = enemyTurn(s, scripted(10, 3));
+    const { state, events } = enemyTurn(s, new Rng(1));
     expect(events.map((e) => e.type)).toEqual(['move', 'attack']);
     const t = state.units.find((u) => u.id === 'thug')!;
     expect(Math.abs(t.x - 0) + Math.abs(t.y - 0)).toBe(1);
@@ -145,7 +122,7 @@ describe('enemy AI', () => {
   it('just moves closer when the target is too far', () => {
     let s = battle([hero, { ...thug, x: 7, y: 5 }]);
     s = endTurn(s);
-    const { state, events } = enemyTurn(s, scripted());
+    const { state, events } = enemyTurn(s, new Rng(1));
     expect(events.map((e) => e.type)).toEqual(['move']);
     const t = state.units.find((u) => u.id === 'thug')!;
     expect(t.x + t.y).toBe(12 - 3);

@@ -25,6 +25,8 @@ export interface SpellDef {
   amount?: string;
   name: Partial<Record<Locale, string>> & { en: string };
   incantation: string;
+  /** Risky, powerful spells: roll a d20 to land them, and they hit at full power if they do. */
+  gamble?: boolean;
 }
 
 const KINDS: SpellKind[] = ['attack', 'save', 'heal', 'ward'];

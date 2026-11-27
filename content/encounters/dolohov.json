@@ -51,7 +51,8 @@
    "saves": {
     "dex": 2,
     "wis": 1
-   }
+   },
+   "willpower": 1
   },
   {
    "id": "de_escort",
