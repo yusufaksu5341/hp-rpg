@@ -339,21 +339,24 @@
   "id": "patronus",
   "potterdb": "patronus-charm",
   "icon": "spell-light",
-  "kind": "ward",
-  "target": "ally",
-  "range": 3,
-  "cooldown": 5,
-  "rarity": "rare",
+  "kind": "attack",
+  "target": "enemy",
+  "range": 4,
+  "cooldown": 3,
+  "rarity": "uncommon",
   "pools": [
-   "human_wizard",
-   "centaur"
+   "common"
   ],
-  "amount": "12",
   "name": {
    "en": "Patronus Charm",
    "tr": "Patronus Tılsımı"
   },
-  "incantation": "Expecto Patronum"
+  "incantation": "Expecto Patronum",
+  "damage": "1d6",
+  "status": {
+   "id": "pushed",
+   "turns": 2
+  }
  },
  {
   "id": "incarcerous",
@@ -422,5 +425,98 @@
    "tr": "Vulnera Sanentur"
   },
   "incantation": "Vulnera Sanentur"
+ },
+ {
+  "id": "arania_exumai",
+  "potterdb": "spider-banishing-charm",
+  "icon": "spell-spark",
+  "kind": "attack",
+  "target": "enemy",
+  "range": 4,
+  "cooldown": 2,
+  "rarity": "common",
+  "pools": [
+   "common"
+  ],
+  "damage": "1d4",
+  "status": {
+   "id": "pushed",
+   "turns": 2
+  },
+  "name": {
+   "en": "Spider-Banishing Charm",
+   "tr": "Örümcek Kovma Tılsımı"
+  },
+  "incantation": "Arania Exumai"
+ },
+ {
+  "id": "lumos_maxima",
+  "potterdb": "lumos-maxima",
+  "icon": "spell-light",
+  "kind": "attack",
+  "target": "enemy",
+  "range": 4,
+  "cooldown": 3,
+  "rarity": "common",
+  "pools": [
+   "common"
+  ],
+  "damage": "1d4",
+  "status": {
+   "id": "stunned",
+   "turns": 1
+  },
+  "name": {
+   "en": "Lumos Maxima",
+   "tr": "Lumos Maxima"
+  },
+  "incantation": "Lumos Maxima"
+ },
+ {
+  "id": "crucio",
+  "potterdb": "cruciatus-curse",
+  "icon": "spell-skull",
+  "kind": "save",
+  "target": "enemy",
+  "range": 3,
+  "cooldown": 3,
+  "rarity": "rare",
+  "pools": [
+   "enemy"
+  ],
+  "save": "con",
+  "damage": "2d6",
+  "status": {
+   "id": "stunned",
+   "turns": 1
+  },
+  "name": {
+   "en": "Cruciatus Curse",
+   "tr": "Cruciatus Laneti"
+  },
+  "incantation": "Crucio"
+ },
+ {
+  "id": "dolohov_curse",
+  "potterdb": "antonin-dolohov-s-curse",
+  "icon": "spell-fire",
+  "kind": "attack",
+  "target": "enemy",
+  "range": 4,
+  "cooldown": 3,
+  "rarity": "rare",
+  "pools": [
+   "enemy"
+  ],
+  "damage": "2d8",
+  "status": {
+   "id": "burning",
+   "turns": 2
+  },
+  "name": {
+   "en": "Antonin Dolohov's curse",
+   "tr": "Dolohov'un Laneti"
+  },
+  "incantation": "Dolohov's Curse"
  }
 ]

@@ -16,8 +16,8 @@ export interface SpellDef {
   range: number;
   cooldown: number;
   rarity: Rarity;
-  /** 'common' or race ids that can learn it. */
-  pools: ('common' | RaceId)[];
+  /** 'common' or race ids that can learn it; 'enemy' spells are never offered to the player. */
+  pools: ('common' | 'enemy' | RaceId)[];
   damage?: string;
   save?: AbilityId;
   status?: { id: StatusId; turns: number };

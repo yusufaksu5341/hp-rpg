@@ -30,6 +30,12 @@ export interface UnitSpec {
   saves?: Partial<Record<AbilityId, number>>;
   /** Flat bonuses from boons. */
   mods?: { damage?: number; range?: number; cooldown?: number; enemyAttack?: number };
+  /** Damage multiplier per spell id, e.g. Inferi fear fire: { incendio: 2 }. */
+  weakTo?: Record<string, number>;
+  /** Only these spells really hurt; anything else does at most 1 damage (Dementors). */
+  onlyHurtBy?: string[];
+  /** Hurts every enemy within `range` at the start of that enemy's turn. */
+  aura?: { damage: number; range: number };
   avatar?: Avatar;
 }
 
@@ -65,6 +71,7 @@ export interface BattleState {
 
 export type TurnEvent =
   | { type: 'burn'; unitId: string; damage: number; downed: boolean }
+  | { type: 'aura'; unitId: string; sourceId: string; damage: number; downed: boolean }
   | { type: 'stunned'; unitId: string };
 
 export interface AttackOutcome {
@@ -90,6 +97,8 @@ export interface CastOutcome {
   shield: number;
   status?: keyof Statuses | 'pushed';
   pushedTo?: [number, number];
+  /** The target was weak to this spell. */
+  weak: boolean;
   downed: boolean;
 }
 
@@ -255,7 +264,8 @@ export function attack(
   const check = skillCheck(rng, { modifier: a.attackBonus + (t.mods?.enemyAttack ?? 0), dc: t.ac });
   const hit = isSuccess(check.outcome);
   const critical = check.outcome === 'critical_success';
-  const damage = hit ? rollDamage(rng, a.damage, critical, 0) : 0;
+  const rolled = hit ? rollDamage(rng, a.damage, critical, 0) : 0;
+  const damage = t.onlyHurtBy ? Math.min(1, rolled) : rolled;
   const after = withResult(mapUnit(s, targetId, (u) => hurt(u, damage)));
   const downed = !alive(byId(after, targetId)!);
   const outcome: AttackOutcome = { attackerId, targetId, check, hit, critical, damage, downed };
@@ -289,7 +299,7 @@ export function cast(
   const c = byId(s, casterId)!;
   const t = byId(s, targetId)!;
   const def = spell(spellId);
-  const outcome: CastOutcome = { casterId, targetId, spellId, landed: false, damage: 0, healed: 0, shield: 0, downed: false };
+  const outcome: CastOutcome = { casterId, targetId, spellId, landed: false, damage: 0, healed: 0, shield: 0, weak: false, downed: false };
   let state = s;
   let critical = false;
 
@@ -333,6 +343,12 @@ export function cast(
       if (outcome.landed) outcome.damage = rollDamage(rng, def.damage, critical, bonus);
       else if (def.kind === 'save') outcome.damage = Math.floor(rollNotation(rng, def.damage).total / 2);
     }
+    const mult = t.weakTo?.[spellId] ?? 1;
+    if (outcome.damage > 0 && mult !== 1) {
+      outcome.damage = Math.max(1, Math.round(outcome.damage * mult));
+      outcome.weak = mult > 1;
+    }
+    if (t.onlyHurtBy && !t.onlyHurtBy.includes(spellId)) outcome.damage = Math.min(1, outcome.damage);
     state = mapUnit(state, targetId, (u) => hurt(u, outcome.damage));
     const st = def.status;
     if (outcome.landed && st && alive(byId(state, targetId)!)) {
@@ -386,6 +402,12 @@ export function endTurn(s: BattleState): BattleState {
       u = hurt(u, BURN_DAMAGE);
       u = { ...u, statuses: { ...u.statuses, burning: u.statuses.burning! > 1 ? u.statuses.burning! - 1 : undefined } };
       log.push({ type: 'burn', unitId: u.id, damage: BURN_DAMAGE, downed: !alive(u) });
+    }
+    for (const src of state.units) {
+      if (!src.aura || !alive(src) || src.side === u.side || !alive(u)) continue;
+      if (manhattan(src.x, src.y, u.x, u.y) > src.aura.range) continue;
+      u = hurt(u, src.aura.damage);
+      log.push({ type: 'aura', unitId: u.id, sourceId: src.id, damage: src.aura.damage, downed: !alive(u) });
     }
     const stunned = alive(u) && !!u.statuses.stunned;
     if (stunned) {
