@@ -1,0 +1,131 @@
+import { BOONS, boon, totalMods } from '../content/boons';
+import { RACES } from '../content/races';
+import { SPELLS, spellPool, type Rarity, type SpellDef } from '../content/spells';
+import { Rng } from '../core/rng';
+import {
+  abilityModifier,
+  changeGalleons,
+  changeHp,
+  createNewGame,
+  type Avatar,
+  type GameState,
+  type MapNode,
+  type RaceId,
+} from '../core/state';
+import { generateMap, nextNodes } from './map';
+
+/** Start a fresh run for a character built in the creator. */
+export function startRun(opts: { name: string; race: RaceId; avatar: Avatar; seed: number; now: number }): GameState {
+  const race = RACES[opts.race];
+  const rng = new Rng(opts.seed);
+  const map = generateMap(rng);
+  const boons = [race.innateBoon];
+  const maxHp = race.baseHp + abilityModifier(race.abilities.con) * 2 + totalMods(boons).maxHp;
+  const state = createNewGame({
+    name: opts.name,
+    race: opts.race,
+    seed: opts.seed,
+    now: opts.now,
+    map,
+    abilities: race.abilities,
+    proficiencies: race.proficiencies,
+    factions: race.factions,
+    avatar: opts.avatar,
+    maxHp,
+    galleons: race.galleons,
+    spells: race.startingSpells,
+    boons,
+  });
+  return { ...state, rngState: rng.getState() };
+}
+
+/** Run a function that needs randomness against the run's saved Rng. */
+export function withRng<T>(state: GameState, fn: (rng: Rng) => T): { state: GameState; value: T } {
+  const rng = Rng.fromState(state.rngState);
+  const value = fn(rng);
+  return { state: { ...state, rngState: rng.getState() }, value };
+}
+
+export function moveTo(state: GameState, row: number, col: number): GameState {
+  if (state.status !== 'active') throw new Error('The run is over');
+  if (!nextNodes(state.map, state.position).some((n) => n.row === row && n.col === col)) {
+    throw new Error(`Cannot move to ${row},${col}`);
+  }
+  return { ...state, position: { row, col } };
+}
+
+export function currentNode(state: GameState): MapNode | undefined {
+  const p = state.position;
+  return p ? state.map.nodes.find((n) => n.row === p.row && n.col === p.col) : undefined;
+}
+
+export function gainGalleons(state: GameState, amount: number): GameState {
+  const bonus = amount > 0 ? Math.round(amount * totalMods(state.boons).galleonGain) : 0;
+  return changeGalleons(state, amount + bonus);
+}
+
+export function learnSpell(state: GameState, id: string): GameState {
+  if (!SPELLS[id]) throw new Error(`Unknown spell ${id}`);
+  return state.spells.includes(id) ? state : { ...state, spells: [...state.spells, id] };
+}
+
+export function addBoon(state: GameState, id: string): GameState {
+  const b = boon(id);
+  if (state.boons.includes(id)) return state;
+  const next = { ...state, boons: [...state.boons, id] };
+  const hp = b.mods.maxHp ?? 0;
+  return hp ? { ...next, maxHp: next.maxHp + hp, hp: next.hp + hp } : next;
+}
+
+const RARITY_WEIGHT: Record<Rarity, number> = { common: 6, uncommon: 3, rare: 1 };
+
+/** Up to `n` different spells from the race's pool that the character does not know yet. */
+export function spellChoices(state: GameState, rng: Rng, n = 3): SpellDef[] {
+  const pool = spellPool(state.player.race).filter((s) => !state.spells.includes(s.id));
+  const picks: SpellDef[] = [];
+  while (picks.length < n && pool.length > 0) {
+    const total = pool.reduce((sum, s) => sum + RARITY_WEIGHT[s.rarity], 0);
+    let roll = rng.int(1, total);
+    const idx = pool.findIndex((s) => (roll -= RARITY_WEIGHT[s.rarity]) <= 0);
+    picks.push(...pool.splice(idx, 1));
+  }
+  return picks;
+}
+
+/** A random boon the character does not have (innate ones are never offered). */
+export function randomBoon(state: GameState, rng: Rng): string | null {
+  const options = Object.values(BOONS).filter((b) => !b.innate && !state.boons.includes(b.id));
+  return options.length ? options[rng.int(0, options.length - 1)]!.id : null;
+}
+
+export function restHeal(state: GameState): GameState {
+  return changeHp(state, Math.ceil(state.maxHp * 0.3));
+}
+
+export function battleGold(rng: Rng, kind: 'battle' | 'elite' | 'boss'): number {
+  return kind === 'boss' ? 60 : kind === 'elite' ? rng.int(25, 35) : rng.int(10, 20);
+}
+
+const SPELL_PRICE: Record<Rarity, number> = { common: 45, uncommon: 70, rare: 110 };
+export const BOON_PRICE = 120;
+export const POTION_PRICE = 30;
+
+export function price(state: GameState, base: number): number {
+  return Math.round(base * (1 - totalMods(state.boons).shopDiscount));
+}
+
+export function spellPrice(state: GameState, s: SpellDef): number {
+  return price(state, SPELL_PRICE[s.rarity]);
+}
+
+/** Apply a finished battle: carry the player's HP over and trigger after-battle boons. */
+export function afterBattle(state: GameState, playerHp: number): GameState {
+  const hp = Math.max(0, Math.min(state.maxHp, playerHp));
+  let next: GameState = { ...state, hp, status: hp === 0 ? 'dead' : state.status };
+  if (next.status === 'active') next = changeHp(next, totalMods(state.boons).healAfterBattle);
+  return next;
+}
+
+export function finishRun(state: GameState, status: 'won' | 'dead'): GameState {
+  return { ...state, status };
+}
