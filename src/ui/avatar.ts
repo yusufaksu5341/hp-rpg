@@ -22,7 +22,7 @@ export const AVATAR_OPTIONS = {
 export type AvatarPart = keyof typeof AVATAR_OPTIONS | 'skinColor';
 
 export function avatarDataUri(a: Avatar): string {
-  return createAvatar(adventurer, {
+  const svg = createAvatar(adventurer, {
     seed: a.seed,
     skinColor: [a.skinColor],
     hair: [a.hair as never],
@@ -36,7 +36,12 @@ export function avatarDataUri(a: Avatar): string {
     earringsProbability: a.earrings ? 100 : 0,
     features: a.features ? [a.features as never] : undefined,
     featuresProbability: a.features ? 100 : 0,
-  }).toDataUri();
+  }).toString();
+  // Phaser's loader decodes data URIs with atob, so it needs base64, not DiceBear's utf8 form.
+  const bytes = new TextEncoder().encode(svg);
+  let binary = '';
+  for (const b of bytes) binary += String.fromCharCode(b);
+  return `data:image/svg+xml;base64,${btoa(binary)}`;
 }
 
 /** A seeded random look; used for new characters and for generated NPC faces. */

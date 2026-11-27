@@ -23,9 +23,11 @@ export async function showDiceRoll(
   /** Override the verdict text, e.g. "Hit" / "Miss" for attacks. */
   verdictText?: string,
   dcLabel: 'dc' | 'ac' = 'dc',
+  /** Override the verdict colour (e.g. a resisted save is bad news for the caster). */
+  verdictColor?: string,
 ): Promise<void> {
   const { width, height } = scene.scale;
-  const layer = scene.add.container(0, 0).setDepth(50);
+  const layer = scene.add.container(0, 0).setDepth(200);
   const scrim = scene.add.rectangle(0, 0, width, height, 0x05040a, 0.85).setOrigin(0).setInteractive();
   const heading = scene.add
     .text(width / 2, height / 2 - 200, title, { fontFamily: fonts.display, fontSize: '30px', color: palette.gold })
@@ -55,7 +57,7 @@ export async function showDiceRoll(
     .text(width / 2, height / 2 + 215, verdictText ?? t(`outcome.${check.outcome}`), {
       fontFamily: fonts.display,
       fontSize: '36px',
-      color: OUTCOME_COLOR[check.outcome],
+      color: verdictColor ?? OUTCOME_COLOR[check.outcome],
     })
     .setOrigin(0.5)
     .setScale(0.6);
