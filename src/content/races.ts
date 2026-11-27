@@ -1,5 +1,5 @@
 import { isSkillId, type SkillId } from '../core/skills';
-import { ABILITY_IDS, isRaceId, type Abilities, type RaceId } from '../core/state';
+import { ABILITY_IDS, isRaceId, type Abilities, type AbilityId, type RaceId } from '../core/state';
 
 export interface RaceDef {
   id: RaceId;
@@ -9,6 +9,8 @@ export interface RaceDef {
   factions: Record<string, number>;
   /** Ink knot the origin chapter starts at. */
   startKnot: string;
+  /** Signature attack in battle: which ability powers it, its damage die and reach. */
+  attack: { ability: AbilityId; damage: string; range: number };
 }
 
 /** Validate raw JSON so a typo in content fails loudly at startup. */
@@ -23,6 +25,10 @@ export function parseRace(raw: unknown): RaceDef {
     if (!isSkillId(p)) throw new Error(`Race ${r.id}: unknown skill ${String(p)}`);
   }
   if (typeof r.startKnot !== 'string' || !r.startKnot) throw new Error(`Race ${r.id}: missing startKnot`);
+  const atk = r.attack;
+  if (!atk || !ABILITY_IDS.includes(atk.ability) || !/^\d*d\d+$/.test(atk.damage) || !(atk.range >= 1)) {
+    throw new Error(`Race ${r.id}: bad attack ${JSON.stringify(atk)}`);
+  }
   return {
     id: r.id,
     playable: r.playable === true,
@@ -30,6 +36,7 @@ export function parseRace(raw: unknown): RaceDef {
     proficiencies: [...(r.proficiencies as SkillId[])],
     factions: { ...(r.factions ?? {}) },
     startKnot: r.startKnot,
+    attack: { ...atk },
   };
 }
 

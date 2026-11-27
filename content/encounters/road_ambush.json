@@ -1,0 +1,31 @@
+{
+  "id": "road_ambush",
+  "width": 8,
+  "height": 6,
+  "blocked": [[3, 1], [3, 2], [5, 4], [6, 4]],
+  "playerStart": [1, 2],
+  "allies": [
+    {
+      "id": "tamsin",
+      "name": { "en": "Tamsin Reed", "tr": "Tamsin Reed" },
+      "x": 1, "y": 4, "maxHp": 11, "ac": 12, "move": 3, "attackBonus": 4, "damage": "1d6+2", "range": 3
+    }
+  ],
+  "enemies": [
+    {
+      "id": "snatcher_a",
+      "name": { "en": "Snatcher", "tr": "Yakalayıcı" },
+      "x": 6, "y": 1, "maxHp": 8, "ac": 11, "move": 3, "attackBonus": 3, "damage": "1d6+1", "range": 1
+    },
+    {
+      "id": "snatcher_b",
+      "name": { "en": "Snatcher", "tr": "Yakalayıcı" },
+      "x": 7, "y": 3, "maxHp": 8, "ac": 11, "move": 3, "attackBonus": 3, "damage": "1d6+1", "range": 1
+    },
+    {
+      "id": "snatcher_boss",
+      "name": { "en": "Snatcher Captain", "tr": "Yakalayıcı Reisi" },
+      "x": 7, "y": 0, "maxHp": 13, "ac": 12, "move": 2, "attackBonus": 4, "damage": "1d8+1", "range": 3
+    }
+  ]
+}

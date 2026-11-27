@@ -19,5 +19,10 @@
     "goblins": 0,
     "centaurs": -5
   },
-  "startKnot": "origin_human"
+  "startKnot": "origin_human",
+  "attack": {
+    "ability": "int",
+    "damage": "1d8",
+    "range": 4
+  }
 }
