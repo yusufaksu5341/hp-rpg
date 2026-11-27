@@ -7,10 +7,18 @@ export interface RaceDef {
   abilities: Abilities;
   proficiencies: SkillId[];
   factions: Record<string, number>;
-  /** Ink knot the origin chapter starts at. */
-  startKnot: string;
-  /** Signature attack in battle: which ability powers it, its damage die and reach. */
+  /** Basic attack used when no spell is cast: which ability powers it, damage die, reach. */
   attack: { ability: AbilityId; damage: string; range: number };
+  /** Spell ids known at the start of a run. */
+  startingSpells: string[];
+  /** Boon id every character of this race has. */
+  innateBoon: string;
+  baseHp: number;
+  galleons: number;
+  /** Hex skin tones offered in the character creator (no #). */
+  skinTones: string[];
+  /** Event knot that opens each run for this race. */
+  originEvent: string;
 }
 
 /** Validate raw JSON so a typo in content fails loudly at startup. */
@@ -24,19 +32,30 @@ export function parseRace(raw: unknown): RaceDef {
   for (const p of r.proficiencies ?? []) {
     if (!isSkillId(p)) throw new Error(`Race ${r.id}: unknown skill ${String(p)}`);
   }
-  if (typeof r.startKnot !== 'string' || !r.startKnot) throw new Error(`Race ${r.id}: missing startKnot`);
   const atk = r.attack;
   if (!atk || !ABILITY_IDS.includes(atk.ability) || !/^\d*d\d+$/.test(atk.damage) || !(atk.range >= 1)) {
     throw new Error(`Race ${r.id}: bad attack ${JSON.stringify(atk)}`);
   }
+  if (!Array.isArray(r.startingSpells) || r.startingSpells.length === 0) throw new Error(`Race ${r.id}: no starting spells`);
+  if (typeof r.innateBoon !== 'string') throw new Error(`Race ${r.id}: missing innateBoon`);
+  if (!Number.isInteger(r.baseHp) || r.baseHp! < 1) throw new Error(`Race ${r.id}: bad baseHp`);
+  if (!Array.isArray(r.skinTones) || !r.skinTones.every((s) => /^[0-9a-f]{6}$/i.test(s))) {
+    throw new Error(`Race ${r.id}: bad skinTones`);
+  }
+  if (typeof r.originEvent !== 'string') throw new Error(`Race ${r.id}: missing originEvent`);
   return {
     id: r.id,
     playable: r.playable === true,
     abilities: { ...r.abilities! },
     proficiencies: [...(r.proficiencies as SkillId[])],
     factions: { ...(r.factions ?? {}) },
-    startKnot: r.startKnot,
     attack: { ...atk },
+    startingSpells: [...r.startingSpells],
+    innateBoon: r.innateBoon,
+    baseHp: r.baseHp!,
+    galleons: r.galleons ?? 0,
+    skinTones: [...r.skinTones],
+    originEvent: r.originEvent,
   };
 }
 
@@ -49,5 +68,5 @@ export const RACES = Object.fromEntries(
   }),
 ) as Record<RaceId, RaceDef>;
 
-/** Display order on the race selection screen. */
+/** Display order on the character creator. */
 export const RACE_ORDER: RaceId[] = ['human_wizard', 'goblin', 'half_giant', 'house_elf', 'centaur', 'veela'];

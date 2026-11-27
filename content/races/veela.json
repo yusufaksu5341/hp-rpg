@@ -1,6 +1,6 @@
 {
   "id": "veela",
-  "playable": false,
+  "playable": true,
   "abilities": {
     "str": 9,
     "dex": 13,
@@ -19,10 +19,22 @@
     "goblins": 0,
     "centaurs": 0
   },
-  "startKnot": "origin_veela",
   "attack": {
     "ability": "cha",
     "damage": "1d8",
     "range": 3
-  }
+  },
+  "originEvent": "origin_veela",
+  "startingSpells": [
+    "incendio"
+  ],
+  "innateBoon": "allure",
+  "baseHp": 18,
+  "galleons": 20,
+  "skinTones": [
+    "fbe7d4",
+    "f6dcc0",
+    "ffe9d6",
+    "f2d3b1"
+  ]
 }

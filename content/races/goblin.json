@@ -19,10 +19,22 @@
     "goblins": 15,
     "centaurs": 0
   },
-  "startKnot": "origin_goblin",
   "attack": {
     "ability": "dex",
     "damage": "1d10",
     "range": 1
-  }
+  },
+  "originEvent": "origin_goblin",
+  "startingSpells": [
+    "diffindo"
+  ],
+  "innateBoon": "goblin_silver",
+  "baseHp": 18,
+  "galleons": 40,
+  "skinTones": [
+    "8a9a5b",
+    "6b8e23",
+    "7d8c4a",
+    "a3a86b"
+  ]
 }

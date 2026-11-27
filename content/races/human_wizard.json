@@ -19,10 +19,23 @@
     "goblins": 0,
     "centaurs": -5
   },
-  "startKnot": "origin_human",
   "attack": {
     "ability": "int",
     "damage": "1d8",
     "range": 4
-  }
+  },
+  "originEvent": "origin_human_wizard",
+  "startingSpells": [
+    "stupefy"
+  ],
+  "innateBoon": "wand_training",
+  "baseHp": 20,
+  "galleons": 15,
+  "skinTones": [
+    "f2d3b1",
+    "ecad80",
+    "9e5622",
+    "763900",
+    "fdd5b1"
+  ]
 }

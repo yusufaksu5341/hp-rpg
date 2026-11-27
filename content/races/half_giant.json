@@ -1,6 +1,6 @@
 {
   "id": "half_giant",
-  "playable": false,
+  "playable": true,
   "abilities": {
     "str": 17,
     "dex": 9,
@@ -19,10 +19,22 @@
     "goblins": 0,
     "centaurs": 0
   },
-  "startKnot": "origin_half_giant",
   "attack": {
     "ability": "str",
     "damage": "1d12",
     "range": 1
-  }
+  },
+  "originEvent": "origin_half_giant",
+  "startingSpells": [
+    "depulso"
+  ],
+  "innateBoon": "giant_blood",
+  "baseHp": 26,
+  "galleons": 10,
+  "skinTones": [
+    "c68642",
+    "a0522d",
+    "d2a679",
+    "8d5524"
+  ]
 }

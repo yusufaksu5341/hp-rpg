@@ -1,0 +1,218 @@
+[
+ {
+  "id": "wand_training",
+  "innate": true,
+  "icon": "spell-staff",
+  "mods": {
+   "spellAttack": 1
+  },
+  "name": {
+   "en": "Wand Training",
+   "tr": "Asa Eğitimi"
+  },
+  "desc": {
+   "en": "+1 to spell attack rolls.",
+   "tr": "Büyü saldırı zarlarına +1."
+  }
+ },
+ {
+  "id": "goblin_silver",
+  "innate": true,
+  "icon": "node-shop",
+  "mods": {
+   "shopDiscount": 0.2
+  },
+  "name": {
+   "en": "Goblin Silver",
+   "tr": "Goblin Gümüşü"
+  },
+  "desc": {
+   "en": "Shops cost 20% less. You start with extra gold.",
+   "tr": "Dükkânlar %20 daha ucuz. Fazladan altınla başlarsın."
+  }
+ },
+ {
+  "id": "giant_blood",
+  "innate": true,
+  "icon": "hp",
+  "mods": {
+   "maxHp": 8
+  },
+  "name": {
+   "en": "Giant Blood",
+   "tr": "Dev Kanı"
+  },
+  "desc": {
+   "en": "+8 maximum health.",
+   "tr": "+8 azami can."
+  }
+ },
+ {
+  "id": "elf_magic",
+  "innate": true,
+  "icon": "spell-sparkles",
+  "mods": {
+   "move": 2
+  },
+  "name": {
+   "en": "Elf Magic",
+   "tr": "Cin Büyüsü"
+  },
+  "desc": {
+   "en": "+2 movement in battle.",
+   "tr": "Savaşta +2 hareket."
+  }
+ },
+ {
+  "id": "star_reader",
+  "innate": true,
+  "icon": "spell-light",
+  "mods": {
+   "range": 1
+  },
+  "name": {
+   "en": "Star Reader",
+   "tr": "Yıldız Okuyucu"
+  },
+  "desc": {
+   "en": "+1 range on every spell.",
+   "tr": "Her büyüye +1 menzil."
+  }
+ },
+ {
+  "id": "allure",
+  "innate": true,
+  "icon": "spell-fire",
+  "mods": {
+   "enemyAttack": -1
+  },
+  "name": {
+   "en": "Allure",
+   "tr": "Cazibe"
+  },
+  "desc": {
+   "en": "Enemies get -1 on attacks against you.",
+   "tr": "Düşmanlar sana saldırırken -1 alır."
+  }
+ },
+ {
+  "id": "phoenix_core",
+  "icon": "spell-fire",
+  "mods": {
+   "spellAttack": 1
+  },
+  "name": {
+   "en": "Phoenix Feather Core",
+   "tr": "Anka Tüyü Çekirdek"
+  },
+  "desc": {
+   "en": "+1 to spell attack rolls.",
+   "tr": "Büyü saldırı zarlarına +1."
+  }
+ },
+ {
+  "id": "dragon_heartstring",
+  "icon": "spell-blast",
+  "mods": {
+   "damage": 1
+  },
+  "name": {
+   "en": "Dragon Heartstring",
+   "tr": "Ejderha Kalp Teli"
+  },
+  "desc": {
+   "en": "+1 damage on every spell that deals damage.",
+   "tr": "Hasar veren her büyüye +1 hasar."
+  }
+ },
+ {
+  "id": "unicorn_hair",
+  "icon": "spell-heal",
+  "mods": {
+   "healAfterBattle": 4
+  },
+  "name": {
+   "en": "Unicorn Hair",
+   "tr": "Tekboynuz Kılı"
+  },
+  "desc": {
+   "en": "Heal 4 after every battle.",
+   "tr": "Her savaştan sonra 4 can yenile."
+  }
+ },
+ {
+  "id": "chocolate_frog",
+  "icon": "hp",
+  "mods": {
+   "maxHp": 6
+  },
+  "name": {
+   "en": "Chocolate Frog Card Tin",
+   "tr": "Çikolata Kurbağa Kartı Kutusu"
+  },
+  "desc": {
+   "en": "+6 maximum health.",
+   "tr": "+6 azami can."
+  }
+ },
+ {
+  "id": "dragonhide_coat",
+  "icon": "spell-shield",
+  "mods": {
+   "ac": 1
+  },
+  "name": {
+   "en": "Dragonhide Coat",
+   "tr": "Ejderha Derisi Palto"
+  },
+  "desc": {
+   "en": "+1 armour class.",
+   "tr": "+1 zırh sınıfı."
+  }
+ },
+ {
+  "id": "time_turner_charm",
+  "icon": "spell-swirl",
+  "mods": {
+   "cooldown": -1
+  },
+  "name": {
+   "en": "Cracked Time-Turner",
+   "tr": "Çatlak Zaman Döndürücü"
+  },
+  "desc": {
+   "en": "Spell cooldowns are 1 turn shorter (minimum 1).",
+   "tr": "Büyü bekleme süreleri 1 tur kısa (en az 1)."
+  }
+ },
+ {
+  "id": "seven_league_boots",
+  "icon": "spell-feather",
+  "mods": {
+   "move": 1
+  },
+  "name": {
+   "en": "Seven-League Boots",
+   "tr": "Yedi Fersah Çizmeleri"
+  },
+  "desc": {
+   "en": "+1 movement in battle.",
+   "tr": "Savaşta +1 hareket."
+  }
+ },
+ {
+  "id": "gringotts_key",
+  "icon": "node-treasure",
+  "mods": {
+   "galleonGain": 0.25
+  },
+  "name": {
+   "en": "Lost Gringotts Key",
+   "tr": "Kayıp Gringotts Anahtarı"
+  },
+  "desc": {
+   "en": "Earn 25% more Galleons.",
+   "tr": "%25 daha fazla Galleon kazan."
+  }
+ }
+]

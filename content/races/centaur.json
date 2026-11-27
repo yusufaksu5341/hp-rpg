@@ -1,6 +1,6 @@
 {
   "id": "centaur",
-  "playable": false,
+  "playable": true,
   "abilities": {
     "str": 15,
     "dex": 12,
@@ -19,10 +19,22 @@
     "goblins": 0,
     "centaurs": 20
   },
-  "startKnot": "origin_centaur",
   "attack": {
     "ability": "dex",
     "damage": "1d8",
     "range": 5
-  }
+  },
+  "originEvent": "origin_centaur",
+  "startingSpells": [
+    "herbivicus"
+  ],
+  "innateBoon": "star_reader",
+  "baseHp": 22,
+  "galleons": 10,
+  "skinTones": [
+    "d2a679",
+    "a0522d",
+    "ecad80",
+    "8d5524"
+  ]
 }

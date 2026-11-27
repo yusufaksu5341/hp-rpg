@@ -1,6 +1,6 @@
 {
   "id": "house_elf",
-  "playable": false,
+  "playable": true,
   "abilities": {
     "str": 7,
     "dex": 15,
@@ -19,10 +19,22 @@
     "goblins": 0,
     "centaurs": 0
   },
-  "startKnot": "origin_house_elf",
   "attack": {
     "ability": "wis",
     "damage": "1d6",
     "range": 4
-  }
+  },
+  "originEvent": "origin_house_elf",
+  "startingSpells": [
+    "aguamenti"
+  ],
+  "innateBoon": "elf_magic",
+  "baseHp": 16,
+  "galleons": 5,
+  "skinTones": [
+    "b8c4a8",
+    "a9b49a",
+    "c9cdb8",
+    "9fae8c"
+  ]
 }
