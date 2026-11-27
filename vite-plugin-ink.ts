@@ -27,7 +27,12 @@ export function ink(): Plugin {
           },
         },
       );
-      const story = new Compiler(source, options).Compile();
+      let story: ReturnType<Compiler['Compile']> | null = null;
+      try {
+        story = new Compiler(source, options).Compile();
+      } catch (e) {
+        if (errors.length === 0) errors.push(String(e));
+      }
       if (errors.length > 0 || !story) {
         this.error(`Ink compile failed for ${id}:\n${errors.join('\n')}`);
       }
