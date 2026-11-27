@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { addPauseControl } from '../ui/kit/PauseButton';
 import { boon, localized } from '../content/boons';
 import { spell, spellName } from '../content/spells';
 import { storyFor } from '../content/stories';
@@ -41,6 +42,7 @@ export class EventScene extends Phaser.Scene {
     if (pending?.type !== 'event') throw new Error('EventScene needs a pending event');
     this.backdrop = paintingBackdrop(this, 'event', 0.4);
     drawRunHud(this, state, new Tooltip(this));
+    addPauseControl(this);
     this.dialogue = new DialogueBox(this);
     this.runner = new StoryRunner(storyFor(i18n.locale), state);
     if (state.storyState) this.runner.loadState(state.storyState);

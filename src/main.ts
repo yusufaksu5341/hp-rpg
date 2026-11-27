@@ -3,6 +3,7 @@ import { BattleScene } from './scenes/BattleScene';
 import { CreatorScene } from './scenes/CreatorScene';
 import { EventScene } from './scenes/EventScene';
 import { MapScene } from './scenes/MapScene';
+import { PauseScene } from './scenes/PauseScene';
 import { PreloadScene } from './scenes/PreloadScene';
 import { RunEndScene } from './scenes/RunEndScene';
 import { StepScene } from './scenes/StepScene';
@@ -31,7 +32,7 @@ async function start(): Promise<void> {
       mode: Phaser.Scale.FIT,
       autoCenter: Phaser.Scale.CENTER_BOTH,
     },
-    scene: [PreloadScene, TitleScene, CreatorScene, MapScene, EventScene, BattleScene, StepScene, RunEndScene],
+    scene: [PreloadScene, TitleScene, CreatorScene, MapScene, EventScene, BattleScene, StepScene, RunEndScene, PauseScene],
   });
   // Dev-only handle for debugging in the browser console; stripped from production builds.
   if (import.meta.env.DEV) (window as unknown as { __game: Phaser.Game }).__game = game;

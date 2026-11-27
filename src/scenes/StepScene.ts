@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { addPauseControl } from '../ui/kit/PauseButton';
 import { boon } from '../content/boons';
 import type { GameState } from '../core/state';
 import { advance, getState } from '../game/session';
@@ -26,6 +27,7 @@ export class StepScene extends Phaser.Scene {
     const art = p?.type === 'rest' ? 'rest' : p?.type === 'reward' ? 'battle' : 'event';
     paintingBackdrop(this, art, 0.6);
     drawRunHud(this, state, new Tooltip(this));
+    addPauseControl(this);
     switch (p?.type) {
       case 'reward':
         return this.reward(state, p);

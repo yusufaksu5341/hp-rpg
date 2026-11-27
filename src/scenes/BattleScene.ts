@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { addPauseControl } from '../ui/kit/PauseButton';
 import { enemyIntents, enemyTurn, type AiEvent } from '../combat/ai';
 import {
   alive,
@@ -102,6 +103,7 @@ export class BattleScene extends Phaser.Scene {
     paintingBackdrop(this, def.tier === 'boss' ? 'boss' : 'battle', 0.5);
     this.tooltip = new Tooltip(this);
     ensureWandTexture(this);
+    addPauseControl(this);
     this.ox = Math.round((width - def.width * TILE) / 2);
     this.oy = 100;
 
