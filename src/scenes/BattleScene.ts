@@ -34,7 +34,6 @@ import { paintingBackdrop } from '../ui/Backdrop';
 import { describeSpell } from '../ui/describe';
 import { Button } from '../ui/kit/Button';
 import { showDiceRoll } from '../ui/kit/DicePanel';
-import { drawPanel } from '../ui/kit/Panel';
 import { Tooltip } from '../ui/kit/Tooltip';
 import { fonts, hex, palette } from '../ui/theme';
 import { BATTLE_DONE, type BattleDone } from './EventScene';
@@ -74,6 +73,8 @@ export class BattleScene extends Phaser.Scene {
   private action: Action = 'strike';
   /** Willpower to spend on the next spell. */
   private empower = 0;
+  /** Enemy whose full plan (path and target line) is shown while hovered. */
+  private hoverEnemy: string | null = null;
   private overlay!: Phaser.GameObjects.Container;
   private busy = false;
   private finished = false;
@@ -104,16 +105,23 @@ export class BattleScene extends Phaser.Scene {
     this.ox = Math.round((width - def.width * TILE) / 2);
     this.oy = 100;
 
-    const frame = this.add.graphics();
-    drawPanel(frame, this.ox - 12, this.oy - 12, def.width * TILE + 24, def.height * TILE + 24, { alpha: 0.55 });
-    const grid = this.add.graphics();
-    for (let y = 0; y < def.height; y++) {
-      for (let x = 0; x < def.width; x++) {
-        const blocked = this.state.blocked.some(([bx, by]) => bx === x && by === y);
-        grid.fillStyle(hex(blocked ? palette.umber : (x + y) % 2 ? palette.slate : palette.night), blocked ? 0.9 : 0.45);
-        grid.fillRect(this.ox + x * TILE + 1, this.oy + y * TILE + 1, TILE - 2, TILE - 2);
-      }
-    }
+    // Banner Saga style ground: the painting shows through, with a faint grid and
+    // obstacles drawn as rocks, trees and graves instead of coloured squares.
+    const ground = this.add.graphics();
+    ground.fillStyle(0x000000, 0.28).fillRect(this.ox - 10, this.oy - 10, def.width * TILE + 20, def.height * TILE + 20);
+    ground.lineStyle(1, hex(palette.bone), 0.1);
+    for (let x = 0; x <= def.width; x++) ground.lineBetween(this.ox + x * TILE, this.oy, this.ox + x * TILE, this.oy + def.height * TILE);
+    for (let y = 0; y <= def.height; y++) ground.lineBetween(this.ox, this.oy + y * TILE, this.ox + def.width * TILE, this.oy + y * TILE);
+    const props = ['obs-stones', 'obs-tree', 'obs-deadwood', 'obs-tomb'];
+    this.state.blocked.forEach(([bx, by], i) => {
+      const [cx, cy] = this.tileCenter(bx, by);
+      this.add.ellipse(cx, cy + 24, 56, 16, 0x000000, 0.35).setDepth(1 + by);
+      this.add
+        .image(cx, cy + 4, `icon-${props[(bx * 7 + by * 3 + i) % props.length]}`)
+        .setDisplaySize(60, 60)
+        .setTint(hex(palette.slateLight))
+        .setDepth(1.5 + by);
+    });
     this.highlight = this.add.graphics();
     this.overlay = this.add.container(0, 0).setDepth(30);
 
@@ -206,6 +214,16 @@ export class BattleScene extends Phaser.Scene {
     c.add(pips);
     c.add([barBg, bar, statuses]);
     c.setData('bar', bar).setData('ring', ring).setData('statuses', statuses);
+    if (u.side === 'enemy') {
+      c.on('pointerover', () => {
+        this.hoverEnemy = u.id;
+        if (!this.busy) this.refresh();
+      });
+      c.on('pointerout', () => {
+        this.hoverEnemy = null;
+        if (!this.busy) this.refresh();
+      });
+    }
     c.setSize(70, 70);
     this.tooltip.attach(c, () => {
       const now = this.state.units.find((v) => v.id === u.id)!;
@@ -331,15 +349,19 @@ export class BattleScene extends Phaser.Scene {
       const label = a.healed ? `+${a.healed}` : `${a.damage}${a.gamble ? '?' : ''}`;
       this.overlay.add(this.add.text(ux + 4, top, label, { fontFamily: fonts.display, fontSize: '18px', color: a.healed ? palette.success : palette.critFailure, stroke: palette.ink, strokeThickness: 4 }).setOrigin(0, 0.5));
       if (target.side !== u.side) {
+        // A red marker over whoever this enemy means to hit.
         const [tx, ty] = this.tileCenter(target.x, target.y);
-        const from: [number, number] = plan.moveTo ? this.tileCenter(plan.moveTo[0], plan.moveTo[1]) : [ux, uy];
-        const steps = 10;
-        g.lineStyle(2, hex(palette.critFailure), 0.55);
-        for (let i = 0; i < steps; i += 2) {
-          g.lineBetween(from[0] + ((tx - from[0]) * i) / steps, from[1] + ((ty - from[1]) * i) / steps, from[0] + ((tx - from[0]) * (i + 1)) / steps, from[1] + ((ty - from[1]) * (i + 1)) / steps);
-        }
-        if (plan.moveTo) {
-          g.lineStyle(2, hex(palette.failure), 0.5).strokeCircle(from[0], from[1] + 20, 10);
+        const mark = this.add.triangle(tx, ty - 70 * (target.size ?? 1), 0, 0, 14, 0, 7, 10, hex(palette.critFailure)).setStrokeStyle(1, hex(palette.ink));
+        this.overlay.add(mark);
+        this.tweens.add({ targets: mark, y: mark.y - 5, duration: 500, yoyo: true, repeat: -1 });
+        if (this.hoverEnemy === u.id) {
+          const from: [number, number] = plan.moveTo ? this.tileCenter(plan.moveTo[0], plan.moveTo[1]) : [ux, uy];
+          g.lineStyle(2, hex(palette.critFailure), 0.6);
+          const steps = 12;
+          for (let i = 0; i < steps; i += 2) {
+            g.lineBetween(from[0] + ((tx - from[0]) * i) / steps, from[1] + ((ty - from[1]) * i) / steps, from[0] + ((tx - from[0]) * (i + 1)) / steps, from[1] + ((ty - from[1]) * (i + 1)) / steps);
+          }
+          if (plan.moveTo) g.lineStyle(2, hex(palette.failure), 0.7).strokeRect(from[0] - TILE / 2 + 4, from[1] - TILE / 2 + 4, TILE - 8, TILE - 8);
         }
       }
     }
@@ -373,8 +395,10 @@ export class BattleScene extends Phaser.Scene {
     }
     const g = this.highlight;
     for (const [x, y] of reachableTiles(this.state, active.id)) {
-      g.fillStyle(hex(palette.gold), 0.16);
-      g.fillRect(this.ox + x * TILE + 4, this.oy + y * TILE + 4, TILE - 8, TILE - 8);
+      g.fillStyle(hex(palette.gold), 0.12);
+      g.fillRect(this.ox + x * TILE + 2, this.oy + y * TILE + 2, TILE - 4, TILE - 4);
+      g.lineStyle(1, hex(palette.gold), 0.35);
+      g.strokeRect(this.ox + x * TILE + 2, this.oy + y * TILE + 2, TILE - 4, TILE - 4);
     }
     for (const v of this.validTargets(active)) {
       const [cx, cy] = this.tileCenter(v.x, v.y);

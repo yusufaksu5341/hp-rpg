@@ -7,7 +7,7 @@ export const ICONS = [
   'spell-stun', 'spell-fire', 'spell-ice', 'spell-swirl', 'spell-unlock', 'spell-feather', 'spell-ghost', 'spell-blast',
   'spell-heal', 'spell-shield', 'spell-break', 'spell-push', 'spell-light', 'spell-spark', 'spell-sparkles', 'spell-water',
   'spell-potion', 'spell-staff', 'spell-skull', 'spell-snake', 'spell-vine', 'boon', 'hp',
-  'foe-spider', 'foe-wolf', 'foe-zombie', 'foe-hood', 'foe-mask', 'map-steps', 'prophet', 'owl',
+  'foe-spider', 'foe-wolf', 'foe-zombie', 'foe-hood', 'foe-mask', 'map-steps', 'prophet', 'owl', 'obs-stones', 'obs-tree', 'obs-deadwood', 'obs-tomb',
 ] as const;
 
 /** Loads every painting and icon once, with a progress bar. */
