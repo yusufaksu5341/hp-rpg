@@ -77,7 +77,7 @@ export const tr: Partial<Record<StringKey, string>> = {
   'battle.defeatHint': 'Bir süre sonra uyanıyorsun, eskisinden daha az şeyle.',
   'battle.continue': 'Devam',
   'menu.newRun': 'Yeni run',
-  'menu.credits': 'Tablolar: kamu malı, Wikimedia Commons · İkonlar: game-icons.net (CC BY 3.0) · Yüzler: DiceBear Adventurer, Lisa Wischofsky (CC BY 4.0) · Büyüler: Potter DB',
+  'menu.credits': 'Tablolar: kamu malı, Wikimedia Commons · İkonlar: game-icons.net (CC BY 3.0) · Karakterler: Universal LPC Spritesheet (bkz. CREDITS) · Büyüler: Potter DB',
   'creator.title': 'Kuzey yoluna kim çıkıyor?',
   'creator.look': 'Görünüş',
   'creator.randomize': 'Rastgele görünüş',

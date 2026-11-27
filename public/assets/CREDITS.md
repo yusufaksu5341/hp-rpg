@@ -14,9 +14,9 @@ Background paintings are public-domain works downloaded from Wikimedia Commons (
 Icons in `icons/` are from https://game-icons.net, licensed CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/).
 Authors: Carl Olsen, Delapouite, Lorc.
 
-## Avatars
+## Characters
 
-Character faces are generated with DiceBear (https://www.dicebear.com, code MIT) using the "Adventurer" style by Lisa Wischofsky, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+Full-body character sprites come from the Universal LPC Spritesheet Character Generator (https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator), licensed per file under CC-BY-SA 3.0, GPL 3.0, OGA-BY 3.0, CC-BY 3.0/4.0, OGA-SA 3.0 and CC0. Colours are swapped at runtime. Per-file authors and licences: `lpc/CREDITS.csv`.
 
 ## Spell data
 

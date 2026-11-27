@@ -77,7 +77,7 @@ export const en = {
   'battle.defeatHint': 'You wake up later with less than you had.',
   'battle.continue': 'Continue',
   'menu.newRun': 'New run',
-  'menu.credits': 'Paintings: public domain, via Wikimedia Commons · Icons: game-icons.net (CC BY 3.0) · Faces: DiceBear Adventurer by Lisa Wischofsky (CC BY 4.0) · Spells: Potter DB',
+  'menu.credits': 'Paintings: public domain, via Wikimedia Commons · Icons: game-icons.net (CC BY 3.0) · Characters: Universal LPC Spritesheet (see CREDITS) · Spells: Potter DB',
   'creator.title': 'Who takes the north road?',
   'creator.look': 'Look',
   'creator.randomize': 'Random look',
