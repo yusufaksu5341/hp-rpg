@@ -1,5 +1,6 @@
+export type { Look } from './look';
 /** Bump when the shape of GameState changes, and add a migration in save.ts. */
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 export const RACE_IDS = [
   'human_wizard',
@@ -15,19 +16,7 @@ export const ABILITY_IDS = ['str', 'dex', 'con', 'int', 'wis', 'cha'] as const;
 export type AbilityId = (typeof ABILITY_IDS)[number];
 export type Abilities = Record<AbilityId, number>;
 
-/** DiceBear "adventurer" options picked in the character creator. */
-export interface Avatar {
-  seed: string;
-  skinColor: string;
-  hair: string;
-  hairColor: string;
-  eyes: string;
-  eyebrows: string;
-  mouth: string;
-  glasses: string | null;
-  earrings: string | null;
-  features: string | null;
-}
+import type { Look } from './look';
 
 export interface Character {
   id: string;
@@ -37,7 +26,8 @@ export interface Character {
   abilities: Abilities;
   /** Skill ids the character adds their proficiency bonus to. */
   proficiencies: string[];
-  avatar: Avatar;
+  /** Full-body look built in the character creator. */
+  look: Look;
 }
 
 /** A companion who joined during this run. Everything else comes from content/companions/<id>.json. */
@@ -121,17 +111,14 @@ export function isRaceId(value: unknown): value is RaceId {
   return typeof value === 'string' && (RACE_IDS as readonly string[]).includes(value);
 }
 
-export const DEFAULT_AVATAR: Avatar = {
-  seed: 'default',
-  skinColor: 'f2d3b1',
-  hair: 'short01',
-  hairColor: '562306',
-  eyes: 'variant01',
-  eyebrows: 'variant01',
-  mouth: 'variant01',
-  glasses: null,
-  earrings: null,
-  features: null,
+export const DEFAULT_LOOK: Look = {
+  body: 'male',
+  skin: 'light',
+  head: 'human_male',
+  hair: { style: 'messy1', color: 'dark_brown' },
+  outfit: { kind: 'frock', color: 'black' },
+  legs: 'charcoal',
+  feet: 'black',
 };
 
 export function createNewGame(opts: {
@@ -143,7 +130,7 @@ export function createNewGame(opts: {
   abilities?: Abilities;
   proficiencies?: string[];
   factions?: Record<string, number>;
-  avatar?: Avatar;
+  look?: Look;
   maxHp?: number;
   galleons?: number;
   spells?: string[];
@@ -165,7 +152,7 @@ export function createNewGame(opts: {
       level: 1,
       abilities: { ...(opts.abilities ?? BASE_ABILITIES) },
       proficiencies: [...(opts.proficiencies ?? [])],
-      avatar: { ...(opts.avatar ?? DEFAULT_AVATAR) },
+      look: structuredClone(opts.look ?? DEFAULT_LOOK),
     },
     hp: maxHp,
     maxHp,

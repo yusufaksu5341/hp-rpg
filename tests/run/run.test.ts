@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { RACES, RACE_ORDER } from '../../src/content/races';
 import { SPELLS } from '../../src/content/spells';
 import { Rng } from '../../src/core/rng';
-import { DEFAULT_AVATAR, type RaceId } from '../../src/core/state';
+import { DEFAULT_LOOK, type RaceId } from '../../src/core/state';
 import { nextNodes } from '../../src/run/map';
 import {
   addBoon,
@@ -18,11 +18,11 @@ import {
 } from '../../src/run/run';
 
 const start = (race: RaceId = 'human_wizard', seed = 4) =>
-  startRun({ name: 'Elara', race, avatar: DEFAULT_AVATAR, seed, now: 0 });
+  startRun({ name: 'Elara', race, look: DEFAULT_LOOK, seed, now: 0 });
 
 describe('startRun', () => {
   it.each(RACE_ORDER)('%s starts with its own spells, innate boon and full health', (race) => {
-    const s = startRun({ name: 'X', race, avatar: DEFAULT_AVATAR, seed: 1, now: 0 });
+    const s = startRun({ name: 'X', race, look: DEFAULT_LOOK, seed: 1, now: 0 });
     expect(s.spells).toEqual(RACES[race].startingSpells);
     expect(s.boons).toEqual([RACES[race].innateBoon]);
     expect(s.hp).toBe(s.maxHp);
@@ -31,7 +31,7 @@ describe('startRun', () => {
   });
 
   it('applies the half-giant max-health boon', () => {
-    const giant = startRun({ name: 'X', race: 'half_giant', avatar: DEFAULT_AVATAR, seed: 1, now: 0 });
+    const giant = startRun({ name: 'X', race: 'half_giant', look: DEFAULT_LOOK, seed: 1, now: 0 });
     // base 26 + con 16 (+3)*2 + giant blood 8
     expect(giant.maxHp).toBe(26 + 6 + 8);
   });

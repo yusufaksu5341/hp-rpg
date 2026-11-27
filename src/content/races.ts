@@ -1,5 +1,5 @@
 import { isSkillId, type SkillId } from '../core/skills';
-import { ABILITY_IDS, isRaceId, type Abilities, type AbilityId, type RaceId } from '../core/state';
+import { ABILITY_IDS, isRaceId, type Abilities, type AbilityId, type Look, type RaceId } from '../core/state';
 
 export interface RaceDef {
   id: RaceId;
@@ -15,8 +15,10 @@ export interface RaceDef {
   innateBoon: string;
   baseHp: number;
   galleons: number;
-  /** Hex skin tones offered in the character creator (no #). */
-  skinTones: string[];
+  /** What the character creator offers for this race. */
+  look: { bodies: ('male' | 'female')[]; heads: Record<'male' | 'female', Look['head'][]>; skins: string[] };
+  /** Sprite size multiplier in battle. */
+  size: number;
   /** Event knot that opens each run for this race. */
   originEvent: string;
 }
@@ -39,8 +41,9 @@ export function parseRace(raw: unknown): RaceDef {
   if (!Array.isArray(r.startingSpells) || r.startingSpells.length === 0) throw new Error(`Race ${r.id}: no starting spells`);
   if (typeof r.innateBoon !== 'string') throw new Error(`Race ${r.id}: missing innateBoon`);
   if (!Number.isInteger(r.baseHp) || r.baseHp! < 1) throw new Error(`Race ${r.id}: bad baseHp`);
-  if (!Array.isArray(r.skinTones) || !r.skinTones.every((s) => /^[0-9a-f]{6}$/i.test(s))) {
-    throw new Error(`Race ${r.id}: bad skinTones`);
+  const look = (raw as { look?: RaceDef['look'] & { size?: number } }).look;
+  if (!look?.bodies?.length || !look.skins?.length || !look.heads?.male?.length || !look.heads?.female?.length) {
+    throw new Error(`Race ${r.id}: bad look options`);
   }
   if (typeof r.originEvent !== 'string') throw new Error(`Race ${r.id}: missing originEvent`);
   return {
@@ -54,7 +57,8 @@ export function parseRace(raw: unknown): RaceDef {
     innateBoon: r.innateBoon,
     baseHp: r.baseHp!,
     galleons: r.galleons ?? 0,
-    skinTones: [...r.skinTones],
+    look: { bodies: [...look.bodies], heads: { male: [...look.heads.male], female: [...look.heads.female] }, skins: [...look.skins] },
+    size: look.size ?? 1,
     originEvent: r.originEvent,
   };
 }

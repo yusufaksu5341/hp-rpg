@@ -31,10 +31,24 @@
   "innateBoon": "allure",
   "baseHp": 18,
   "galleons": 20,
-  "skinTones": [
-    "fbe7d4",
-    "f6dcc0",
-    "ffe9d6",
-    "f2d3b1"
-  ]
+  "look": {
+    "bodies": [
+      "female",
+      "male"
+    ],
+    "heads": {
+      "male": [
+        "human_male"
+      ],
+      "female": [
+        "human_female"
+      ]
+    },
+    "skins": [
+      "light",
+      "amber",
+      "taupe"
+    ],
+    "size": 1
+  }
 }

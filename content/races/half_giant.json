@@ -31,10 +31,28 @@
   "innateBoon": "giant_blood",
   "baseHp": 26,
   "galleons": 10,
-  "skinTones": [
-    "c68642",
-    "a0522d",
-    "d2a679",
-    "8d5524"
-  ]
+  "look": {
+    "bodies": [
+      "male",
+      "female"
+    ],
+    "heads": {
+      "male": [
+        "human_male",
+        "troll"
+      ],
+      "female": [
+        "human_female",
+        "troll"
+      ]
+    },
+    "skins": [
+      "amber",
+      "olive",
+      "taupe",
+      "bronze",
+      "brown"
+    ],
+    "size": 1.3
+  }
 }

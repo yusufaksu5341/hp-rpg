@@ -153,6 +153,6 @@ function isGameState(v: unknown): v is GameState {
     typeof player.name === 'string' &&
     isRaceId(player.race) &&
     isObject(player.abilities) &&
-    isObject(player.avatar)
+    isObject(player.look)
   );
 }

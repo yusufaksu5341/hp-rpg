@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_AVATAR, type GameState, type MapNode } from '../../src/core/state';
+import { DEFAULT_LOOK, type GameState, type MapNode } from '../../src/core/state';
 import { claimReward, enterNode, finishBattle, leaveStep, restChoice, shopBuy, shopPrice, startOrigin } from '../../src/run/flow';
 import { startRun } from '../../src/run/run';
 
-const fresh = (seed = 2) => startRun({ name: 'T', race: 'human_wizard', avatar: DEFAULT_AVATAR, seed, now: 0 });
+const fresh = (seed = 2) => startRun({ name: 'T', race: 'human_wizard', look: DEFAULT_LOOK, seed, now: 0 });
 
 /** Put the player right before a node of the given kind (rewriting the map node if needed). */
 function at(kind: MapNode['kind'], row = 6): GameState {

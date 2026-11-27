@@ -31,10 +31,25 @@
   "innateBoon": "elf_magic",
   "baseHp": 16,
   "galleons": 5,
-  "skinTones": [
-    "b8c4a8",
-    "a9b49a",
-    "c9cdb8",
-    "9fae8c"
-  ]
+  "look": {
+    "bodies": [
+      "male",
+      "female"
+    ],
+    "heads": {
+      "male": [
+        "goblin"
+      ],
+      "female": [
+        "goblin"
+      ]
+    },
+    "skins": [
+      "pale_green",
+      "taupe",
+      "lavender",
+      "green"
+    ],
+    "size": 0.75
+  }
 }

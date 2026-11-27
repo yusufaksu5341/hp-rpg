@@ -31,11 +31,29 @@
   "innateBoon": "wand_training",
   "baseHp": 20,
   "galleons": 15,
-  "skinTones": [
-    "f2d3b1",
-    "ecad80",
-    "9e5622",
-    "763900",
-    "fdd5b1"
-  ]
+  "look": {
+    "bodies": [
+      "male",
+      "female"
+    ],
+    "heads": {
+      "male": [
+        "human_male",
+        "human_male_gaunt"
+      ],
+      "female": [
+        "human_female"
+      ]
+    },
+    "skins": [
+      "light",
+      "amber",
+      "olive",
+      "taupe",
+      "bronze",
+      "brown",
+      "black"
+    ],
+    "size": 1
+  }
 }

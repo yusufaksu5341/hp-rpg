@@ -31,10 +31,25 @@
   "innateBoon": "goblin_silver",
   "baseHp": 18,
   "galleons": 40,
-  "skinTones": [
-    "8a9a5b",
-    "6b8e23",
-    "7d8c4a",
-    "a3a86b"
-  ]
+  "look": {
+    "bodies": [
+      "male",
+      "female"
+    ],
+    "heads": {
+      "male": [
+        "goblin"
+      ],
+      "female": [
+        "goblin"
+      ]
+    },
+    "skins": [
+      "green",
+      "dark_green",
+      "pale_green",
+      "olive"
+    ],
+    "size": 0.9
+  }
 }

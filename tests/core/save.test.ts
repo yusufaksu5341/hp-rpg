@@ -57,21 +57,21 @@ describe('SaveSystem', () => {
     const storage = new MemoryStorage();
     const saves = new SaveSystem(storage, {
       migrations: {
-        // Pretend v1 saves had no factions field.
-        1: (old) => ({ ...(old as object), version: 2, factions: {} }),
+        // Pretend v2 saves had no factions field.
+        2: (old) => ({ ...(old as object), version: 3, factions: {} }),
       },
     });
-    const { factions: _drop, ...v1 } = { ...game(), version: 1 };
-    storage.setItem(saves.keyFor(2), JSON.stringify({ version: 1, savedAt: 0, state: v1 }));
+    const { factions: _drop, ...v2 } = { ...game(), version: 2 };
+    storage.setItem(saves.keyFor(2), JSON.stringify({ version: 2, savedAt: 0, state: v2 }));
     const result = saves.load(2);
     expect(result.ok && result.state.factions).toEqual({});
-    expect(result.ok && result.state.version).toBe(2);
+    expect(result.ok && result.state.version).toBe(3);
   });
 
   it('reports a missing migration as corrupt', () => {
     const storage = new MemoryStorage();
     const saves = new SaveSystem(storage, { migrations: {} });
-    storage.setItem(saves.keyFor(2), JSON.stringify({ version: 1, savedAt: 0, state: game() }));
+    storage.setItem(saves.keyFor(2), JSON.stringify({ version: 2, savedAt: 0, state: game() }));
     expect(saves.load(2)).toEqual({ ok: false, reason: 'corrupt' });
   });
 

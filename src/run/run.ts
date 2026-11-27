@@ -7,7 +7,7 @@ import {
   changeGalleons,
   changeHp,
   createNewGame,
-  type Avatar,
+  type Look,
   type GameState,
   type MapNode,
   type RaceId,
@@ -16,7 +16,7 @@ import { generateMap, nextNodes } from './map';
 import { healParty } from './party';
 
 /** Start a fresh run for a character built in the creator. */
-export function startRun(opts: { name: string; race: RaceId; avatar: Avatar; seed: number; now: number }): GameState {
+export function startRun(opts: { name: string; race: RaceId; look: Look; seed: number; now: number }): GameState {
   const race = RACES[opts.race];
   const rng = new Rng(opts.seed);
   const map = generateMap(rng);
@@ -31,7 +31,7 @@ export function startRun(opts: { name: string; race: RaceId; avatar: Avatar; see
     abilities: race.abilities,
     proficiencies: race.proficiencies,
     factions: race.factions,
-    avatar: opts.avatar,
+    look: opts.look,
     maxHp,
     galleons: race.galleons,
     spells: race.startingSpells,

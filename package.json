@@ -12,8 +12,6 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@dicebear/adventurer": "^9.4.2",
-    "@dicebear/core": "^9.4.2",
     "inkjs": "^2.4.0",
     "phaser": "^4.2.1",
     "three": "^0.187.0"

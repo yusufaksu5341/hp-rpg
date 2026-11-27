@@ -31,10 +31,26 @@
   "innateBoon": "star_reader",
   "baseHp": 22,
   "galleons": 10,
-  "skinTones": [
-    "d2a679",
-    "a0522d",
-    "ecad80",
-    "8d5524"
-  ]
+  "look": {
+    "bodies": [
+      "male",
+      "female"
+    ],
+    "heads": {
+      "male": [
+        "human_male"
+      ],
+      "female": [
+        "human_female"
+      ]
+    },
+    "skins": [
+      "bronze",
+      "amber",
+      "brown",
+      "olive",
+      "taupe"
+    ],
+    "size": 1.1
+  }
 }
