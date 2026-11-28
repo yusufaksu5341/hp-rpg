@@ -65,6 +65,7 @@ const STATUS_ICON: Record<keyof Statuses, string> = {
   shield: 'spell-shield',
   confused: 'spell-swirl',
   lucky: 'spell-sparkles',
+  enraged: 'spell-fire',
 };
 /** Good conditions are drawn green, bad ones gold. */
 const GOOD: (keyof Statuses)[] = ['shield', 'steadfast', 'hidden', 'reflecting', 'animagus', 'lucky'];
@@ -510,7 +511,9 @@ export class BattleScene extends Phaser.Scene {
 
     const active = currentUnit(this.state);
     const mine = active.side === 'player';
-    this.header.setText(`${t('battle.round', { n: this.state.round })} · ${t('battle.turn', { name: active.name })}`);
+    const coming = this.state.reinforcements.find((r) => r.round > this.state.round);
+    const warning = coming ? ` · ${t('battle.reinforce', { n: coming.round })}` : '';
+    this.header.setText(`${t('battle.round', { n: this.state.round })} · ${t('battle.turn', { name: active.name })}${warning}`);
     this.endTurnBtn.setEnabled(mine && !this.busy);
     if (mine && !this.usable(active, this.action)) this.action = this.usable(active, 'strike') ? 'strike' : this.action;
     this.drawBar(mine ? active : undefined);
@@ -635,6 +638,8 @@ export class BattleScene extends Phaser.Scene {
 
   /** Burns, bleeding, stun skips, returning wands, dancing feet and fading summons at the start of the new turn. */
   private async playTurnLog(): Promise<void> {
+    // Reinforcements and a boss's summoned followers need tokens before anything plays.
+    this.syncTokens();
     for (const ev of this.state.log) {
       const u = this.state.units.find((v) => v.id === ev.unitId)!;
       if (ev.type === 'dance') {
@@ -643,9 +648,27 @@ export class BattleScene extends Phaser.Scene {
         continue;
       }
       this.updateToken(u);
+      if (ev.type === 'arrive') {
+        const tok = this.tokens.get(u.id)!;
+        tok.setAlpha(0).setScale(0.4);
+        this.tweens.add({ targets: tok, alpha: 1, scale: 1, duration: 350, ease: 'Back.Out' });
+        this.cameras.main.flash(120, 40, 10, 10);
+        await this.pop(u, t('battle.arrive'), palette.critFailure, 22);
+        continue;
+      }
+      if (ev.type === 'phase') {
+        this.cameras.main.shake(300, 0.008);
+        await this.pop(u, t('battle.phase'), palette.critFailure, 30);
+        for (const id of ev.summoned) {
+          const tok = this.tokens.get(id);
+          if (tok) this.tweens.add({ targets: tok.setAlpha(0), alpha: 1, duration: 350 });
+        }
+        continue;
+      }
       if (ev.type === 'stunned') await this.pop(u, t('status.stunned'), palette.goldBright);
       else if (ev.type === 'wandBack') await this.pop(u, t('battle.wandBack'), palette.success, 20);
       else if (ev.type === 'vanish') await this.pop(u, t('battle.vanish'), palette.muted, 20);
+      else if (ev.type === 'hazard') await this.pop(u, `−${ev.damage} · ${t('battle.darkMark')}`, palette.critFailure, 22);
       else await this.pop(u, `−${ev.damage}${ev.type === 'aura' ? ` · ${t('battle.despair')}` : ''}`, palette.critFailure);
     }
   }

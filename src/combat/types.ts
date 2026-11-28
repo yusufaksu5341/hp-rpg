@@ -48,6 +48,10 @@ export interface UnitSpec {
   lifetime?: number;
   /** Who summoned it. */
   summoner?: string;
+  /** Act-two foes: go for the weakest and the leader, and play their shields. */
+  cunning?: boolean;
+  /** Bosses with a second phase: at half health they shake everything off, rage and call for help. */
+  phaseAdds?: UnitSpec[];
 }
 
 /** Turns left on each condition (shield: hit points left; reflecting: charges). */
@@ -88,6 +92,8 @@ export interface Statuses {
   confused?: number;
   /** Felix Felicis: the next risky roll goes this unit's way. */
   lucky?: number;
+  /** A boss in its second phase: hits 3 harder. */
+  enraged?: number;
 }
 
 export type StatusId = keyof Statuses;
@@ -102,6 +108,8 @@ export interface Unit extends UnitSpec {
   acted: boolean;
   /** The bonus action has been used this turn. */
   bonusUsed: boolean;
+  /** A boss already went into its second phase. */
+  phased?: boolean;
   cooldowns: Record<string, number>;
   statuses: Statuses;
 }
@@ -130,6 +138,12 @@ export interface BattleState {
   spawned: number;
   /** The party's shared consumables, by item id. */
   items: Record<string, number>;
+  /** Foes still on their way: they Apparate when this round begins. */
+  reinforcements: { round: number; units: UnitSpec[] }[];
+  /** Act two: the Dark Mark burns the party for this much at the start of every round. */
+  hazard?: number;
+  /** Act two: Dementor gloom, the party regains willpower only every other round. */
+  gloom?: boolean;
 }
 
 export type TurnEvent =
@@ -138,7 +152,10 @@ export type TurnEvent =
   | { type: 'stunned'; unitId: string }
   | { type: 'wandBack'; unitId: string }
   | { type: 'dance'; unitId: string; path: [number, number][] }
-  | { type: 'vanish'; unitId: string };
+  | { type: 'vanish'; unitId: string }
+  | { type: 'arrive'; unitId: string }
+  | { type: 'hazard'; unitId: string; damage: number; downed: boolean }
+  | { type: 'phase'; unitId: string; summoned: string[] };
 
 /** Why a hit did more (or less) damage than usual, for popups. */
 export type Bonus =
@@ -155,7 +172,8 @@ export type Bonus =
   | 'pierce'
   | 'reflected'
   | 'fumbled'
-  | 'lucky';
+  | 'lucky'
+  | 'enraged';
 
 export interface AttackOutcome {
   attackerId: string;

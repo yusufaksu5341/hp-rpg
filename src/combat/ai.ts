@@ -84,7 +84,7 @@ function scoreCast(s: BattleState, u: Unit, spellId: string, target: Unit): (Pla
     score += healed;
   }
   if (def.kind === 'ward') {
-    if (target.hp > target.maxHp * 0.6) return null;
+    if (target.hp > target.maxHp * (u.cunning ? 0.85 : 0.6)) return null;
     score += hits.reduce((n, h) => n + h.shield, 0) / 2;
   }
   if (def.target === 'self') {
@@ -101,6 +101,15 @@ function scoreCast(s: BattleState, u: Unit, spellId: string, target: Unit): (Pla
   };
 }
 
+/**
+ * Cunning foes (act two) gang up: they prefer the wounded, and the hero who
+ * leads the party, so a careless player loses people fast.
+ */
+function cunningFocus(u: Unit, v: Unit): number {
+  if (!u.cunning || v.side === u.side || !alive(v)) return 0;
+  return (1 - v.hp / v.maxHp) * 4 + (v.id === 'player' ? 1.5 : 0);
+}
+
 /** Best action or bonus action from where `s` puts the unit. */
 function bestHere(s: BattleState, u: Unit, cost: 'action' | 'bonus'): (PlannedAction & { score: number }) | null {
   let best: (PlannedAction & { score: number }) | null = null;
@@ -108,13 +117,15 @@ function bestHere(s: BattleState, u: Unit, cost: 'action' | 'bonus'): (PlannedAc
     if (a && (!best || a.score > best.score)) best = a;
   };
   for (const v of s.units) {
+    const focus = cunningFocus(u, v);
     if (cost === 'action' && canAttack(s, u.id, v.id)) {
       const { damage } = strikeDamage(s, u.id, v.id);
-      consider({ kind: 'strike', targetId: v.id, empower: 0, damage, healed: 0, gamble: false, score: damage + (damage >= v.hp ? damage : 0) });
+      consider({ kind: 'strike', targetId: v.id, empower: 0, damage, healed: 0, gamble: false, score: damage + (damage >= v.hp ? damage : 0) + focus });
     }
     for (const id of u.spells ?? []) {
       if (spellCost(spell(id)) !== cost || castProblem(s, u.id, id, v.id) !== null) continue;
-      consider(scoreCast(s, u, id, v));
+      const a = scoreCast(s, u, id, v);
+      consider(a && spell(id).target === 'enemy' ? { ...a, score: a.score + focus } : a);
     }
   }
   return best;

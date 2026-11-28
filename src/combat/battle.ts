@@ -2,6 +2,7 @@ import { spell, spellCost, type SpellDef } from '../content/spells';
 import { rollD20 } from '../core/dice';
 import type { Rng } from '../core/rng';
 import {
+  HARMFUL,
   alive,
   applyEffect,
   chance,
@@ -16,7 +17,7 @@ import {
   summonSnake,
   unitAt,
 } from './effects';
-import type { AttackOutcome, BattleState, Bonus, CastOutcome, Hit, Side, TurnEvent, Unit, UnitSpec } from './types';
+import type { AttackOutcome, BattleState, Bonus, CastOutcome, Hit, Side, StatusId, TurnEvent, Unit, UnitSpec } from './types';
 
 export * from './types';
 export { alive, hasWand, manhattan, unitAt };
@@ -32,6 +33,8 @@ export const PUNCH = '1d4';
 /** Padfoot's bite. */
 export const BITE = '2d6+2';
 export const ANIMAGUS_MOVE = 2;
+/** A boss in its second phase hits this much harder. */
+export const ENRAGE_DAMAGE = 3;
 
 /** Summoned creatures fight but do not decide the battle. */
 const fighters = (s: BattleState, side: Side) => s.units.filter((u) => u.side === side && u.lifetime === undefined);
@@ -58,6 +61,11 @@ export function createBattle(opts: {
   blocked: [number, number][];
   units: UnitSpec[];
   items?: Record<string, number>;
+  reinforcements?: { round: number; units: UnitSpec[] }[];
+  hazard?: number;
+  gloom?: boolean;
+  /** Ambush: the enemy side takes the first turn. */
+  enemyFirst?: boolean;
 }): BattleState {
   const units: Unit[] = opts.units.map((u) => ({
     ...u,
@@ -69,8 +77,8 @@ export function createBattle(opts: {
     cooldowns: {},
     statuses: {},
   }));
-  const first = units.find((u) => u.side === 'player');
-  if (!first || !units.some((u) => u.side === 'enemy')) throw new Error('A battle needs both sides');
+  const first = units.find((u) => u.side === (opts.enemyFirst ? 'enemy' : 'player'));
+  if (!first || !units.some((u) => u.side === (opts.enemyFirst ? 'player' : 'enemy'))) throw new Error('A battle needs both sides');
   return {
     width: opts.width,
     height: opts.height,
@@ -78,13 +86,47 @@ export function createBattle(opts: {
     units,
     wands: [],
     activeId: first.id,
-    cursor: { player: 1, enemy: 0 },
+    cursor: opts.enemyFirst ? { player: 0, enemy: 1 } : { player: 1, enemy: 0 },
     round: 1,
     result: null,
     log: [],
     spawned: 0,
     items: { ...(opts.items ?? {}) },
+    reinforcements: opts.reinforcements ?? [],
+    ...(opts.hazard ? { hazard: opts.hazard } : {}),
+    ...(opts.gloom ? { gloom: true } : {}),
   };
+}
+
+const fresh = (u: UnitSpec): Unit => ({
+  ...u,
+  hp: Math.min(u.maxHp, u.hp ?? u.maxHp),
+  wp: u.willpower ?? 0,
+  moveLeft: u.move,
+  acted: false,
+  bonusUsed: false,
+  cooldowns: {},
+  statuses: {},
+});
+
+/** Put new foes on the field: on their own tile if free, otherwise the nearest free tile. */
+function arrive(s: BattleState, specs: UnitSpec[]): { state: BattleState; ids: string[] } {
+  let state = s;
+  const ids: string[] = [];
+  for (const spec of specs) {
+    let spot: [number, number] | null = isFree(state, spec.x, spec.y) ? [spec.x, spec.y] : null;
+    for (let d = 1; !spot && d < Math.max(state.width, state.height); d++) {
+      for (let dx = -d; dx <= d && !spot; dx++) {
+        for (let dy = -d; dy <= d && !spot; dy++) {
+          if (Math.abs(dx) + Math.abs(dy) === d && isFree(state, spec.x + dx, spec.y + dy)) spot = [spec.x + dx, spec.y + dy];
+        }
+      }
+    }
+    if (!spot) continue;
+    state = { ...state, units: [...state.units, fresh({ ...spec, x: spot[0], y: spot[1] })] };
+    ids.push(spec.id);
+  }
+  return { state, ids };
 }
 
 export function currentUnit(s: BattleState): Unit {
@@ -271,6 +313,10 @@ export function finalDamage(
   if (flanked(s, attacker, target)) {
     damage += FLANK_DAMAGE;
     bonuses.push('flank');
+  }
+  if (attacker.statuses.enraged) {
+    damage += ENRAGE_DAMAGE;
+    bonuses.push('enraged');
   }
   if (target.statuses.sundered) {
     damage += SUNDER_DAMAGE;
@@ -523,6 +569,16 @@ const END_OF_TURN: (keyof Unit['statuses'])[] = [
   'slowed', 'bound', 'frightened', 'blinded', 'silenced', 'sundered', 'dancing', 'hidden', 'animagus', 'steadfast', 'confused',
 ];
 
+/** At half health a phase-two boss throws off every jinx, flies into a rage and calls for help. */
+function secondPhase(s: BattleState, u: Unit, log: TurnEvent[]): { state: BattleState; unit: Unit } {
+  if (!u.phaseAdds || u.phased || !alive(u) || u.hp > u.maxHp / 2) return { state: s, unit: u };
+  const statuses = Object.fromEntries(Object.entries(u.statuses).filter(([k]) => !HARMFUL.includes(k as StatusId)));
+  const unit: Unit = { ...u, phased: true, statuses: { ...statuses, steadfast: 2, enraged: 99 } };
+  const { state, ids } = arrive(mapUnit(s, u.id, () => unit), u.phaseAdds);
+  log.push({ type: 'phase', unitId: u.id, summoned: ids });
+  return { state, unit };
+}
+
 function endOfTurn(u: Unit): Unit {
   const statuses = { ...u.statuses };
   for (const k of END_OF_TURN) {
@@ -543,12 +599,37 @@ export function endTurn(s: BattleState, rng?: Rng): BattleState {
   let state = mapUnit({ ...s, log: [] }, s.activeId, endOfTurn);
   const log: TurnEvent[] = [];
   for (let safety = 0; safety < 64; safety++) {
+    const before = state.round;
     state = advance(state);
+    if (state.round > before && state.hazard) {
+      // The Dark Mark burns over the field: everyone on the party's side is hurt.
+      const burn = state.hazard;
+      for (const v of state.units) {
+        if (v.side !== 'player' || !alive(v)) continue;
+        const hit = hurt(v, burn);
+        state = mapUnit(state, v.id, () => hit);
+        log.push({ type: 'hazard', unitId: v.id, damage: burn, downed: !alive(hit) });
+      }
+      state = withResult(state);
+      if (state.result) return { ...state, log };
+    }
+    if (state.round > before) {
+      // A new round: anyone due Apparates in now.
+      const due = state.reinforcements.filter((r) => r.round <= state.round);
+      if (due.length) {
+        const r = arrive({ ...state, reinforcements: state.reinforcements.filter((x) => x.round > state.round) }, due.flatMap((x) => x.units));
+        state = r.state;
+        for (const id of r.ids) log.push({ type: 'arrive', unitId: id });
+      }
+    }
     let u = currentUnit(state);
+    ({ state, unit: u } = secondPhase(state, u, log));
     const cooldowns = Object.fromEntries(
       Object.entries(u.cooldowns).map(([k, v]) => [k, Math.max(0, v - 1)]).filter(([, v]) => (v as number) > 0),
     );
-    u = { ...u, cooldowns, wp: Math.min(u.willpower ?? 0, u.wp + 1), acted: false, bonusUsed: false };
+    // Dementor gloom: the party only finds new resolve every other round.
+    const regen = state.gloom && u.side === 'player' && state.round % 2 === 1 ? 0 : 1;
+    u = { ...u, cooldowns, wp: Math.min(u.willpower ?? 0, u.wp + regen), acted: false, bonusUsed: false };
     u = { ...u, statuses: { ...u.statuses, reflecting: undefined } };
     for (const [key, dmg, type] of [['burning', BURN_DAMAGE, 'burn'], ['bleeding', BLEED_DAMAGE, 'bleed']] as const) {
       if (!u.statuses[key]) continue;
@@ -624,7 +705,8 @@ function advance(s: BattleState): BattleState {
     }
   }
   if (!next) throw new Error('No living unit to act');
-  return { ...s, round, activeId: next.id, cursor: { ...s.cursor, [nextSide]: cursor % list.length } };
+  // The cursor is not wrapped here, so a new round is detected next time the search wraps past the end.
+  return { ...s, round, activeId: next.id, cursor: { ...s.cursor, [nextSide]: cursor } };
 }
 
 /** The tile of a unit's dropped wand, if it lost one. */
