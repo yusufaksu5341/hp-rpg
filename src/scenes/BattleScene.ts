@@ -168,6 +168,11 @@ export class BattleScene extends Phaser.Scene {
     this.refresh();
   }
 
+  /** Health and items as they stand mid-fight, for the inventory opened from the pause menu. */
+  live(): { hp: Record<string, number>; items: Record<string, number> } {
+    return { hp: Object.fromEntries(this.state.units.map((u) => [u.id, u.hp])), items: this.state.items };
+  }
+
   private tileCenter(x: number, y: number): [number, number] {
     return [this.ox + x * TILE + TILE / 2, this.oy + y * TILE + TILE / 2];
   }
@@ -281,7 +286,13 @@ export class BattleScene extends Phaser.Scene {
     const ratio = u.hp / u.maxHp;
     bar.width = 60 * ratio;
     bar.fillColor = hex(ratio > 0.5 ? palette.success : ratio > 0.25 ? palette.gold : palette.failure);
-    if (!alive(u) && c.alpha === 1) this.tweens.add({ targets: c, alpha: 0.15, scale: 0.8, duration: 300 });
+    if (!alive(u) && c.alpha === 1) {
+      // Fallen: fade out, and drop the hover card so it does not linger over the body.
+      this.tweens.add({ targets: c, alpha: 0.15, scale: 0.8, duration: 300 });
+      c.disableInteractive();
+      this.tooltip.hide();
+    }
+    if (alive(u) && c.input && !c.input.enabled) c.setInteractive();
     if (alive(u) && !this.tweens.isTweening(c)) c.setAlpha(u.statuses.hidden ? 0.45 : 1).setScale(1);
     const sprite = c.getData('sprite') as Phaser.GameObjects.Sprite | undefined;
     const dog = c.getData('dog') as Phaser.GameObjects.Image | undefined;

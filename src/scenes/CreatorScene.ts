@@ -1,9 +1,9 @@
 import Phaser from 'phaser';
 import { boon, localized } from '../content/boons';
 import { RACES, RACE_ORDER } from '../content/races';
-import { spellName, spellPool } from '../content/spells';
+import { spellName } from '../content/spells';
 import { Rng } from '../core/rng';
-import { abilityModifier, type House, type Look, type RaceId } from '../core/state';
+import { ABILITY_IDS, abilityModifier, type House, type Look, type RaceId } from '../core/state';
 import { advance, startNewRun } from '../game/session';
 import { i18n, t } from '../i18n';
 import { randomSeed } from '../platform/seed';
@@ -67,7 +67,7 @@ export class CreatorScene extends Phaser.Scene {
     const dg = this.add.graphics();
     drawPanel(dg, 40, 330, 486, 360, { alpha: 0.9 });
     this.detailTitle = this.add.text(64, 350, '', { fontFamily: fonts.display, fontSize: '22px', color: palette.gold, wordWrap: { width: 440 } });
-    this.details = this.add.text(64, 390, '', { fontFamily: fonts.body, fontSize: '18px', color: palette.bone, lineSpacing: 5, wordWrap: { width: 440 } });
+    this.details = this.add.text(64, 390, '', { fontFamily: fonts.body, fontSize: '17px', color: palette.bone, lineSpacing: 4, wordWrap: { width: 440 } });
     this.houseLabel = this.add.text(64, 608, t('creator.house'), { fontFamily: fonts.display, fontSize: '16px', color: palette.muted });
     this.houseButtons = HOUSES.map((h, i) =>
       new Button(this, 64 + 58 + i * 116, 652, t(`house.${h}`), () => this.pickHouse(h), { width: 108, height: 34, fontSize: 13, variant: 'ghost' }),
@@ -261,7 +261,6 @@ export class CreatorScene extends Phaser.Scene {
     const race = RACES[id];
     const trait = boon(race.innateBoon);
     const hp = race.baseHp + abilityModifier(race.abilities.con) * 2 + (trait.mods.maxHp ?? 0);
-    const own = spellPool(id).filter((s) => !s.pools.includes('common') && !race.startingSpells.includes(s.id));
     this.detailTitle.setText(t(`race.${id}.name`));
     this.details.setText(
       [
@@ -269,8 +268,9 @@ export class CreatorScene extends Phaser.Scene {
         '',
         t('creator.trait', { name: localized(trait.name, i18n.locale), desc: localized(trait.desc, i18n.locale) }),
         t('creator.startSpell', { spell: race.startingSpells.map((s) => spellName(s, i18n.locale)).join(', ') }),
-        t('creator.pool', { spells: own.map((s) => spellName(s.id, i18n.locale)).join(', ') }),
         t('creator.stats', { hp, gold: race.galleons }),
+        // Starting ability scores, the base everything else grows from.
+        ABILITY_IDS.map((a) => `${t(`abilityShort.${a}`)} ${race.abilities[a]}`).join('  '),
       ].join('\n'),
     );
     if (!SORTED_RACES.includes(id)) this.house = null;

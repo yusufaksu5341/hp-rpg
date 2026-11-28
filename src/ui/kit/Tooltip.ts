@@ -20,8 +20,13 @@ export class Tooltip {
     target
       .setInteractive({ useHandCursor: true })
       .on('pointerover', (p: Phaser.Input.Pointer) => this.show(content(), p.x, p.y))
-      .on('pointermove', (p: Phaser.Input.Pointer) => this.place(p.x, p.y))
-      .on('pointerout', () => this.box.setVisible(false));
+      // Re-read the content as the pointer moves so numbers (health, cooldowns) stay current.
+      .on('pointermove', (p: Phaser.Input.Pointer) => this.show(content(), p.x, p.y))
+      .on('pointerout', () => this.hide());
+  }
+
+  hide(): void {
+    this.box.setVisible(false);
   }
 
   show(c: { title: string; lines: string[] }, x: number, y: number): void {

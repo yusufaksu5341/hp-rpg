@@ -6,7 +6,7 @@ import { advance, getState, setState } from '../game/session';
 import { t } from '../i18n';
 import { enterNode } from '../run/flow';
 import { nextNodes } from '../run/map';
-import { placeName } from '../run/places';
+import { forkNames } from '../run/places';
 import { addCharacter } from '../ui/lpc/composer';
 import { Tooltip } from '../ui/kit/Tooltip';
 import { prophetFor, showProphet } from '../ui/kit/Prophet';
@@ -74,7 +74,8 @@ export class MapScene extends Phaser.Scene {
     const gap = options.length > 3 ? 14 : 30;
     const cardW = Math.min(290, Math.floor((width - 60 - gap * (options.length - 1)) / Math.max(1, options.length)));
     const total = options.length * cardW + (options.length - 1) * gap;
-    options.forEach((node, i) => this.signpost(node, width / 2 - total / 2 + i * (cardW + gap), 170, cardW, state.seed, tooltip));
+    const names = forkNames(options, state.seed + (state.act ?? 1) * 101);
+    options.forEach((node, i) => this.signpost(node, names[i]!, width / 2 - total / 2 + i * (cardW + gap), 170, cardW, tooltip));
 
     const news = prophetFor(state);
     if (news) {
@@ -100,14 +101,17 @@ export class MapScene extends Phaser.Scene {
   private actBanner(act: number): void {
     const { width, height } = this.scale;
     const layer = this.add.container(0, 0).setDepth(250);
+    // Under the signposts, over the road, on a dark band so it reads over anything.
+    const cy = height - 190;
+    layer.add(this.add.rectangle(0, cy - 44, width, act >= 2 ? 130 : 88, 0x05040a, 0.78).setOrigin(0));
     const title = this.add
-      .text(width / 2, height / 2 - 40, t(act >= 2 ? 'act.two' : 'act.one'), { fontFamily: fonts.display, fontSize: '46px', color: palette.goldBright, stroke: palette.ink, strokeThickness: 6 })
+      .text(width / 2, cy, t(act >= 2 ? 'act.two' : 'act.one'), { fontFamily: fonts.display, fontSize: '40px', color: palette.goldBright, stroke: palette.ink, strokeThickness: 6 })
       .setOrigin(0.5);
     layer.add(title);
     if (act >= 2) {
       layer.add(
         this.add
-          .text(width / 2, height / 2 + 20, t('act.twoIntro'), { fontFamily: fonts.body, fontSize: '22px', color: palette.bone, stroke: palette.ink, strokeThickness: 4, align: 'center', wordWrap: { width: 760 } })
+          .text(width / 2, cy + 30, t('act.twoIntro'), { fontFamily: fonts.body, fontSize: '22px', color: palette.bone, stroke: palette.ink, strokeThickness: 4, align: 'center', wordWrap: { width: 760 } })
           .setOrigin(0.5, 0),
       );
     }
@@ -131,7 +135,7 @@ export class MapScene extends Phaser.Scene {
     }
   }
 
-  private signpost(node: MapNode, x: number, y: number, w: number, seed: number, tooltip: Tooltip): void {
+  private signpost(node: MapNode, place: string, x: number, y: number, w: number, tooltip: Tooltip): void {
     const h = 300;
     const g = this.add.graphics();
     const draw = (hover: boolean) => {
@@ -141,7 +145,6 @@ export class MapScene extends Phaser.Scene {
       drawPanel(g, x, y, w, h, { alpha: 0.95, border: hover ? palette.goldBright : palette.gold });
     };
     draw(false);
-    const place = placeName(node, seed);
     this.add.image(x + w / 2, y + 62, `icon-node-${node.kind}`).setDisplaySize(64, 64).setTint(hex(node.kind === 'elite' || node.kind === 'boss' ? palette.critFailure : palette.parchment));
     const compact = w < 230;
     this.add.text(x + w / 2, y + 112, place, { fontFamily: fonts.hand, fontSize: compact ? '19px' : '25px', color: palette.goldBright, align: 'center', wordWrap: { width: w - 30 } }).setOrigin(0.5, 0);

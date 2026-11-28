@@ -36,7 +36,7 @@ export class InventoryScene extends Phaser.Scene {
   private draw(): void {
     this.children.removeAll(true);
     this.tooltip = new Tooltip(this);
-    const state = getState();
+    const state = this.liveState();
     const { width, height } = this.scale;
     this.add.rectangle(0, 0, width, height, 0x05040a, 0.82).setOrigin(0).setInteractive();
     const g = this.add.graphics();
@@ -122,6 +122,21 @@ export class InventoryScene extends Phaser.Scene {
       addPortrait(this, x + 18, cy + 16, companion(c.id).look, 32);
       this.add.text(x + 44, cy + 6, `${companionName(c.id, i18n.locale)} · ${c.hp}/${c.maxHp}`, { fontFamily: fonts.body, fontSize: '15px', color: palette.bone });
     });
+  }
+
+  /** During a battle, show health and items as they are in the fight, not as they were before it. */
+  private liveState(): GameState {
+    const state = getState();
+    if (this.under !== 'Battle') return state;
+    const battle = this.scene.get('Battle') as unknown as { live?: () => { hp: Record<string, number>; items: Record<string, number> } };
+    const live = battle.live?.();
+    if (!live) return state;
+    return {
+      ...state,
+      hp: live.hp.player ?? state.hp,
+      items: live.items,
+      party: state.party.map((c) => ({ ...c, hp: live.hp[`companion:${c.id}`] ?? c.hp })),
+    };
   }
 
   private close(): void {
