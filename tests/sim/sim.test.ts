@@ -18,6 +18,8 @@ describe('whole-run simulation', () => {
       avgFloor: (rs.reduce((s, r) => s + r.floor, 0) / rs.length).toFixed(1),
       avgSpells: (rs.reduce((s, r) => s + r.spells, 0) / rs.length).toFixed(1),
       avgParty: (rs.reduce((s, r) => s + r.party, 0) / rs.length).toFixed(1),
+      avgLevel: (rs.reduce((s, r) => s + (r.level ?? 1), 0) / rs.length).toFixed(1),
+      reachedAct2: `${Math.round((rs.filter((r) => (r.act ?? 1) >= 2).length / rs.length) * 100)}%`,
       longestBattle: Math.max(...rs.map((r) => r.longestBattle)),
     }));
     console.table(rows);

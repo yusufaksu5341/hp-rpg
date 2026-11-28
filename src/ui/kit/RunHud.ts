@@ -1,16 +1,17 @@
 import Phaser from 'phaser';
-import { spell } from '../../content/spells';
-import { boon } from '../../content/boons';
 import { companion, companionName } from '../../content/companions';
 import { spellName } from '../../content/spells';
 import { i18n } from '../../i18n';
 import type { GameState } from '../../core/state';
 import { addPortrait } from '../lpc/composer';
-import { describeBoon, describeSpell } from '../describe';
 import { fonts, hex, palette } from '../theme';
 import { Tooltip } from './Tooltip';
+import { Button } from './Button';
+import { openInventory } from './PauseButton';
+import { nextLevelXp } from '../../run/progress';
+import { t } from '../../i18n';
 
-/** Top bar: portrait, name, health, Galleons, spells and boons, with tooltips. */
+/** Top bar: portrait, name, health, Galleons, level, act and the inventory bag; companions on the right. */
 export function drawRunHud(scene: Phaser.Scene, state: GameState, tooltip: Tooltip): void {
   const { width } = scene.scale;
   const g = scene.add.graphics().setDepth(20);
@@ -45,16 +46,17 @@ export function drawRunHud(scene: Phaser.Scene, state: GameState, tooltip: Toolt
     });
   });
 
-  let x = 360;
-  for (const id of state.spells) {
-    const icon = scene.add.image(x, 32, `icon-${spell(id).icon}`).setDisplaySize(36, 36).setTint(hex(palette.gold)).setDepth(21);
-    tooltip.attach(icon, () => describeSpell(id));
-    x += 42;
-  }
-  x += 24;
-  for (const id of state.boons) {
-    const icon = scene.add.image(x, 32, `icon-${boon(id).icon}`).setDisplaySize(32, 32).setTint(hex(palette.parchment)).setDepth(21);
-    tooltip.attach(icon, () => describeBoon(id));
-    x += 38;
-  }
+  // Level and experience, then the bag that opens the inventory.
+  const need = nextLevelXp(state.player.level);
+  scene.add
+    .text(330, 10, t('inventory.level', { n: state.player.level }), { fontFamily: fonts.display, fontSize: '17px', color: palette.gold })
+    .setDepth(21);
+  scene.add
+    .text(330, 36, need === null ? t('inventory.maxLevel') : `${state.xp ?? 0} / ${need} XP`, { fontFamily: fonts.body, fontSize: '14px', color: palette.parchment })
+    .setDepth(21);
+  scene.add
+    .text(470, 22, t('inventory.actShort', { n: state.act ?? 1 }), { fontFamily: fonts.display, fontSize: '16px', color: palette.bone })
+    .setDepth(21);
+  const bag = new Button(scene, 640, 32, t('inventory.open'), () => openInventory(scene), { width: 150, height: 40, fontSize: 16 });
+  bag.setDepth(22).setData('ui', true);
 }

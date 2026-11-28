@@ -1,3 +1,5 @@
+import { item, itemName } from '../content/items';
+import type { AbilityId } from '../core/state';
 import Phaser from 'phaser';
 import { addPauseControl } from '../ui/kit/PauseButton';
 import { boon, localized } from '../content/boons';
@@ -24,6 +26,8 @@ export interface BattleDone {
   /** HP left per battle unit id ('player', 'companion:<id>'). */
   hp: Record<string, number>;
   rngState: number;
+  /** Consumables left after the fight. */
+  items: Record<string, number>;
 }
 
 /** Plays the pending Ink event: narration, choices, dice, rewards and event battles. */
@@ -102,7 +106,7 @@ export class EventScene extends Phaser.Scene {
         // Losing an event fight leaves you beaten, not dead. Fallen companions are gone either way.
         const playerHp = done.result === 'lost' ? 1 : (done.hp.player ?? this.runner.state.hp);
         const { state: withParty, fallen } = applyBattleHp(this.runner.state, done.hp);
-        this.runner.setState({ ...changeHp({ ...withParty, hp: playerHp }, 0), rngState: done.rngState });
+        this.runner.setState({ ...changeHp({ ...withParty, hp: playerHp }, 0), rngState: done.rngState, items: done.items });
         for (const id of fallen) await this.banner(t('party.fallen', { name: companionName(id, i18n.locale) }), 'foe-hood', palette.failure);
         this.runner.resumeAfterBattle(done.result);
         this.persist();
@@ -124,6 +128,14 @@ export class EventScene extends Phaser.Scene {
     } else if (beat.reward === 'boon') {
       text = t('event.boon', { name: localized(boon(beat.id!).name, i18n.locale) });
       icon = boon(beat.id!).icon;
+    } else if (beat.reward === 'stat') {
+      const n = beat.amount ?? 0;
+      text = t('event.stat', { n: n > 0 ? `+${n}` : String(n), ability: t(`ability.${beat.id as AbilityId}`) });
+      icon = 'boon';
+    } else if (beat.reward === 'item') {
+      const n = beat.amount ?? 0;
+      text = t('event.item', { n: n > 0 ? `+${n}` : String(n), name: itemName(beat.id!, i18n.locale) });
+      icon = item(beat.id!).icon;
     } else {
       const n = beat.amount ?? 0;
       text = t(`event.${beat.reward}`, { n: n > 0 ? `+${n}` : String(n) });

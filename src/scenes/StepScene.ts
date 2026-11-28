@@ -6,6 +6,9 @@ import { advance, getState } from '../game/session';
 import { i18n, t } from '../i18n';
 import { companionName } from '../content/companions';
 import { claimReward, leaveStep, restChoice, shopBuy, shopPrice, type ShopItem } from '../run/flow';
+import { XP_FOR, claimLevelUp, levelHp } from '../run/progress';
+import { item, itemDesc, itemName } from '../content/items';
+import { ABILITY_IDS } from '../core/state';
 import { paintingBackdrop } from '../ui/Backdrop';
 import { describeBoon } from '../ui/describe';
 import { Button } from '../ui/kit/Button';
@@ -37,6 +40,8 @@ export class StepScene extends Phaser.Scene {
         return this.shop(state, p);
       case 'treasure':
         return this.treasure(state, p);
+      case 'levelup':
+        return this.levelUp(state, p);
       default:
         advance(this, state);
     }
@@ -67,7 +72,7 @@ export class StepScene extends Phaser.Scene {
 
   private reward(state: GameState, p: Extract<NonNullable<GameState['pending']>, { type: 'reward' }>): void {
     const { width, height } = this.scale;
-    this.heading(t('reward.title'), t('reward.gold', { n: p.gold }));
+    this.heading(t('reward.title'), `${t('reward.gold', { n: p.gold })} · ${t('reward.xp', { n: XP_FOR[p.tier] })}`);
     const notes = [
       ...(p.boon ? [t('reward.boon', { name: describeBoon(p.boon).title })] : []),
       ...(p.fallen?.length ? [t('reward.fallen', { names: p.fallen.map((id) => companionName(id, i18n.locale)).join(', ') })] : []),
@@ -116,13 +121,52 @@ export class StepScene extends Phaser.Scene {
       new Button(this, width / 2 - 230, y + 124, label({ boon: boonId }, sold), () => !sold && buy({ boon: boonId }), { width: 200, fontSize: 18 })
         .setEnabled(!sold && state.galleons >= shopPrice(state, { boon: boonId }));
     }
-    const pg = this.add.graphics();
-    drawPanel(pg, width / 2 + 20, y, 420, 96, { alpha: 0.95 });
-    this.add.image(width / 2 + 68, y + 48, 'icon-spell-potion').setDisplaySize(56, 56).setTint(hex(palette.success));
-    this.add.text(width / 2 + 112, y + 36, t('shop.potion'), { fontFamily: fonts.body, fontSize: '19px', color: palette.bone });
-    new Button(this, width / 2 + 230, y + 124, label('potion', false), () => buy('potion'), { width: 200, fontSize: 18 })
-      .setEnabled(state.galleons >= shopPrice(state, 'potion') && state.hp < state.maxHp);
+    // Two consumables on the shelf; they never sell out.
+    (p.items ?? []).forEach((id, i) => {
+      const x = width / 2 + 20;
+      const iy = y + i * 64;
+      const pg = this.add.graphics();
+      drawPanel(pg, x, iy, 420, 56, { alpha: 0.95 });
+      this.add.image(x + 30, iy + 28, `icon-${item(id).icon}`).setDisplaySize(36, 36).setTint(hex(palette.success));
+      this.add.text(x + 58, iy + 8, itemName(id, i18n.locale), { fontFamily: fonts.display, fontSize: '16px', color: palette.gold });
+      this.add.text(x + 58, iy + 30, `${t('inventory.have', { n: state.items[id] ?? 0 })}`, { fontFamily: fonts.body, fontSize: '14px', color: palette.parchment });
+      const tip = this.add.zone(x, iy, 300, 56).setOrigin(0).setInteractive();
+      this.tooltipFor(tip, itemName(id, i18n.locale), itemDesc(id, i18n.locale));
+      new Button(this, x + 350, iy + 28, label({ item: id }, false), () => buy({ item: id }), { width: 120, height: 40, fontSize: 15 })
+        .setEnabled(state.galleons >= shopPrice(state, { item: id }));
+    });
     new Button(this, width / 2, height - 40, t('shop.leave'), () => advance(this, leaveStep(getState())), { width: 240, variant: 'ghost' });
+  }
+
+  private tooltip?: Tooltip;
+
+  private tooltipFor(target: Phaser.GameObjects.GameObject, title: string, line: string): void {
+    this.tooltip ??= new Tooltip(this);
+    this.tooltip.attach(target, () => ({ title, lines: [line] }));
+  }
+
+  /** A new level: pick one ability to raise. Each card says what it helps with. */
+  private levelUp(state: GameState, p: Extract<NonNullable<GameState['pending']>, { type: 'levelup' }>): void {
+    const { width } = this.scale;
+    this.heading(t('levelup.title', { n: p.level }), t('levelup.sub', { hp: levelHp(state) }));
+    const w = 250;
+    const h = 150;
+    ABILITY_IDS.forEach((id, i) => {
+      const col = i % 3;
+      const row = Math.floor(i / 3);
+      const x = width / 2 - (3 * w + 2 * 24) / 2 + col * (w + 24);
+      const y = 210 + row * (h + 24);
+      const score = state.player.abilities[id];
+      const g = this.add.graphics();
+      drawPanel(g, x, y, w, h, { alpha: 0.95 });
+      this.add.text(x + 18, y + 14, t(`ability.${id}`), { fontFamily: fonts.display, fontSize: '22px', color: palette.gold });
+      this.add.text(x + w - 18, y + 14, `${score} → ${score + 1}`, { fontFamily: fonts.display, fontSize: '20px', color: palette.goldBright }).setOrigin(1, 0);
+      this.add.text(x + 18, y + 52, t(`abilityUse.${id}`), { fontFamily: fonts.body, fontSize: '15px', color: palette.bone, wordWrap: { width: w - 36 } });
+      const zone = this.add.zone(x, y, w, h).setOrigin(0).setInteractive({ useHandCursor: true });
+      zone.on('pointerover', () => g.clear() && drawPanel(g, x, y, w, h, { alpha: 1, border: palette.goldBright }));
+      zone.on('pointerout', () => g.clear() && drawPanel(g, x, y, w, h, { alpha: 0.95 }));
+      zone.on('pointerup', () => advance(this, claimLevelUp(getState(), id)));
+    });
   }
 
   private treasure(_state: GameState, p: Extract<NonNullable<GameState['pending']>, { type: 'treasure' }>): void {

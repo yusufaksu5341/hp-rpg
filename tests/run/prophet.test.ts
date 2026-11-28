@@ -21,8 +21,8 @@ describe('Daily Prophet', () => {
   it('only arrives on certain rows, once per row', () => {
     expect(prophetFor(at(2))).toBeNull();
     const news = prophetFor(at(1))!;
-    expect(news.flag).toBe('prophet@1');
-    expect(prophetFor(at(1, { flags: { 'prophet@1': news.id } }))).toBeNull();
+    expect(news.flag).toBe('prophet@1:1');
+    expect(prophetFor(at(1, { flags: { 'prophet@1:1': news.id } }))).toBeNull();
   });
 
   it('prefers stories about what you did', () => {

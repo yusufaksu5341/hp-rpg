@@ -4,6 +4,7 @@ import type { Rng } from '../core/rng';
 import {
   alive,
   applyEffect,
+  chance,
   byId,
   hasWand,
   hurt,
@@ -51,7 +52,13 @@ export function maximumOf(notation: string): number {
   return (m[1] ? Number(m[1]) : 1) * Number(m[2]) + Number(m[3] ?? 0);
 }
 
-export function createBattle(opts: { width: number; height: number; blocked: [number, number][]; units: UnitSpec[] }): BattleState {
+export function createBattle(opts: {
+  width: number;
+  height: number;
+  blocked: [number, number][];
+  units: UnitSpec[];
+  items?: Record<string, number>;
+}): BattleState {
   const units: Unit[] = opts.units.map((u) => ({
     ...u,
     hp: Math.min(u.maxHp, u.hp ?? u.maxHp),
@@ -76,6 +83,7 @@ export function createBattle(opts: { width: number; height: number; blocked: [nu
     result: null,
     log: [],
     spawned: 0,
+    items: { ...(opts.items ?? {}) },
   };
 }
 
@@ -303,13 +311,14 @@ export function strikeDamage(s: BattleState, attackerId: string, targetId: strin
 /** Basic strike: always lands for average damage plus bonuses. Uses the action. */
 export function attack(
   s: BattleState,
-  _rng: Rng,
+  rng: Rng,
   attackerId: string,
   targetId: string,
 ): { state: BattleState; outcome: AttackOutcome } {
   const a = assertActive(s, attackerId);
   if (!canAttack(s, attackerId, targetId)) throw new Error(`${attackerId} cannot strike ${targetId}`);
-  const { damage, bonuses } = strikeDamage(s, attackerId, targetId);
+  const fumbled = !!a.statuses.confused && chance(rng, 0.5);
+  const { damage, bonuses } = fumbled ? { damage: 0, bonuses: ['fumbled' as Bonus] } : strikeDamage(s, attackerId, targetId);
   let state = mapUnit(s, targetId, (u) => hurt(u, damage));
   state = mapUnit(state, attackerId, (u) => ({ ...u, acted: true, statuses: { ...u.statuses, hidden: undefined } }));
   state = withResult(state);
@@ -320,6 +329,7 @@ export function attack(
     bonuses,
     downed: !alive(byId(state, targetId)!),
     punch: !!a.statuses.disarmed && !a.statuses.animagus,
+    fumbled,
   };
   return { state, outcome };
 }
@@ -427,6 +437,13 @@ export function cast(
     statuses: harmful ? { ...u.statuses, hidden: undefined } : u.statuses,
   }));
 
+  if (c.statuses.confused && chance(rng, 0.5)) {
+    // Muddled: the spell fizzles, but the action and cooldown are spent.
+    outcome.landed = false;
+    outcome.fumbled = true;
+    return { state, outcome };
+  }
+
   let aim = byId(state, targetId)!;
   if (harmful && aim.statuses.reflecting) {
     // Protego: the spell bounces back and the shield charm is spent.
@@ -436,8 +453,15 @@ export function cast(
   }
 
   if (def.gamble) {
-    const roll = rollD20(rng);
     const save = def.kind === 'save';
+    const roll = rollD20(rng);
+    // Felix Felicis: the caster's attack becomes a natural 20, or the target's save does.
+    const luckyOne = save ? aim : byId(state, casterId)!;
+    if (luckyOne.statuses.lucky) {
+      roll.kept = 20;
+      roll.rolls = [20];
+      state = mapUnit(state, luckyOne.id, (u) => ({ ...u, statuses: { ...u.statuses, lucky: undefined } }));
+    }
     const modifier = save ? (aim.saves?.[def.save!] ?? 0) : (c.spellAttack ?? 0);
     const dc = save ? (c.saveDc ?? 12) : aim.ac;
     const total = roll.kept + modifier;
@@ -496,7 +520,7 @@ export function canStillAct(s: BattleState, id: string): boolean {
 
 /** Conditions that hamper the unit's own turn wear off when that turn ends. */
 const END_OF_TURN: (keyof Unit['statuses'])[] = [
-  'slowed', 'bound', 'frightened', 'blinded', 'silenced', 'sundered', 'dancing', 'hidden', 'animagus', 'steadfast',
+  'slowed', 'bound', 'frightened', 'blinded', 'silenced', 'sundered', 'dancing', 'hidden', 'animagus', 'steadfast', 'confused',
 ];
 
 function endOfTurn(u: Unit): Unit {

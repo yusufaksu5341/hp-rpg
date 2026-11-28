@@ -34,6 +34,8 @@ import { i18n, t } from '../i18n';
 import { finishBattle } from '../run/flow';
 import { addCharacter, playCast, type Facing } from '../ui/lpc/composer';
 import { castFx, ensureWandTexture, wandFlight } from '../ui/vfx';
+import { itemProblem, useItem } from '../combat/items';
+import { item, itemDesc, itemName } from '../content/items';
 import { paintingBackdrop } from '../ui/Backdrop';
 import { describeSpell } from '../ui/describe';
 import { Button } from '../ui/kit/Button';
@@ -61,9 +63,11 @@ const STATUS_ICON: Record<keyof Statuses, string> = {
   reflecting: 'spell-shield',
   animagus: 'foe-wolf',
   shield: 'spell-shield',
+  confused: 'spell-swirl',
+  lucky: 'spell-sparkles',
 };
 /** Good conditions are drawn green, bad ones gold. */
-const GOOD: (keyof Statuses)[] = ['shield', 'steadfast', 'hidden', 'reflecting', 'animagus'];
+const GOOD: (keyof Statuses)[] = ['shield', 'steadfast', 'hidden', 'reflecting', 'animagus', 'lucky'];
 
 interface BattleData {
   encounterId?: string;
@@ -153,7 +157,7 @@ export class BattleScene extends Phaser.Scene {
     this.hint = this.add.text(this.ox, 58, t('battle.hint'), { fontFamily: fonts.body, fontSize: '17px', color: palette.parchment });
     this.endTurnBtn = new Button(this, width - 110, height - 52, t('battle.endTurn'), () => this.onEndTurn(), { width: 180, fontSize: 18 });
     this.bar = this.add.container(0, 0);
-    this.economy = this.add.text(this.ox, height - 104, '', { fontFamily: fonts.display, fontSize: '17px', color: palette.bone, stroke: palette.ink, strokeThickness: 4 });
+    this.economy = this.add.text(40, height - 104, '', { fontFamily: fonts.display, fontSize: '17px', color: palette.bone, stroke: palette.ink, strokeThickness: 4 });
 
     for (const u of this.state.units) this.tokens.set(u.id, this.makeToken(u));
     this.input.on('pointerup', (p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
@@ -329,22 +333,31 @@ export class BattleScene extends Phaser.Scene {
       `${t('battle.action')} ${dot(!u.acted)}   ${t('battle.bonusAction')} ${dot(!u.bonusUsed)}   ${t('battle.moveLeft', { n: u.moveLeft })}`,
     );
     const actions: Action[] = ['strike', ...(u.spells ?? [])];
+    // The hotbar shrinks as the spellbook grows so it always fits beside the
+    // willpower button, the item bag and End turn.
+    const { width } = this.scale;
+    const items = Object.values(this.state.items).filter((n) => n > 0).length;
+    const left = 40;
+    const room = width - left - 220 - ((u.willpower ?? 0) > 0 ? 150 : 0) - items * 58;
+    const slot = Math.max(40, Math.min(76, Math.floor(room / actions.length)));
+    const r = Math.floor(slot * 0.42);
+    const barEnd = left + actions.length * slot;
     actions.forEach((a, i) => {
-      const x = this.ox + i * 76 + 32;
+      const x = left + i * slot + slot / 2;
       const y = height - 52;
       const isSpell = a !== 'strike';
       const cd = isSpell ? u.cooldowns[a] ?? 0 : 0;
       const usable = this.usable(u, a);
       const selected = this.action === a;
-      const bg = this.add.circle(x, y, 32, hex(selected ? palette.umber : palette.night), 0.95).setStrokeStyle(selected ? 3 : 2, hex(selected ? palette.goldBright : palette.gold));
+      const bg = this.add.circle(x, y, r, hex(selected ? palette.umber : palette.night), 0.95).setStrokeStyle(selected ? 3 : 2, hex(selected ? palette.goldBright : palette.gold));
       const strikeIcon = u.statuses.animagus ? 'foe-wolf' : u.statuses.disarmed ? 'hp' : 'spell-staff';
-      const icon = this.add.image(x, y, `icon-${isSpell ? spell(a).icon : strikeIcon}`).setDisplaySize(40, 40).setTint(hex(usable ? palette.bone : palette.muted));
+      const icon = this.add.image(x, y, `icon-${isSpell ? spell(a).icon : strikeIcon}`).setDisplaySize(r * 1.25, r * 1.25).setTint(hex(usable ? palette.bone : palette.muted));
       bg.setData('ui', true);
       this.bar.add([bg, icon]);
       if (isSpell && spellCost(spell(a)) === 'bonus') {
         // Small badge: this one uses the bonus action.
-        this.bar.add(this.add.circle(x + 22, y - 22, 10, hex(palette.slate)).setStrokeStyle(1, hex(palette.goldBright)));
-        this.bar.add(this.add.text(x + 22, y - 22, 'B', { fontFamily: fonts.display, fontSize: '13px', color: palette.goldBright }).setOrigin(0.5));
+        this.bar.add(this.add.circle(x + r * 0.7, y - r * 0.7, 10, hex(palette.slate)).setStrokeStyle(1, hex(palette.goldBright)));
+        this.bar.add(this.add.text(x + r * 0.7, y - r * 0.7, 'B', { fontFamily: fonts.display, fontSize: '13px', color: palette.goldBright }).setOrigin(0.5));
       }
       if (cd > 0) this.bar.add(this.add.text(x, y, String(cd), { fontFamily: fonts.display, fontSize: '26px', color: palette.goldBright, stroke: palette.ink, strokeThickness: 4 }).setOrigin(0.5));
       bg.setInteractive({ useHandCursor: usable });
@@ -364,7 +377,7 @@ export class BattleScene extends Phaser.Scene {
     });
     // Willpower: spend points to empower the next spell.
     if ((u.willpower ?? 0) > 0) {
-      const x = this.ox + actions.length * 76 + 70;
+      const x = barEnd + 75;
       const y = height - 52;
       this.empower = Math.min(this.empower, u.wp);
       const btn = new Button(this, x, y, t('battle.empower', { n: this.empower, max: u.wp }), () => {
@@ -376,6 +389,40 @@ export class BattleScene extends Phaser.Scene {
       this.bar.add(btn);
       this.tooltip.attach(btn, () => ({ title: t('battle.empowerTitle'), lines: [t('battle.empowerHint')] }));
     }
+    this.drawItems(u, barEnd + ((u.willpower ?? 0) > 0 ? 175 : 35), height - 52);
+  }
+
+  /** The party's potions and powders: click one to use it as a bonus action. */
+  private drawItems(u: Unit, x0: number, y: number): void {
+    const owned = Object.entries(this.state.items).filter(([, n]) => n > 0);
+    owned.forEach(([id, n], i) => {
+      const x = x0 + i * 58;
+      const usable = itemProblem(this.state, u.id, id) === null && !this.busy;
+      const bg = this.add.rectangle(x, y, 50, 50, hex(palette.night), 0.95).setStrokeStyle(2, hex(usable ? palette.success : palette.slateLight));
+      const icon = this.add.image(x, y, `icon-${item(id).icon}`).setDisplaySize(32, 32).setTint(hex(usable ? palette.bone : palette.muted));
+      const count = this.add.text(x + 18, y + 16, String(n), { fontFamily: fonts.display, fontSize: '15px', color: palette.goldBright, stroke: palette.ink, strokeThickness: 3 }).setOrigin(0.5);
+      bg.setData('ui', true).setInteractive({ useHandCursor: usable });
+      bg.on('pointerup', () => {
+        if (usable) void this.onUseItem(u.id, id);
+      });
+      this.tooltip.attach(bg, () => ({ title: itemName(id, i18n.locale), lines: [itemDesc(id, i18n.locale), t('battle.bonusCost')] }));
+      this.bar.add([bg, icon, count]);
+    });
+  }
+
+  private async onUseItem(userId: string, itemId: string): Promise<void> {
+    if (this.busy) return;
+    this.busy = true;
+    const { state, outcome } = useItem(this.state, this.rng, userId, itemId);
+    const user = this.unit(userId);
+    const tok = this.tokens.get(userId)!;
+    await castFx(this, item(itemId).enemiesWithin ? 'fumos' : 'episkey', [tok.x, tok.y - 22], [tok.x, tok.y - 22]);
+    await this.pop(user, itemName(itemId, i18n.locale), palette.success, 18);
+    for (const h of outcome.hits) await this.playHit(h, 0);
+    if (outcome.willpower) await this.pop(user, `+${outcome.willpower} ${t('battle.empowerTitle')}`, palette.goldBright, 18);
+    this.state = state;
+    this.busy = false;
+    this.refresh();
   }
 
   /** Damage (or healing) the selected action would do to `v` right now; area spells show the main target. */
@@ -671,6 +718,11 @@ export class BattleScene extends Phaser.Scene {
 
   private async playAttack(o: AttackOutcome): Promise<void> {
     const attacker = this.unit(o.attackerId);
+    if (o.fumbled) {
+      this.swingWand(o.attackerId);
+      await this.pop(attacker, t('bonus.fumbled'), palette.muted);
+      return;
+    }
     const fx = attacker.statuses.animagus ? 'bite' : o.punch ? 'punch' : 'strike';
     await this.castVisual(o.attackerId, o.targetId, fx);
     const target = this.unit(o.targetId);
@@ -688,6 +740,12 @@ export class BattleScene extends Phaser.Scene {
     const def = spell(o.spellId);
     // A reflected spell lands on the caster.
     const centre = o.reflected ? c : aimed;
+    if (o.fumbled) {
+      // Confused: a wave of the wand, a puff of smoke, nothing else.
+      this.swingWand(o.casterId);
+      await this.pop(c, t('bonus.fumbled'), palette.muted);
+      return;
+    }
     if (o.check && def.kind !== 'save') {
       const verdict = o.landed ? (o.check.outcome === 'critical_success' ? t('battle.critHit') : t('battle.hit')) : t('battle.miss');
       await showDiceRoll(this, t('battle.castTitle', { caster: c.name, spell: name }), o.check, c.spellAttack ?? 0, verdict, 'ac', this.verdictColor(o.landed, c));
@@ -775,10 +833,10 @@ export class BattleScene extends Phaser.Scene {
     const { width, height } = this.scale;
     new Button(this, width / 2, height - 52, t('battle.continue'), () => {
       if (this.fromEvent) {
-        const done: BattleDone = { result: won ? 'won' : 'lost', hp, rngState };
+        const done: BattleDone = { result: won ? 'won' : 'lost', hp, rngState, items: this.state.items };
         this.game.events.emit(BATTLE_DONE, done);
       } else {
-        advance(this, finishBattle({ ...getState(), rngState }, won ? 'won' : 'lost', hp));
+        advance(this, finishBattle({ ...getState(), rngState }, won ? 'won' : 'lost', hp, this.state.items));
       }
     }, { width: 260 }).setDepth(20);
   }

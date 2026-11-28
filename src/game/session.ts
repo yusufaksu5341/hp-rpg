@@ -9,7 +9,12 @@ import { startRun } from '../run/run';
 const { storage, persistent } = browserStorage();
 
 /** Shared save system and the run currently being played. */
-export const saves = new SaveSystem(storage);
+export const saves = new SaveSystem(storage, {
+  migrations: {
+    // v3 -> v4: two acts, a boss per act, experience and a bag of items.
+    3: (old) => ({ ...(old as object), version: 4, act: 1, boss: 'bellatrix', xp: 0, items: { wiggenweld: 1 } }),
+  },
+});
 export const savesArePersistent = persistent;
 
 let current: GameState | null = null;
@@ -54,6 +59,7 @@ export function sceneFor(state: GameState): string {
     case 'rest':
     case 'shop':
     case 'treasure':
+    case 'levelup':
       return 'Step';
     default:
       return 'Map';

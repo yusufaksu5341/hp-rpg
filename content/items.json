@@ -1,0 +1,57 @@
+[
+ {
+  "id": "wiggenweld",
+  "icon": "spell-potion",
+  "price": 30,
+  "heal": 10,
+  "name": { "en": "Wiggenweld Potion", "tr": "Wiggenweld İksiri" },
+  "desc": { "en": "Heals 10. Drink it any time; in battle it takes your bonus action.", "tr": "10 iyileştirir. İstediğin an içebilirsin; savaşta bonus eylemini kullanır." }
+ },
+ {
+  "id": "dittany",
+  "icon": "spell-heal",
+  "price": 25,
+  "heal": 6,
+  "effects": [{ "type": "cleanse", "statuses": ["bleeding", "burning"] }],
+  "name": { "en": "Essence of Dittany", "tr": "Dittany Özü" },
+  "desc": { "en": "Heals 6 and closes bleeding wounds and burns.", "tr": "6 iyileştirir; kanayan yaraları ve yanıkları kapatır." }
+ },
+ {
+  "id": "bezoar",
+  "icon": "spell-stun",
+  "price": 35,
+  "battleOnly": true,
+  "effects": [{ "type": "cleanse", "statuses": "harmful" }],
+  "name": { "en": "Bezoar", "tr": "Bezoar" },
+  "desc": { "en": "Shoved down the throat, it cures every jinx and poison at once.", "tr": "Boğaza tıkıldığında bütün lanetleri ve zehirleri bir anda iyileştirir." }
+ },
+ {
+  "id": "pepperup",
+  "icon": "spell-fire",
+  "price": 25,
+  "battleOnly": true,
+  "willpower": 2,
+  "effects": [{ "type": "cleanse", "statuses": ["frightened", "slowed"] }],
+  "name": { "en": "Pepperup Potion", "tr": "Biberleme İksiri" },
+  "desc": { "en": "Steam from the ears: +2 willpower, and no more fear or sluggishness.", "tr": "Kulaklardan buhar çıkar: +2 irade; korku ve uyuşukluk geçer." }
+ },
+ {
+  "id": "felix",
+  "icon": "spell-sparkles",
+  "price": 80,
+  "battleOnly": true,
+  "effects": [{ "type": "status", "status": "lucky", "turns": 1 }],
+  "name": { "en": "Felix Felicis", "tr": "Felix Felicis" },
+  "desc": { "en": "Liquid luck: your next risky spell rolls a natural 20, or your next save simply succeeds.", "tr": "Şişede şans: bir sonraki riskli büyün doğal 20 atar ya da bir sonraki kurtulma zarın kendiliğinden başarılı olur." }
+ },
+ {
+  "id": "peruvian_powder",
+  "icon": "spell-ghost",
+  "price": 40,
+  "battleOnly": true,
+  "enemiesWithin": 2,
+  "effects": [{ "type": "status", "status": "blinded", "turns": 2 }],
+  "name": { "en": "Peruvian Instant Darkness Powder", "tr": "Peru Anında Karanlık Tozu" },
+  "desc": { "en": "Throw it down: every enemy within 2 tiles is blinded for 2 turns.", "tr": "Yere at: 2 kare içindeki her düşman 2 tur kör olur." }
+ }
+]

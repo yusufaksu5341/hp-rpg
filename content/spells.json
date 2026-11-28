@@ -1235,5 +1235,463 @@
    "tr": "Hagrid'in gizli asası: domuz kuyruğu çıkar, hedef paniğe kapılır ve bir sonraki eylemini kaybeder."
   },
   "incantation": "(umbrella poke)"
+ },
+ {
+  "id": "confundo",
+  "icon": "spell-swirl",
+  "kind": "save",
+  "target": "enemy",
+  "range": 4,
+  "cooldown": 3,
+  "rarity": "common",
+  "pools": [
+   "common"
+  ],
+  "damage": "1d4",
+  "save": "wis",
+  "effects": [
+   {
+    "type": "status",
+    "status": "confused",
+    "turns": 2
+   }
+  ],
+  "potterdb": "confundus-charm",
+  "name": {
+   "en": "Confundus Charm",
+   "tr": "Şaşırtma Tılsımı"
+  },
+  "desc": {
+   "en": "Muddles the target for 2 turns: each strike or spell it tries has a 50% chance to fizzle.",
+   "tr": "Hedefin aklını 2 tur karıştırır: denediği her vuruş ya da büyü %50 ihtimalle boşa gider."
+  },
+  "incantation": "Confundo"
+ },
+ {
+  "id": "obscuro",
+  "icon": "spell-ghost",
+  "kind": "utility",
+  "target": "enemy",
+  "range": 4,
+  "cooldown": 4,
+  "rarity": "common",
+  "pools": [
+   "common"
+  ],
+  "cost": "bonus",
+  "effects": [
+   {
+    "type": "status",
+    "status": "blinded",
+    "turns": 3
+   }
+  ],
+  "potterdb": "obscuro",
+  "name": {
+   "en": "Obscuro",
+   "tr": "Obscuro"
+  },
+  "desc": {
+   "en": "Bonus action. A black blindfold: the target can only reach 1 tile for 3 turns.",
+   "tr": "Bonus eylem. Siyah bir göz bağı: hedef 3 tur sadece 1 kareye uzanabilir."
+  },
+  "incantation": "Obscuro"
+ },
+ {
+  "id": "langlock",
+  "icon": "spell-ghost",
+  "kind": "utility",
+  "target": "enemy",
+  "range": 4,
+  "cooldown": 4,
+  "rarity": "uncommon",
+  "pools": [
+   "signature"
+  ],
+  "cost": "bonus",
+  "signature": "prince",
+  "effects": [
+   {
+    "type": "status",
+    "status": "silenced",
+    "turns": 1
+   }
+  ],
+  "potterdb": "langlock",
+  "name": {
+   "en": "Langlock",
+   "tr": "Langlock"
+  },
+  "desc": {
+   "en": "Bonus action. Glues the tongue to the roof of the mouth: no spells next turn.",
+   "tr": "Bonus eylem. Dili damağa yapıştırır: bir sonraki tur büyü yok."
+  },
+  "incantation": "Langlock"
+ },
+ {
+  "id": "oppugno",
+  "icon": "spell-bat",
+  "kind": "attack",
+  "target": "enemy",
+  "range": 4,
+  "cooldown": 3,
+  "rarity": "uncommon",
+  "pools": [
+   "common"
+  ],
+  "damage": "1d6",
+  "effects": [
+   {
+    "type": "status",
+    "status": "bleeding",
+    "turns": 2
+   }
+  ],
+  "potterdb": "oppugno-jinx",
+  "name": {
+   "en": "Oppugno Jinx",
+   "tr": "Oppugno Laneti"
+  },
+  "desc": {
+   "en": "A flock of conjured birds pecks the target: it bleeds for 2 turns.",
+   "tr": "Çağrılmış bir kuş sürüsü hedefi gagalar: 2 tur kanar."
+  },
+  "incantation": "Oppugno"
+ },
+ {
+  "id": "bombarda",
+  "icon": "spell-blast",
+  "kind": "attack",
+  "target": "enemy",
+  "range": 4,
+  "cooldown": 4,
+  "rarity": "uncommon",
+  "pools": [
+   "human_wizard",
+   "goblin",
+   "half_giant"
+  ],
+  "damage": "1d8",
+  "area": 1,
+  "potterdb": "exploding-charm",
+  "name": {
+   "en": "Exploding Charm",
+   "tr": "Patlatma Tılsımı"
+  },
+  "desc": {
+   "en": "A sure blast: no roll, hits everyone within 1 tile of the target, friends too.",
+   "tr": "Kesin bir patlama: zar yok; hedefin 1 kare çevresindeki herkese vurur, dostlara da."
+  },
+  "incantation": "Bombarda"
+ },
+ {
+  "id": "expulso",
+  "icon": "spell-push",
+  "kind": "attack",
+  "target": "enemy",
+  "range": 3,
+  "cooldown": 4,
+  "rarity": "rare",
+  "pools": [
+   "common"
+  ],
+  "damage": "2d6",
+  "gamble": true,
+  "effects": [
+   {
+    "type": "push",
+    "tiles": 3
+   }
+  ],
+  "potterdb": "expulso-curse",
+  "name": {
+   "en": "Expulso Curse",
+   "tr": "Expulso Laneti"
+  },
+  "desc": {
+   "en": "Risky. A violent blast that hurls the target 3 tiles.",
+   "tr": "Riskli. Hedefi 3 kare fırlatan şiddetli bir patlama."
+  },
+  "incantation": "Expulso"
+ },
+ {
+  "id": "ferula",
+  "icon": "spell-heal",
+  "kind": "heal",
+  "target": "ally",
+  "range": 2,
+  "cooldown": 3,
+  "rarity": "common",
+  "pools": [
+   "common"
+  ],
+  "amount": "1d6+1",
+  "effects": [
+   {
+    "type": "status",
+    "status": "shield",
+    "turns": 3
+   }
+  ],
+  "potterdb": "ferula",
+  "name": {
+   "en": "Ferula",
+   "tr": "Ferula"
+  },
+  "desc": {
+   "en": "Splints and bandages: heals and leaves a 3-point shield.",
+   "tr": "Atel ve sargı: iyileştirir ve 3 puanlık kalkan bırakır."
+  },
+  "incantation": "Ferula"
+ },
+ {
+  "id": "locomotor_mortis",
+  "icon": "spell-vine",
+  "kind": "utility",
+  "target": "enemy",
+  "range": 4,
+  "cooldown": 3,
+  "rarity": "common",
+  "pools": [
+   "common"
+  ],
+  "cost": "bonus",
+  "effects": [
+   {
+    "type": "status",
+    "status": "bound",
+    "turns": 1
+   }
+  ],
+  "potterdb": "leg-locker-curse",
+  "name": {
+   "en": "Leg-Locker Curse",
+   "tr": "Bacak Kilitleme Laneti"
+  },
+  "desc": {
+   "en": "Bonus action. Snaps the legs together: no walking next turn.",
+   "tr": "Bonus eylem. Bacakları birbirine yapıştırır: bir sonraki tur yürüyemez."
+  },
+  "incantation": "Locomotor Mortis"
+ },
+ {
+  "id": "cave_inimicum",
+  "icon": "spell-shield",
+  "kind": "ward",
+  "target": "ally",
+  "range": 3,
+  "cooldown": 5,
+  "rarity": "uncommon",
+  "pools": [
+   "centaur",
+   "house_elf",
+   "veela"
+  ],
+  "amount": "2",
+  "area": 1,
+  "effects": [
+   {
+    "type": "status",
+    "status": "hidden",
+    "turns": 1
+   }
+  ],
+  "potterdb": "cave-inimicum",
+  "name": {
+   "en": "Cave Inimicum",
+   "tr": "Cave Inimicum"
+  },
+  "desc": {
+   "en": "A protective enchantment: everyone near the target is hidden from enemies for a turn and gets a small shield.",
+   "tr": "Koruyucu bir büyü: hedefin yakınındaki herkes bir tur düşmandan gizlenir ve küçük bir kalkan alır."
+  },
+  "incantation": "Cave Inimicum"
+ },
+ {
+  "id": "fumos",
+  "icon": "spell-ghost",
+  "kind": "utility",
+  "target": "enemy",
+  "range": 4,
+  "cooldown": 4,
+  "rarity": "common",
+  "pools": [
+   "common"
+  ],
+  "area": 1,
+  "effects": [
+   {
+    "type": "status",
+    "status": "blinded",
+    "turns": 1
+   }
+  ],
+  "potterdb": "smokescreen-spell",
+  "name": {
+   "en": "Smokescreen Spell",
+   "tr": "Duman Perdesi Büyüsü"
+  },
+  "desc": {
+   "en": "Thick smoke around the target: everyone within 1 tile is blinded for a turn.",
+   "tr": "Hedefin çevresinde koyu duman: 1 kare içindeki herkes bir tur kör olur."
+  },
+  "incantation": "Fumos"
+ },
+ {
+  "id": "ventus",
+  "icon": "spell-feather",
+  "kind": "attack",
+  "target": "enemy",
+  "range": 4,
+  "cooldown": 3,
+  "rarity": "common",
+  "pools": [
+   "common"
+  ],
+  "damage": "1d4",
+  "area": 1,
+  "effects": [
+   {
+    "type": "push",
+    "tiles": 1
+   }
+  ],
+  "potterdb": "ventus-jinx",
+  "name": {
+   "en": "Ventus Jinx",
+   "tr": "Ventus Laneti"
+  },
+  "desc": {
+   "en": "A gale that knocks the target and everyone next to it a tile back.",
+   "tr": "Hedefi ve yanındaki herkesi bir kare geri savuran bir fırtına."
+  },
+  "incantation": "Ventus"
+ },
+ {
+  "id": "brackium_emendo",
+  "icon": "spell-heal",
+  "kind": "heal",
+  "target": "ally",
+  "range": 2,
+  "cooldown": 3,
+  "rarity": "uncommon",
+  "pools": [
+   "signature"
+  ],
+  "amount": "2d6+2",
+  "signature": "lockhart",
+  "effects": [
+   {
+    "type": "status",
+    "status": "slowed",
+    "turns": 2,
+    "chance": 0.3
+   }
+  ],
+  "potterdb": "brackium-emendo",
+  "name": {
+   "en": "Brackium Emendo",
+   "tr": "Brackium Emendo"
+  },
+  "desc": {
+   "en": "Lockhart's bone-mender: heals a lot, but 30% of the time the bones vanish and the ally is slowed for 2 turns.",
+   "tr": "Lockhart'ın kemik onarıcısı: çok iyileştirir ama %30 ihtimalle kemikler kaybolur ve dost 2 tur yavaşlar."
+  },
+  "incantation": "Brackium Emendo"
+ },
+ {
+  "id": "obliviate",
+  "icon": "spell-sparkles",
+  "kind": "save",
+  "target": "enemy",
+  "range": 3,
+  "cooldown": 5,
+  "rarity": "rare",
+  "pools": [
+   "common"
+  ],
+  "save": "wis",
+  "gamble": true,
+  "effects": [
+   {
+    "type": "cooldown",
+    "turns": 2
+   }
+  ],
+  "potterdb": "memory-charm",
+  "name": {
+   "en": "Memory Charm",
+   "tr": "Hafıza Tılsımı"
+  },
+  "desc": {
+   "en": "Risky. The target forgets its spells: every one of them goes on cooldown for 2 turns.",
+   "tr": "Riskli. Hedef büyülerini unutur: her biri 2 tur bekleme süresine girer."
+  },
+  "incantation": "Obliviate"
+ },
+ {
+  "id": "imperio",
+  "icon": "spell-skull",
+  "kind": "save",
+  "target": "enemy",
+  "range": 3,
+  "cooldown": 5,
+  "rarity": "rare",
+  "pools": [
+   "enemy"
+  ],
+  "save": "wis",
+  "gamble": true,
+  "effects": [
+   {
+    "type": "status",
+    "status": "frightened",
+    "turns": 2
+   },
+   {
+    "type": "status",
+    "status": "silenced",
+    "turns": 2
+   }
+  ],
+  "potterdb": "imperius-curse",
+  "name": {
+   "en": "Imperius Curse",
+   "tr": "Imperius Laneti"
+  },
+  "desc": {
+   "en": "Risky. The target does nothing but stand and stare: no actions or spells for 2 turns.",
+   "tr": "Riskli. Hedef sadece durup bakar: 2 tur eylem ve büyü yok."
+  },
+  "incantation": "Imperio"
+ },
+ {
+  "id": "avada_kedavra",
+  "icon": "spell-skull",
+  "kind": "attack",
+  "target": "enemy",
+  "range": 3,
+  "cooldown": 6,
+  "rarity": "rare",
+  "pools": [
+   "enemy"
+  ],
+  "damage": "4d6",
+  "gamble": true,
+  "effects": [
+   {
+    "type": "pierce"
+   }
+  ],
+  "potterdb": "killing-curse",
+  "name": {
+   "en": "Killing Curse",
+   "tr": "Öldürme Laneti"
+  },
+  "desc": {
+   "en": "Risky. A flash of green light that goes straight through any shield.",
+   "tr": "Riskli. Her kalkanı delip geçen yeşil bir ışık."
+  },
+  "incantation": "Avada Kedavra"
  }
 ]

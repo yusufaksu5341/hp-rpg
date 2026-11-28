@@ -67,7 +67,10 @@
   {
     "id": "sirius_snuffles",
     "minRow": 1,
-    "weight": 4
+    "weight": 4,
+    "acts": [
+      1
+    ]
   },
   {
     "id": "dobby_carriage",
@@ -77,12 +80,18 @@
   {
     "id": "hagrid_forest",
     "minRow": 3,
-    "weight": 4
+    "weight": 4,
+    "acts": [
+      1
+    ]
   },
   {
     "id": "weasley_twins",
     "minRow": 1,
-    "weight": 3
+    "weight": 3,
+    "acts": [
+      1
+    ]
   },
   {
     "id": "order_moody",
@@ -118,7 +127,10 @@
   {
     "id": "ollivander_shop",
     "minRow": 1,
-    "weight": 3
+    "weight": 3,
+    "acts": [
+      1
+    ]
   },
   {
     "id": "shrieking_shack",
@@ -133,7 +145,10 @@
   {
     "id": "grimmauld_kreacher",
     "minRow": 2,
-    "weight": 3
+    "weight": 3,
+    "acts": [
+      1
+    ]
   },
   {
     "id": "honeydukes_trolley",
@@ -148,12 +163,18 @@
   {
     "id": "dumbledores_army",
     "minRow": 2,
-    "weight": 3
+    "weight": 3,
+    "acts": [
+      1
+    ]
   },
   {
     "id": "quibbler_lovegood",
     "minRow": 1,
-    "weight": 3
+    "weight": 3,
+    "acts": [
+      1
+    ]
   },
   {
     "id": "godrics_memorial",
@@ -163,12 +184,18 @@
   {
     "id": "aragog_hollow",
     "minRow": 3,
-    "weight": 3
+    "weight": 3,
+    "acts": [
+      1
+    ]
   },
   {
     "id": "inquisitorial_squad",
     "minRow": 2,
-    "weight": 3
+    "weight": 3,
+    "acts": [
+      1
+    ]
   },
   {
     "id": "tonks_auror",
@@ -179,5 +206,87 @@
     "id": "kingsley_atrium",
     "minRow": 3,
     "weight": 3
+  },
+  {
+    "id": "slughorn_party",
+    "minRow": 1,
+    "weight": 3,
+    "acts": [
+      2
+    ]
+  },
+  {
+    "id": "borgin_spy",
+    "minRow": 2,
+    "weight": 3,
+    "acts": [
+      2
+    ]
+  },
+  {
+    "id": "brockdale_bridge",
+    "minRow": 0,
+    "weight": 3,
+    "acts": [
+      2
+    ]
+  },
+  {
+    "id": "weasley_burrow",
+    "minRow": 1,
+    "weight": 3,
+    "acts": [
+      2
+    ]
+  },
+  {
+    "id": "wheezes_shop",
+    "minRow": 1,
+    "weight": 3,
+    "acts": [
+      2
+    ]
+  },
+  {
+    "id": "aragog_funeral",
+    "minRow": 3,
+    "weight": 2,
+    "acts": [
+      2
+    ]
+  },
+  {
+    "id": "mcgonagall_lesson",
+    "minRow": 2,
+    "weight": 3,
+    "acts": [
+      2
+    ]
+  },
+  {
+    "id": "aberforth_goats",
+    "minRow": 1,
+    "weight": 2
+  },
+  {
+    "id": "mundungus_stall",
+    "minRow": 1,
+    "weight": 3
+  },
+  {
+    "id": "firenze_glade",
+    "minRow": 1,
+    "weight": 3,
+    "acts": [
+      1
+    ]
+  },
+  {
+    "id": "lockhart_mungos",
+    "minRow": 1,
+    "weight": 2,
+    "acts": [
+      1
+    ]
   }
 ]

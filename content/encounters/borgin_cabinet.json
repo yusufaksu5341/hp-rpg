@@ -1,0 +1,161 @@
+{
+ "id": "borgin_cabinet",
+ "tier": "elite",
+ "minRow": 3,
+ "acts": [
+  2
+ ],
+ "width": 8,
+ "height": 6,
+ "blocked": [
+  [
+   4,
+   1
+  ],
+  [
+   4,
+   4
+  ],
+  [
+   2,
+   0
+  ]
+ ],
+ "playerStart": [
+  1,
+  2
+ ],
+ "teaches": [
+  "serpensortia"
+ ],
+ "enemies": [
+  {
+   "id": "draco_cabinet",
+   "name": {
+    "en": "Draco Malfoy",
+    "tr": "Draco Malfoy"
+   },
+   "x": 7,
+   "y": 2,
+   "maxHp": 20,
+   "ac": 13,
+   "move": 4,
+   "attackBonus": 5,
+   "damage": "1d6+2",
+   "range": 4,
+   "look": {
+    "body": "male",
+    "skin": "light",
+    "head": "human_male",
+    "hair": {
+     "style": "parted",
+     "color": "platinum"
+    },
+    "outfit": {
+     "kind": "frock",
+     "color": "black"
+    },
+    "legs": "black",
+    "feet": "black"
+   },
+   "spells": [
+    "serpensortia",
+    "sectumsempra",
+    "expelliarmus"
+   ],
+   "spellAttack": 5,
+   "saveDc": 13,
+   "saves": {
+    "dex": 2,
+    "wis": 0
+   },
+   "willpower": 1
+  },
+  {
+   "id": "cabinet_de_a",
+   "name": {
+    "en": "Death Eater",
+    "tr": "Ölüm Yiyen"
+   },
+   "x": 6,
+   "y": 0,
+   "maxHp": 12,
+   "ac": 12,
+   "move": 3,
+   "attackBonus": 3,
+   "damage": "1d6+1",
+   "range": 3,
+   "look": {
+    "body": "male",
+    "skin": "light",
+    "head": "human_male_gaunt",
+    "outfit": {
+     "kind": "frock",
+     "color": "black"
+    },
+    "cape": "black",
+    "hat": {
+     "kind": "hood",
+     "color": "black"
+    },
+    "mask": "steel",
+    "legs": "black",
+    "feet": "black"
+   },
+   "spells": [
+    "stupefy",
+    "expelliarmus"
+   ],
+   "spellAttack": 4,
+   "saveDc": 12,
+   "saves": {
+    "dex": 1,
+    "con": 1,
+    "wis": 0
+   }
+  },
+  {
+   "id": "cabinet_de_b",
+   "name": {
+    "en": "Death Eater",
+    "tr": "Ölüm Yiyen"
+   },
+   "x": 6,
+   "y": 4,
+   "maxHp": 12,
+   "ac": 12,
+   "move": 3,
+   "attackBonus": 3,
+   "damage": "1d6+1",
+   "range": 3,
+   "look": {
+    "body": "male",
+    "skin": "light",
+    "head": "human_male_gaunt",
+    "outfit": {
+     "kind": "frock",
+     "color": "black"
+    },
+    "cape": "black",
+    "hat": {
+     "kind": "hood",
+     "color": "black"
+    },
+    "mask": "steel",
+    "legs": "black",
+    "feet": "black"
+   },
+   "spells": [
+    "stupefy",
+    "expelliarmus"
+   ],
+   "spellAttack": 4,
+   "saveDc": 12,
+   "saves": {
+    "dex": 1,
+    "con": 1,
+    "wis": 0
+   }
+  }
+ ]
+}

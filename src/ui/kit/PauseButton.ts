@@ -21,3 +21,10 @@ export function addPauseControl(scene: Phaser.Scene): void {
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => esc?.removeAllListeners());
   void hex;
 }
+
+/** Open the inventory over the current scene (map, event, step or battle), pausing it. */
+export function openInventory(scene: Phaser.Scene): void {
+  if (scene.scene.isPaused() || scene.scene.isActive('Inventory') || scene.scene.isActive('Pause')) return;
+  scene.scene.launch('Inventory', { under: scene.scene.key });
+  scene.scene.pause();
+}

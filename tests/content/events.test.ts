@@ -163,7 +163,7 @@ describe('chooseEvent', () => {
     let state = run('goblin', 3);
     const seen = new Set<string>();
     const rng = new Rng(11);
-    const open = EVENTS.filter((e) => !e.requires?.length);
+    const open = EVENTS.filter((e) => !e.requires?.length && (!e.acts || e.acts.includes(1)));
     for (let i = 0; i < open.length; i++) {
       const e = chooseEvent(state, rng, 11)!;
       expect(seen.has(e.id)).toBe(false);

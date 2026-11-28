@@ -2,15 +2,15 @@ import { Story } from 'inkjs';
 import { skillCheck, successChance, type SkillCheckResult } from '../core/dice';
 import { Rng } from '../core/rng';
 import { isSkillId, skillModifier, type SkillId } from '../core/skills';
-import { changeGalleons, changeHp, changeMaxHp, type FlagValue, type GameState } from '../core/state';
-import { addBoon, gainGalleons, learnSpell, randomBoon, spellChoices } from '../run/run';
+import { ABILITY_IDS, changeAbility, changeGalleons, changeHp, changeMaxHp, type AbilityId, type FlagValue, type GameState } from '../core/state';
+import { addBoon, addItem, gainGalleons, learnSpell, randomBoon, spellChoices } from '../run/run';
 import { MAX_COMPANIONS, canRecruit, recruit } from '../run/party';
 
 export type Beat =
   | { kind: 'text'; speaker?: string; text: string; tags: string[] }
   | { kind: 'roll'; skill: SkillId; modifier: number; check: SkillCheckResult }
   | { kind: 'battle'; id: string }
-  | { kind: 'reward'; reward: 'spell' | 'boon' | 'companion' | 'galleons' | 'hp' | 'max_hp'; id?: string; amount?: number };
+  | { kind: 'reward'; reward: 'spell' | 'boon' | 'companion' | 'galleons' | 'hp' | 'max_hp' | 'stat' | 'item'; id?: string; amount?: number };
 
 export interface ChoiceView {
   index: number;
@@ -232,6 +232,25 @@ export class StoryRunner {
       },
       false,
     );
+    this.story.BindExternalFunction(
+      'stat',
+      (id: unknown, delta: unknown) => {
+        const key = String(id) as AbilityId;
+        if (!ABILITY_IDS.includes(key)) throw new Error(`Unknown ability in Ink stat(): ${String(id)}`);
+        this.gameState = changeAbility(this.gameState, key, Number(delta));
+        this.pending.push({ kind: 'reward', reward: 'stat', id: key, amount: Number(delta) });
+      },
+      false,
+    );
+    this.story.BindExternalFunction(
+      'item',
+      (id: unknown, count: unknown) => {
+        this.gameState = addItem(this.gameState, String(id), Number(count));
+        this.pending.push({ kind: 'reward', reward: 'item', id: String(id), amount: Number(count) });
+      },
+      false,
+    );
+    this.story.BindExternalFunction('act', () => this.gameState.act ?? 1, true);
     this.story.BindExternalFunction('has_companion', (id: unknown) => this.gameState.party.some((c) => c.id === String(id)), true);
     this.story.BindExternalFunction('has_flag', (id: unknown) => !!this.gameState.flags[String(id)], true);
     this.story.BindExternalFunction('party_full', () => this.gameState.party.length >= MAX_COMPANIONS, true);

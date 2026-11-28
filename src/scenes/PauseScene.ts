@@ -18,17 +18,24 @@ export class PauseScene extends Phaser.Scene {
     const { width, height } = this.scale;
     this.add.rectangle(0, 0, width, height, 0x05040a, 0.7).setOrigin(0).setInteractive();
     const w = 380;
-    const h = 320;
+    const h = 390;
     const g = this.add.graphics();
     drawPanel(g, width / 2 - w / 2, height / 2 - h / 2, w, h);
     this.add.text(width / 2, height / 2 - h / 2 + 40, t('pause.title'), { fontFamily: fonts.display, fontSize: '32px', color: palette.bone }).setOrigin(0.5);
     const items: [string, () => void][] = [
       [t('pause.resume'), () => this.resume()],
+      [t('inventory.open'), () => this.inventory()],
       [t('pause.restart'), () => this.restart()],
       [t('pause.title_screen'), () => this.toTitle()],
     ];
-    items.forEach(([label, fn], i) => new Button(this, width / 2, height / 2 - 70 + i * 66, label, fn, { width: 300 }));
+    items.forEach(([label, fn], i) => new Button(this, width / 2, height / 2 - 100 + i * 66, label, fn, { width: 300 }));
     this.input.keyboard?.once('keydown-ESC', () => this.resume());
+  }
+
+  /** Swap the pause menu for the inventory; the scene underneath stays paused. */
+  private inventory(): void {
+    this.scene.stop();
+    this.scene.launch('Inventory', { under: this.under });
   }
 
   private resume(): void {

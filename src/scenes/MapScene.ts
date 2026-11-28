@@ -10,6 +10,7 @@ import { placeName } from '../run/places';
 import { addCharacter } from '../ui/lpc/composer';
 import { Tooltip } from '../ui/kit/Tooltip';
 import { prophetFor, showProphet } from '../ui/kit/Prophet';
+import { readProphet } from '../run/prophet';
 import { drawRunHud } from '../ui/kit/RunHud';
 import { drawPanel } from '../ui/kit/Panel';
 import { RACES } from '../content/races';
@@ -49,6 +50,7 @@ export class MapScene extends Phaser.Scene {
     drawRunHud(this, state, tooltip);
     addPauseControl(this);
     this.drawJourney(state.position?.row ?? -1, state.map.rows);
+    if (!state.position) this.actBanner(state.act ?? 1);
 
     // The party, walking right along the bottom of the painting.
     const sized = (race: keyof typeof RACES) => 2.6 * RACES[race].size;
@@ -76,8 +78,8 @@ export class MapScene extends Phaser.Scene {
 
     const news = prophetFor(state);
     if (news) {
-      setState({ ...state, flags: { ...state.flags, [news.flag]: news.id } });
-      this.time.delayedCall(900, () => void showProphet(this, news));
+      setState(readProphet(state, news));
+      this.time.delayedCall(900, () => void showProphet(this, news, state.act ?? 1));
     }
   }
 
@@ -92,6 +94,25 @@ export class MapScene extends Phaser.Scene {
       const key = w.getData('lpcKey') as string | undefined;
       if (key) w.play(on ? `${key}-walk-right` : `${key}-idle-right`, true);
     }
+  }
+
+  /** At the start of an act: its title and, for act two, a line on what changed. */
+  private actBanner(act: number): void {
+    const { width, height } = this.scale;
+    const layer = this.add.container(0, 0).setDepth(250);
+    const title = this.add
+      .text(width / 2, height / 2 - 40, t(act >= 2 ? 'act.two' : 'act.one'), { fontFamily: fonts.display, fontSize: '46px', color: palette.goldBright, stroke: palette.ink, strokeThickness: 6 })
+      .setOrigin(0.5);
+    layer.add(title);
+    if (act >= 2) {
+      layer.add(
+        this.add
+          .text(width / 2, height / 2 + 20, t('act.twoIntro'), { fontFamily: fonts.body, fontSize: '22px', color: palette.bone, stroke: palette.ink, strokeThickness: 4, align: 'center', wordWrap: { width: 760 } })
+          .setOrigin(0.5, 0),
+      );
+    }
+    layer.setAlpha(0);
+    this.tweens.add({ targets: layer, alpha: 1, duration: 500, hold: 2200, yoyo: true, onComplete: () => layer.destroy() });
   }
 
   /** Twelve stones along the top: where you have been, where you are, and the boss at the end. */

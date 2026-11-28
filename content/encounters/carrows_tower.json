@@ -1,0 +1,175 @@
+{
+ "id": "carrows_tower",
+ "tier": "boss",
+ "minRow": 0,
+ "acts": [
+  2
+ ],
+ "width": 8,
+ "height": 6,
+ "blocked": [
+  [
+   3,
+   0
+  ],
+  [
+   3,
+   5
+  ],
+  [
+   4,
+   2
+  ],
+  [
+   4,
+   3
+  ]
+ ],
+ "playerStart": [
+  1,
+  2
+ ],
+ "weakness": "impedimenta",
+ "prophet": {
+  "headline": {
+   "en": "Hogwarts tightens security after cursed necklace",
+   "tr": "Lanetli kolyeden sonra Hogwarts güvenliği sıkılaştırdı"
+  },
+  "body": {
+   "en": "Parents are asked not to worry. A cleaner at Borgin and Burkes says the Carrow siblings, seen in the shop twice this month, are slow on their feet and hate being held back.",
+   "tr": "Ailelerden endişelenmemeleri isteniyor. Borgin ve Burkes'teki bir temizlikçi, bu ay dükkânda iki kez görülen Carrow kardeşlerin ayaklarının ağır olduğunu ve engellenmekten nefret ettiğini söylüyor."
+  }
+ },
+ "enemies": [
+  {
+   "id": "amycus",
+   "name": {
+    "en": "Amycus Carrow",
+    "tr": "Amycus Carrow"
+   },
+   "x": 7,
+   "y": 1,
+   "maxHp": 30,
+   "ac": 13,
+   "move": 3,
+   "attackBonus": 6,
+   "damage": "1d8+3",
+   "range": 3,
+   "look": {
+    "body": "male",
+    "skin": "light",
+    "head": "human_male_gaunt",
+    "hair": {
+     "style": "balding",
+     "color": "dark_brown"
+    },
+    "outfit": {
+     "kind": "frock",
+     "color": "charcoal"
+    },
+    "cape": "black",
+    "legs": "black",
+    "feet": "black"
+   },
+   "spells": [
+    "crucio",
+    "confringo",
+    "stupefy"
+   ],
+   "spellAttack": 7,
+   "saveDc": 14,
+   "saves": {
+    "str": 2,
+    "con": 2,
+    "wis": 0
+   },
+   "willpower": 1
+  },
+  {
+   "id": "alecto",
+   "name": {
+    "en": "Alecto Carrow",
+    "tr": "Alecto Carrow"
+   },
+   "x": 7,
+   "y": 4,
+   "maxHp": 24,
+   "ac": 13,
+   "move": 3,
+   "attackBonus": 5,
+   "damage": "1d6+2",
+   "range": 4,
+   "look": {
+    "body": "female",
+    "skin": "light",
+    "head": "human_female_elderly",
+    "hair": {
+     "style": "bob",
+     "color": "dark_brown"
+    },
+    "outfit": {
+     "kind": "robe",
+     "color": "black"
+    },
+    "cape": "black",
+    "feet": "black"
+   },
+   "spells": [
+    "sectumsempra",
+    "imperio",
+    "expelliarmus"
+   ],
+   "spellAttack": 6,
+   "saveDc": 14,
+   "saves": {
+    "dex": 1,
+    "con": 1,
+    "wis": 1
+   },
+   "willpower": 1
+  },
+  {
+   "id": "boss_de_c",
+   "name": {
+    "en": "Death Eater",
+    "tr": "Ölüm Yiyen"
+   },
+   "x": 6,
+   "y": 2,
+   "maxHp": 14,
+   "ac": 12,
+   "move": 3,
+   "attackBonus": 3,
+   "damage": "1d6+1",
+   "range": 3,
+   "look": {
+    "body": "male",
+    "skin": "light",
+    "head": "human_male_gaunt",
+    "outfit": {
+     "kind": "frock",
+     "color": "black"
+    },
+    "cape": "black",
+    "hat": {
+     "kind": "hood",
+     "color": "black"
+    },
+    "mask": "steel",
+    "legs": "black",
+    "feet": "black"
+   },
+   "spells": [
+    "stupefy",
+    "expelliarmus"
+   ],
+   "spellAttack": 4,
+   "saveDc": 12,
+   "saves": {
+    "dex": 1,
+    "con": 1,
+    "wis": 0
+   }
+  }
+ ]
+}

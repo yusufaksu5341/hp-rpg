@@ -13,6 +13,9 @@ EXTERNAL recruit(id)
 EXTERNAL party_full()
 EXTERNAL has_companion(id)
 EXTERNAL has_flag(id)
+EXTERNAL stat(id, delta)
+EXTERNAL item(id, count)
+EXTERNAL act()
 
 VAR race = ""
 VAR player_name = ""
@@ -464,7 +467,8 @@ Hagrid: Grawpy? Grawp! Ah, merhaba. Çok... iri bir delikanlı görmedin, di mi?
 * [Aramasına yardım et #check:creatures:14]
     ~ temp r = check("creatures", 14)
     { r >= 1:
-        Grawp'ı altına bakmak için bir çam ağacını sökerken buluyorsun. Hagrid'in onu geri götürmesine izin veriyor.
+        Grawp'ı altına bakmak için bir çam ağacını sökerken buluyorsun. Hagrid'in onu geri götürmesine izin veriyor. Onun için yarım ağaç taşımak seni güçlendiriyor.
+        ~ stat("str", 1)
         { party_full():
             Hagrid sana bir torba kaya kurabiyesi veriyor. Bir dişini kaybediyorsun ama kurabiyeler seni ayakta tutuyor.
             ~ gain("max_hp", 3)
@@ -541,8 +545,9 @@ Moody: Alastor Moody. Dumbledore sana güvenilebileceğini söylüyor. Ben kanı
     Moody: Birinin seni hayatta tutması lazım. Önden yürü. Hayır, arkadan. Hayır... seni görebileceğim yerden yürürüm.
     ~ recruit("moody")
 * {not has_spell("vigilance")} [Seni eğitmesini iste]
-    Bir saat içinde seni on bir kez lanetliyor, ta ki irkilmeyi bırakana kadar.
+    Bir saat içinde seni on bir kez lanetliyor, ta ki irkilmeyi bırakana kadar. Bu seni daha dayanıklı yapıyor.
     ~ gain("hp", -3)
+    ~ stat("con", 1)
     ~ learn_spell("vigilance")
 - -> END
 
@@ -760,6 +765,7 @@ Neville: Harry burada olmasa da devam ediyoruz. Katılmak ister misin?
     { r >= 1:
         Neville'i üst üste üç kez silahsızlandırıyorsun. Gülüyor ve karşılığında sana bir şey öğretiyor.
         ~ learn_spell("random")
+        ~ stat("dex", 1)
     - else:
         Luna Lovegood seni nazikçe silahsızlandırıyor. Telafi olsun diye sana tuhaf bir gözlük veriyor.
         ~ boon("random")
@@ -927,4 +933,267 @@ Kingsley: ...bu yüzden Departman emin. Afedersiniz. (Alçak sesle) Sen. Buraya.
 * {not has_spell("protego_maxima")} [Bütün bir odayı nasıl koruduğunu sor]
     Sana yavaşça, iki kez gösteriyor. Koridordaki hava uğulduyor.
     ~ learn_spell("protego_maxima")
+- -> END
+
+// ───────────────────────────────────────────── Act two and more characters ──
+
+=== slughorn_party ===
+# bg:event
+Mors bıyıklı, kadife yelekli bir büyücü Üç Süpürge'nin üstündeki kiralık bir odada küçük bir akşam yemeği veriyor. Seni görünce yüzü aydınlanıyor.
+Slughorn: Horace Slughorn! Gir, gir. Uzağa gidecek insanları toplarım. Sen uzağa gidecek misin, merak ediyorum?
+* [Onun için orada bir iksir hazırla #check:potions:14]
+    ~ temp r = check("potions", 14)
+    { r >= 1:
+        Yaşayan Ölüm İksirin tam olması gereken leylak rengini alıyor. Eline minicik altın bir şişe tutuşturuyor.
+        Slughorn: Felix Felicis. Akıllıca kullan. Ya da en azından akılda kalacak şekilde.
+        ~ item("felix", 1)
+        ~ stat("int", 1)
+    - else:
+        Çamurlu bir griye dönüyor. Buna nazik davranıyor, bu daha da kötü.
+    }
+* [Odadakileri büyüle #check:persuasion:13]
+    ~ temp r2 = check("persuasion", 13)
+    { r2 >= 1:
+        Tatlı gelene kadar Bakanlık'ta üç yeni dostun ve kalıcı bir davetiyen oluyor.
+        ~ stat("cha", 1)
+        ~ gain("galleons", 15)
+    - else:
+        Fazla uzun süren bir hikâye anlatıyorsun. Slughorn daha ünlü biriyle konuşmaya başlıyor.
+    }
+* [Ye ve çık]
+    ~ gain("hp", 6)
+- -> END
+
+=== borgin_spy ===
+# bg:event
+Sinsi Sokak'ta solgun, sivri yüzlü bir çocuk Borgin ve Burkes'e süzülüp perdeleri çekiyor. Aradan, uzun siyah bir dolabı işaret ettiğini görüyorsun.
+* [Yaklaş ve dinle #check:stealth:14]
+    ~ temp r = check("stealth", 14)
+    { r >= 1:
+        "...tamir et... kimseye söyleme... babam..." Draco Malfoy, Hogwarts'ta bir şey planlıyor. Sırla birlikte sessizce uzaklaşıyorsun.
+        ~ set_flag("knows_cabinet", true)
+        ~ stat("dex", 1)
+    - else:
+        Bir tahta gıcırdıyor. Kapı açılıyor. # battle:borgin_cabinet:borgin_spy.after_fight
+        -> DONE
+    }
+* [İçeri dal ve her neyse durdur]
+    Kapıyı ardına kadar açıyorsun. # battle:borgin_cabinet:borgin_spy.after_fight
+    -> DONE
+* [Bırak gitsin]
+- -> END
+= after_fight
+{ battle_result == "won":
+    Malfoy kaçıyor. Geride lanetli bir opal kolye bırakıyor; onu ödül karşılığında Seherbazlara veriyorsun.
+    ~ gain("galleons", 30)
+- else:
+    Kendine geldiğinde oluğun içindesin. Dükkân kapanmış.
+}
+-> END
+
+=== brockdale_bridge ===
+# bg:map
+Brockdale Köprüsü ikiye ayrılmış. Muggle arabaları nehrin üstünde asılı duruyor ve Bakanlık bunun "rüzgâr" olduğunu söylüyor.
+* [Sürücü dışarı çıkarken bir arabayı tut #check:athletics:13]
+    ~ temp r = check("athletics", 13)
+    { r >= 1:
+        Kolların titriyor ama araba herkes çıkana kadar yerinde kalıyor.
+        ~ stat("str", 1)
+    - else:
+        Araba kayıyor. Tam zamanında bırakıyorsun. Omzun seni affetmiyor.
+        ~ gain("hp", -4)
+    }
+* [Kimse devleri hatırlamasın diye Hafıza Silicilere yardım et #check:charms:13]
+    ~ temp r2 = check("charms", 13)
+    { r2 >= 1:
+        Bir Hafıza Silici sana yedek bir iksirle teşekkür ediyor.
+        ~ item("wiggenweld", 1)
+    - else:
+        Bir Muggle seni çok net hatırlıyor. Hızla uzaklaşıyorsun.
+    }
+* [Devam et]
+- -> END
+
+=== weasley_burrow ===
+# bg:rest
+Cücelerle dolu bir tarlada büyüyle ayakta duran yamuk bir ev var. Tombul, kızıl saçlı bir cadı seni çoktan içeri çağırıyor.
+Molly: Yarı aç görünüyorsun. Otur. Arthur, tabakları getir. Bill, Fleur, yer açın.
+Arthur: Lastik ördeğin nasıl çalıştığını biliyor musun? Hayır mı? Yazık.
+~ gain("hp", 10)
+* [İkinci, sonra üçüncü tabağı ye]
+    Molly seni nane kokan iki şişeyle uğurluyor.
+    ~ item("wiggenweld", 2)
+* {not party_full()} [Bill'e seninle gelmesini söyle #check:persuasion:13]
+    ~ temp r = check("persuasion", 13)
+    { r >= 1:
+        Bill: Gringotts bensiz idare eder. Lanet lanettir, nerede olursa olsun.
+        ~ recruit("bill")
+    - else:
+        Bill: Bu hafta olmaz. Düğün hazırlıkları beni bekliyor. Fleur gözlerini deviriyor.
+    }
+* {not party_full()} [Sıkılmış görünen Fleur'e sor #check:insight:13]
+    ~ temp r2 = check("insight", 13)
+    { r2 >= 1:
+        Fleur: Sonunda bana çorbadan bahsetmeyen biri. Geliyorum.
+        ~ recruit("fleur")
+    - else:
+        Fleur: Görünüşe göre burada bana ihtiyaç varmış.
+    }
+- -> END
+
+=== wheezes_shop ===
+# bg:event
+Weasley'lerin Büyücü Şakaları, Diagon Yolu'nda ışığı hâlâ yanan tek vitrin. İkizlerden birinin dev maketi sana şapkasını kaldırıyor.
+* {galleons() >= 25} [Peru Anında Karanlık Tozu al (25 Galleon)]
+    ~ gain("galleons", -25)
+    ~ item("peruvian_powder", 2)
+* {galleons() >= 15} [Biberleme İksiri numunesi al (15 Galleon)]
+    ~ gain("galleons", -15)
+    ~ item("pepperup", 2)
+* {not party_full() && not has_companion("twins")} [İkizlerden dükkânı bir hafta kapatmalarını iste #check:persuasion:14]
+    ~ temp r = check("persuasion", 14)
+    { r >= 1:
+        George: Bir hafta. Fred: Patlama olacaksa iki.
+        ~ recruit("twins")
+    - else:
+        Fred: Kusura bakma. İşler patlıyor, gerçekten.
+    }
+* [Vitrine bak]
+- -> END
+
+=== aragog_funeral ===
+# bg:rest
+Alacakaranlıkta Hagrid kulübesinin arkasında araba büyüklüğünde bir mezar kazıyor. Profesör Slughorn da orada; dev bir örümceğin cesedine göz ucuyla bakıyor.
+Hagrid: Aragog. En eski dostum. Birkaç söz söyler misin?
+* [Aragog hakkında güzel bir şey söyle]
+    Hagrid omzunda hıçkırıyor. Bir ayının sarılması gibi. Nedense kendini daha bilge hissediyorsun.
+    ~ stat("wis", 1)
+* [Slughorn'un zehri "onurlandırmasına" yardım et #check:sleight_of_hand:13]
+    ~ temp r = check("sleight_of_hand", 13)
+    { r >= 1:
+        Bir şişe Akromantula zehri bir servet eder. Slughorn seninle bölüşüyor.
+        ~ gain("galleons", 40)
+    - else:
+        Hagrid görüyor. Hiçbir şey demiyor. Bu daha kötü.
+        ~ gain("max_hp", -2)
+    }
+- -> END
+
+=== mcgonagall_lesson ===
+# bg:event
+Profesör McGonagall seni boş bir sınıfta buluyor. Şaşırmış görünmüyor.
+McGonagall: Savaşacaksan doğru dürüst savaşacaksın. Asanı kaldır. Tekrar. Tekrar.
+* [Ona yetiş #check:transfiguration:14]
+    ~ temp r = check("transfiguration", 14)
+    { r >= 1:
+        McGonagall: Hm. Yeterli. Benden duyulunca bu büyük övgüdür.
+        ~ stat("int", 1)
+        ~ learn_spell("random")
+    - else:
+        McGonagall: Yarın yine. Ve ertesi gün.
+        ~ gain("hp", -2)
+    }
+* [Bunun yerine yaralarına bakmasını iste]
+    ~ gain("hp", 8)
+- -> END
+
+=== aberforth_goats ===
+# bg:rest
+Domuz Kafası'nın barmeninin uzun gri bir sakalı, tezgâhta bir keçisi ve hiç sabrı yok.
+Aberforth: Kardeşimin adamlarındansın. Tabii ki öylesin. Düşmeden otur.
+* [Üst kattaki odayı tut]
+    Keçi kokuyor. Haftalardır olmadığı kadar iyi uyuyorsun.
+    ~ gain("hp", 12)
+* [Önündeki yol hakkında ne bildiğini sor #check:insight:13]
+    ~ temp r = check("insight", 13)
+    { r >= 1:
+        Aberforth: Dittany. Al. Keçilerden çok sana lazım olacak.
+        ~ item("dittany", 2)
+    - else:
+        Aberforth: Kardeşimin kimseye hikâyenin tamamını anlatmadığını biliyorum. Çık dışarı.
+    }
+- -> END
+
+=== mundungus_stall ===
+# bg:map
+Kısa boylu, kötü kokan bir büyücü bir bavulun içinden kazan satıyor. Bazılarının üstünde Black ailesinin arması var.
+Mundungus: Hepsi temiz, hepsi temiz. Ucuz ama.
+* {galleons() >= 15} ["Sürpriz torba" al (15 Galleon) #check:perception:12]
+    ~ gain("galleons", -15)
+    ~ temp r = check("perception", 12)
+    { r >= 1:
+        Boş olmayan tek torbayı seçiyorsun.
+        ~ item("bezoar", 1)
+        ~ item("wiggenweld", 1)
+    - else:
+        Torba Pis Bombayla dolu. Biri patlıyor.
+        ~ gain("hp", -3)
+    }
+* [Sirius'a söylemekle tehdit et #check:intimidation:13]
+    ~ temp r2 = check("intimidation", 13)
+    { r2 >= 1:
+        Yüzü bembeyaz oluyor ve onu gördüğünü unutman için sana bir avuç Galleon veriyor.
+        ~ gain("galleons", 20)
+    - else:
+        Cümlenin ortasında Cisimsiz Yolculuk ile kayboluyor.
+    }
+* [Yürümeye devam et]
+- -> END
+
+=== firenze_glade ===
+# bg:rest
+Açık sarı bir at adam bir açıklıkta tek başına duruyor; insanlara ders verdiği için kendi sürüsü onu tekmelemiş.
+Firenze: Mars bu gece parlak. Bu savaş demek, hem de yakında.
+* [Gökyüzünü onunla oku #check:divination:13]
+    ~ temp r = check("divination", 13)
+    { r >= 1:
+        Sen de görüyorsun: yıldızların arasından kırmızı bir iplik geçiyor. Firenze bir sınavı geçmişsin gibi başını sallıyor.
+        ~ stat("wis", 1)
+        -> offer
+    - else:
+        Yıldız görüyorsun. Sadece yıldız. Firenze bunu söylemeyecek kadar kibar.
+    }
+* [Yaralarını sar #check:herbology:12]
+    ~ temp r2 = check("herbology", 12)
+    { r2 >= 1:
+        Lapa morlukları çekiyor. Firenze başını eğiyor.
+        -> offer
+    - else:
+        Daha kötü yapıyorsun. Topallayarak ağaçların arasına gidiyor.
+    }
+* [Onu rahat bırak]
+- -> END
+= offer
+{ party_full():
+    Firenze: Yolun kalabalık. O halde bunu al. Gökten düştü.
+    ~ boon("random")
+- else:
+    Firenze: Sürü beni dışladı. Bir süre senin yolunda yürüyeceğim.
+    ~ recruit("firenze")
+}
+-> END
+
+=== lockhart_mungos ===
+# bg:event
+St Mungo'nun uzun süreli bakım koğuşunda, kusursuz saçlı yakışıklı bir büyücü kimse istemeden kendi fotoğraflarını imzalıyor.
+Lockhart: Gilderoy Lockhart! Bir imza istersin. Bir de ders, tahminimce. Kemikler, yaralar, o tür şeyler. Çocuk oyuncağı!
+* [Kemik onarma tılsımını sana öğretmesine izin ver #check:charms:12]
+    ~ temp r = check("charms", 12)
+    { r >= 1:
+        Çoğunlukla işe yarıyor. Çoğunlukla. Yine de öğreniyorsun.
+        ~ learn_spell("brackium_emendo")
+    - else:
+        Önce senin kolunda deniyor. Kemikler kayboluyor. Bir Şifacı onları bir gecede yeniden çıkarıyor.
+        ~ gain("hp", -5)
+    }
+* [Ona Obliviate'i sor #check:lore:14]
+    ~ temp r2 = check("lore", 14)
+    { r2 >= 1:
+        Onun için neyin ters gittiğini tam olarak çözüyorsun. Aynı hatayı yapmayacaksın.
+        ~ learn_spell("obliviate")
+    - else:
+        Sana üç kez anlatıyor. Her seferinde unutuyor. Kısa bir süreliğine sen de.
+        ~ stat("int", -1)
+    }
+* [Bir imza al ve git]
 - -> END

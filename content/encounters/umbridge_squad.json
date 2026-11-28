@@ -1,0 +1,164 @@
+{
+ "id": "umbridge_squad",
+ "tier": "boss",
+ "minRow": 0,
+ "acts": [
+  1
+ ],
+ "width": 8,
+ "height": 6,
+ "blocked": [
+  [
+   3,
+   1
+  ],
+  [
+   4,
+   4
+  ],
+  [
+   5,
+   2
+  ]
+ ],
+ "playerStart": [
+  1,
+  2
+ ],
+ "weakness": "silencio",
+ "prophet": {
+  "headline": {
+   "en": "High Inquisitor issues Educational Decree No. 31",
+   "tr": "Yüksek Engizisyoncu 31 numaralı Eğitim Kararnamesi'ni yayımladı"
+  },
+  "body": {
+   "en": "Dolores Umbridge says she will personally see to \"troublemakers on the roads\". Her staff admit that she cannot do a thing once someone stops her clearing her throat.",
+   "tr": "Dolores Umbridge \"yollardaki baş belalarıyla\" bizzat ilgileneceğini söylüyor. Çalışanları, biri onun boğazını temizlemesini engellediği anda hiçbir şey yapamadığını itiraf ediyor."
+  }
+ },
+ "enemies": [
+  {
+   "id": "umbridge",
+   "name": {
+    "en": "Dolores Umbridge",
+    "tr": "Dolores Umbridge"
+   },
+   "x": 7,
+   "y": 2,
+   "maxHp": 26,
+   "ac": 12,
+   "move": 3,
+   "attackBonus": 4,
+   "damage": "1d6+2",
+   "range": 4,
+   "look": {
+    "body": "female",
+    "skin": "light",
+    "head": "human_female_elderly",
+    "hair": {
+     "style": "bob",
+     "color": "light_brown"
+    },
+    "outfit": {
+     "kind": "shirt",
+     "color": "pink"
+    },
+    "legs": "pink",
+    "feet": "black"
+   },
+   "spells": [
+    "crucio",
+    "incarcerous",
+    "stupefy"
+   ],
+   "spellAttack": 6,
+   "saveDc": 14,
+   "saves": {
+    "dex": 0,
+    "con": 1,
+    "wis": 3
+   },
+   "willpower": 1
+  },
+  {
+   "id": "draco",
+   "name": {
+    "en": "Draco Malfoy",
+    "tr": "Draco Malfoy"
+   },
+   "x": 6,
+   "y": 0,
+   "maxHp": 14,
+   "ac": 13,
+   "move": 4,
+   "attackBonus": 4,
+   "damage": "1d6+1",
+   "range": 4,
+   "look": {
+    "body": "male",
+    "skin": "light",
+    "head": "human_male",
+    "hair": {
+     "style": "parted",
+     "color": "platinum"
+    },
+    "outfit": {
+     "kind": "frock",
+     "color": "forest"
+    },
+    "scarf": "forest",
+    "legs": "black",
+    "feet": "black"
+   },
+   "spells": [
+    "serpensortia",
+    "tarantallegra"
+   ],
+   "spellAttack": 5,
+   "saveDc": 13,
+   "saves": {
+    "dex": 2,
+    "wis": 0
+   }
+  },
+  {
+   "id": "goyle",
+   "name": {
+    "en": "Gregory Goyle",
+    "tr": "Gregory Goyle"
+   },
+   "x": 6,
+   "y": 4,
+   "maxHp": 18,
+   "ac": 11,
+   "move": 3,
+   "attackBonus": 4,
+   "damage": "1d8+2",
+   "range": 1,
+   "look": {
+    "body": "male",
+    "skin": "light",
+    "head": "human_male",
+    "hair": {
+     "style": "buzzcut",
+     "color": "black"
+    },
+    "outfit": {
+     "kind": "frock",
+     "color": "forest"
+    },
+    "scarf": "forest",
+    "legs": "black",
+    "feet": "black"
+   },
+   "spells": [
+    "stupefy"
+   ],
+   "spellAttack": 3,
+   "saves": {
+    "str": 3,
+    "con": 2
+   }
+  }
+ ]
+}

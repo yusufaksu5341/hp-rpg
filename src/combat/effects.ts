@@ -4,7 +4,7 @@ import type { BattleState, Bonus, Hit, StatusId, Unit } from './types';
 
 /** Conditions Finite Incantatem and Constant Vigilance remove. A lost wand has to be fetched. */
 export const HARMFUL: StatusId[] = [
-  'stunned', 'petrified', 'silenced', 'slowed', 'bound', 'frightened', 'blinded', 'sundered', 'dancing', 'burning', 'bleeding',
+  'stunned', 'petrified', 'silenced', 'slowed', 'bound', 'frightened', 'blinded', 'sundered', 'dancing', 'burning', 'bleeding', 'confused',
 ];
 /** Conditions a steadfast unit shrugs off. */
 const LOCKS: StatusId[] = ['stunned', 'petrified'];
@@ -91,7 +91,7 @@ function wandLanding(s: BattleState, caster: Unit, t: Unit, distance: number): [
   return null;
 }
 
-function chance(rng: Rng, p: number | undefined): boolean {
+export function chance(rng: Rng, p: number | undefined): boolean {
   return p === undefined || p >= 1 || rng.int(1, 100) <= Math.round(p * 100);
 }
 
@@ -164,6 +164,13 @@ export function applyEffect(ctx: EffectContext, e: Effect): BattleState {
       return mapUnit(s, t.id, (u) => ({
         ...u,
         statuses: Object.fromEntries(Object.entries(u.statuses).filter(([k]) => !list.includes(k as StatusId))),
+      }));
+    }
+    case 'cooldown': {
+      // Obliviate: every spell it knows goes on cooldown.
+      return mapUnit(s, t.id, (u) => ({
+        ...u,
+        cooldowns: Object.fromEntries((u.spells ?? []).map((id) => [id, Math.max(u.cooldowns[id] ?? 0, e.turns + 1)])),
       }));
     }
     case 'summon':

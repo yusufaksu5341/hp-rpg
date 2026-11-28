@@ -1,0 +1,161 @@
+{
+ "id": "inferi_cave",
+ "tier": "boss",
+ "minRow": 0,
+ "acts": [
+  2
+ ],
+ "width": 8,
+ "height": 6,
+ "blocked": [
+  [
+   4,
+   0
+  ],
+  [
+   4,
+   1
+  ],
+  [
+   4,
+   4
+  ],
+  [
+   4,
+   5
+  ]
+ ],
+ "playerStart": [
+  1,
+  2
+ ],
+ "weakness": "incendio",
+ "prophet": {
+  "headline": {
+   "en": "Muggle fishermen report \"bodies in the water\" off the coast",
+   "tr": "Muggle balıkçılar kıyıda \"sudaki cesetler\" bildirdi"
+  },
+  "body": {
+   "en": "The Ministry blames a seaweed bloom. An old Auror who will not give her name says the dead things in that cave have only ever feared one thing, and that is fire.",
+   "tr": "Bakanlık bir yosun patlamasını suçluyor. Adını vermek istemeyen yaşlı bir Seherbaz, o mağaradaki ölülerin yalnızca tek bir şeyden korktuğunu söylüyor: ateşten."
+  }
+ },
+ "enemies": [
+  {
+   "id": "inferius_king",
+   "name": {
+    "en": "Drowned Inferius",
+    "tr": "Boğulmuş Inferius"
+   },
+   "x": 7,
+   "y": 2,
+   "maxHp": 36,
+   "ac": 10,
+   "move": 2,
+   "attackBonus": 6,
+   "damage": "2d6+1",
+   "range": 1,
+   "size": 1.4,
+   "look": {
+    "body": "zombie",
+    "skin": "zombie",
+    "head": "zombie",
+    "legs": "gray"
+   },
+   "saves": {
+    "con": 3
+   },
+   "weakTo": {
+    "confringo": 2,
+    "lumos_maxima": 2
+   }
+  },
+  {
+   "id": "cave_inferius_0",
+   "name": {
+    "en": "Inferius",
+    "tr": "Inferius"
+   },
+   "x": 6,
+   "y": 0,
+   "maxHp": 10,
+   "ac": 9,
+   "move": 2,
+   "attackBonus": 3,
+   "damage": "1d6+1",
+   "range": 1,
+   "look": {
+    "body": "zombie",
+    "skin": "zombie",
+    "head": "zombie",
+    "legs": "gray"
+   },
+   "saves": {
+    "con": 2
+   },
+   "weakTo": {
+    "incendio": 2,
+    "confringo": 2,
+    "lumos_maxima": 2
+   }
+  },
+  {
+   "id": "cave_inferius_1",
+   "name": {
+    "en": "Inferius",
+    "tr": "Inferius"
+   },
+   "x": 6,
+   "y": 4,
+   "maxHp": 10,
+   "ac": 9,
+   "move": 2,
+   "attackBonus": 3,
+   "damage": "1d6+1",
+   "range": 1,
+   "look": {
+    "body": "zombie",
+    "skin": "zombie",
+    "head": "zombie",
+    "legs": "gray"
+   },
+   "saves": {
+    "con": 2
+   },
+   "weakTo": {
+    "incendio": 2,
+    "confringo": 2,
+    "lumos_maxima": 2
+   }
+  },
+  {
+   "id": "cave_inferius_2",
+   "name": {
+    "en": "Inferius",
+    "tr": "Inferius"
+   },
+   "x": 5,
+   "y": 2,
+   "maxHp": 10,
+   "ac": 9,
+   "move": 2,
+   "attackBonus": 3,
+   "damage": "1d6+1",
+   "range": 1,
+   "look": {
+    "body": "zombie",
+    "skin": "zombie",
+    "head": "zombie",
+    "legs": "gray"
+   },
+   "saves": {
+    "con": 2
+   },
+   "weakTo": {
+    "incendio": 2,
+    "confringo": 2,
+    "lumos_maxima": 2
+   }
+  }
+ ]
+}

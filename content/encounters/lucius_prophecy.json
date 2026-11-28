@@ -1,0 +1,183 @@
+{
+ "id": "lucius_prophecy",
+ "tier": "boss",
+ "minRow": 0,
+ "acts": [
+  1
+ ],
+ "width": 8,
+ "height": 6,
+ "blocked": [
+  [
+   3,
+   0
+  ],
+  [
+   3,
+   2
+  ],
+  [
+   3,
+   4
+  ],
+  [
+   5,
+   1
+  ],
+  [
+   5,
+   3
+  ],
+  [
+   5,
+   5
+  ]
+ ],
+ "playerStart": [
+  1,
+  2
+ ],
+ "weakness": "stupefy",
+ "prophet": {
+  "headline": {
+   "en": "Malfoy donates to St Mungo's, again",
+   "tr": "Malfoy yine St Mungo'ya bağış yaptı"
+  },
+  "body": {
+   "en": "Lucius Malfoy was photographed leaving the Department of Mysteries \"on charity business\". An old school rival says he is so sure of himself that he never bothers to guard against a plain Stunner.",
+   "tr": "Lucius Malfoy, Gizem Dairesi'nden \"hayır işleri için\" çıkarken fotoğraflandı. Eski bir okul rakibi, kendinden o kadar emin olduğunu ki basit bir Sersemletici'ye karşı korunmaya bile tenezzül etmediğini söylüyor."
+  }
+ },
+ "enemies": [
+  {
+   "id": "lucius",
+   "name": {
+    "en": "Lucius Malfoy",
+    "tr": "Lucius Malfoy"
+   },
+   "x": 7,
+   "y": 2,
+   "maxHp": 30,
+   "ac": 14,
+   "move": 3,
+   "attackBonus": 6,
+   "damage": "1d8+2",
+   "range": 4,
+   "look": {
+    "body": "male",
+    "skin": "light",
+    "head": "human_male",
+    "hair": {
+     "style": "long_straight",
+     "color": "platinum"
+    },
+    "outfit": {
+     "kind": "frock",
+     "color": "black"
+    },
+    "cape": "black",
+    "legs": "black",
+    "feet": "black"
+   },
+   "spells": [
+    "imperio",
+    "reducto",
+    "expelliarmus"
+   ],
+   "spellAttack": 7,
+   "saveDc": 14,
+   "saves": {
+    "dex": 2,
+    "con": 1,
+    "wis": 2
+   },
+   "willpower": 1
+  },
+  {
+   "id": "boss_de_a",
+   "name": {
+    "en": "Death Eater",
+    "tr": "Ölüm Yiyen"
+   },
+   "x": 6,
+   "y": 0,
+   "maxHp": 12,
+   "ac": 12,
+   "move": 3,
+   "attackBonus": 3,
+   "damage": "1d6+1",
+   "range": 3,
+   "look": {
+    "body": "male",
+    "skin": "light",
+    "head": "human_male_gaunt",
+    "outfit": {
+     "kind": "frock",
+     "color": "black"
+    },
+    "cape": "black",
+    "hat": {
+     "kind": "hood",
+     "color": "black"
+    },
+    "mask": "steel",
+    "legs": "black",
+    "feet": "black"
+   },
+   "spells": [
+    "stupefy",
+    "expelliarmus"
+   ],
+   "spellAttack": 4,
+   "saveDc": 12,
+   "saves": {
+    "dex": 1,
+    "con": 1,
+    "wis": 0
+   }
+  },
+  {
+   "id": "boss_de_b",
+   "name": {
+    "en": "Death Eater",
+    "tr": "Ölüm Yiyen"
+   },
+   "x": 6,
+   "y": 4,
+   "maxHp": 12,
+   "ac": 12,
+   "move": 3,
+   "attackBonus": 3,
+   "damage": "1d6+1",
+   "range": 3,
+   "look": {
+    "body": "male",
+    "skin": "light",
+    "head": "human_male_gaunt",
+    "outfit": {
+     "kind": "frock",
+     "color": "black"
+    },
+    "cape": "black",
+    "hat": {
+     "kind": "hood",
+     "color": "black"
+    },
+    "mask": "steel",
+    "legs": "black",
+    "feet": "black"
+   },
+   "spells": [
+    "stupefy",
+    "expelliarmus"
+   ],
+   "spellAttack": 4,
+   "saveDc": 12,
+   "saves": {
+    "dex": 1,
+    "con": 1,
+    "wis": 0
+   }
+  }
+ ]
+}

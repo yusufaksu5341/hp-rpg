@@ -25,7 +25,10 @@
   "body": {
    "en": "Witnesses describe a thin man and, oddly, a very large black dog. The Ministry repeats its warning: do not approach.",
    "tr": "Tanıklar zayıf bir adamı ve, tuhaf bir şekilde, çok iri siyah bir köpeği tarif ediyor. Bakanlık uyarısını yineliyor: yaklaşmayın."
-  }
+  },
+  "acts": [
+   1
+  ]
  },
  {
   "id": "elf_knockturn",
@@ -53,7 +56,10 @@
   "body": {
    "en": "Hogwarts' gamekeeper, Rubeus Hagrid, says he knows 'nothing about it'. He said so several times.",
    "tr": "Hogwarts'ın av bekçisi Rubeus Hagrid bu konuda 'hiçbir şey bilmediğini' söylüyor. Bunu birkaç kez söyledi."
-  }
+  },
+  "acts": [
+   1
+  ]
  },
  {
   "id": "order_denied",
@@ -94,7 +100,10 @@
   "body": {
    "en": "Ten prisoners, among them Bellatrix Lestrange, are at large. The Minister blames Sirius Black.",
    "tr": "Aralarında Bellatrix Lestrange'ın da bulunduğu on mahkûm kaçak. Bakan suçu Sirius Black'e atıyor."
-  }
+  },
+  "acts": [
+   1
+  ]
  },
  {
   "id": "not_returned",
@@ -107,7 +116,10 @@
   "body": {
    "en": "A spokeswizard calls the rumours 'the ravings of an old man and a troubled boy'.",
    "tr": "Bir sözcü söylentileri 'yaşlı bir adamın ve sorunlu bir çocuğun saçmalıkları' olarak niteliyor."
-  }
+  },
+  "acts": [
+   1
+  ]
  },
  {
   "id": "families_vanish",
@@ -120,7 +132,10 @@
   "body": {
    "en": "The Ministry insists the situation is under control. Readers are advised to stay indoors after dark.",
    "tr": "Bakanlık durumun kontrol altında olduğunda ısrar ediyor. Okurlara karanlık çöktükten sonra evde kalmaları tavsiye ediliyor."
-  }
+  },
+  "acts": [
+   2
+  ]
  },
  {
   "id": "inquisitor",
@@ -133,6 +148,13 @@
   "body": {
    "en": "Parents are assured that Educational Decree Number Twenty-Eight is 'entirely for the good of the students'.",
    "tr": "Velilere Yirmi Sekiz Numaralı Eğitim Kararnamesi'nin 'tamamen öğrencilerin iyiliği için' olduğu garanti ediliyor."
+  },
+  "acts": [
+   1
+  ],
+  "effect": {
+   "type": "hint",
+   "event": "inquisitorial_squad"
   }
  },
  {
@@ -146,6 +168,10 @@
   "body": {
    "en": "Stan Shunpike denies boasting about Death Eater plans in a pub. His friends say he 'just likes to talk'.",
    "tr": "Stan Shunpike bir barda Ölüm Yiyen planlarıyla övündüğünü reddediyor. Arkadaşları 'sadece konuşmayı sevdiğini' söylüyor."
+  },
+  "effect": {
+   "type": "hint",
+   "event": "knight_bus"
   }
  },
  {
@@ -159,11 +185,15 @@
   "body": {
    "en": "Customers now face Probity Probes at every door. The goblins refuse to say what they are afraid of.",
    "tr": "Müşteriler artık her kapıda Dürüstlük Sondalarıyla karşılaşıyor. Goblinler neden korktuklarını söylemiyor."
+  },
+  "effect": {
+   "type": "prices",
+   "percent": 15
   }
  },
  {
   "id": "wheezes",
-  "minRow": 2,
+  "minRow": 1,
   "maxRow": 9,
   "headline": {
    "en": "Joke shop opens in Diagon Alley despite the dark times",
@@ -172,11 +202,18 @@
   "body": {
    "en": "The owners, two former Hogwarts students, say 'people need a laugh now more than ever'.",
    "tr": "Dükkânın sahipleri, iki eski Hogwarts öğrencisi, 'insanların şimdi her zamankinden çok gülmeye ihtiyacı olduğunu' söylüyor."
+  },
+  "acts": [
+   2
+  ],
+  "effect": {
+   "type": "hint",
+   "event": "wheezes_shop"
   }
  },
  {
   "id": "dementors_loose",
-  "minRow": 4,
+  "minRow": 1,
   "maxRow": 10,
   "headline": {
    "en": "Dementors seen far from Azkaban",
@@ -185,11 +222,15 @@
   "body": {
    "en": "The Ministry says the guards are 'on patrol'. Nobody will say whose orders they are following.",
    "tr": "Bakanlık muhafızların 'devriyede' olduğunu söylüyor. Kimin emrini dinledikleriniyse kimse söylemiyor."
+  },
+  "effect": {
+   "type": "hint",
+   "event": "dementor_moor"
   }
  },
  {
   "id": "bridge",
-  "minRow": 4,
+  "minRow": 1,
   "maxRow": 10,
   "headline": {
    "en": "Bridge collapse blamed on 'freak weather'",
@@ -198,6 +239,13 @@
   "body": {
    "en": "Muggle newspapers are baffled. Ministry Obliviators have been working through the night.",
    "tr": "Muggle gazeteleri şaşkın. Bakanlık Hafıza Değiştiricileri bütün gece çalıştı."
+  },
+  "acts": [
+   2
+  ],
+  "effect": {
+   "type": "hint",
+   "event": "brockdale_bridge"
   }
  },
  {
@@ -211,11 +259,14 @@
   "body": {
    "en": "Even so, the Ministry has posted leaflets advising witches and wizards what to do if a dead neighbour comes calling.",
    "tr": "Yine de Bakanlık, ölü bir komşu kapıyı çalarsa ne yapılacağını anlatan broşürler dağıttı."
-  }
+  },
+  "acts": [
+   2
+  ]
  },
  {
   "id": "lestrange_sighted",
-  "minRow": 7,
+  "minRow": 4,
   "maxRow": 10,
   "headline": {
    "en": "Lestrange sighted near the north road",
@@ -224,11 +275,14 @@
   "body": {
    "en": "Aurors urge travellers to turn back. Those who have met her are not available for comment.",
    "tr": "Seherbazlar yolculara geri dönmelerini öğütlüyor. Onunla karşılaşanlar yorum yapamayacak durumda."
-  }
+  },
+  "acts": [
+   1
+  ]
  },
  {
   "id": "greyback_bites",
-  "minRow": 6,
+  "minRow": 1,
   "maxRow": 10,
   "headline": {
    "en": "Werewolf attacks rise in the north",
@@ -237,11 +291,14 @@
   "body": {
    "en": "Fenrir Greyback's name is whispered in every village. The Ministry has issued 'guidance'.",
    "tr": "Her köyde Fenrir Greyback'in adı fısıldanıyor. Bakanlık 'rehber' yayımladı."
-  }
+  },
+  "acts": [
+   2
+  ]
  },
  {
   "id": "dark_mark",
-  "minRow": 10,
+  "minRow": 8,
   "maxRow": 11,
   "headline": {
    "en": "Dark Mark over the northern hills",
@@ -254,7 +311,7 @@
  },
  {
   "id": "fudge_calm",
-  "minRow": 10,
+  "minRow": 8,
   "maxRow": 11,
   "headline": {
    "en": "Fudge: 'No cause for panic'",
@@ -263,6 +320,106 @@
   "body": {
    "en": "The Minister spoke from behind six Aurors. He did not take questions.",
    "tr": "Bakan altı Seherbazın arkasından konuştu. Soru almadı."
+  },
+  "acts": [
+   1
+  ]
+ },
+ {
+  "id": "slughorn_returns",
+  "minRow": 1,
+  "maxRow": 10,
+  "acts": [
+   2
+  ],
+  "effect": {
+   "type": "hint",
+   "event": "slughorn_party"
+  },
+  "headline": {
+   "en": "Retired Potions master seen packing his trunk",
+   "tr": "Emekli İksir ustası bavulunu toplarken görüldü"
+  },
+  "body": {
+   "en": "Horace Slughorn, famous for his parties and his memory for names, has been spotted near Hogsmeade. He is said to be \"collecting\" again.",
+   "tr": "Partileri ve isim hafızasıyla ünlü Horace Slughorn, Hogsmeade yakınlarında görüldü. Yine \"koleksiyon yaptığı\" söyleniyor."
+  }
+ },
+ {
+  "id": "apothecary_sale",
+  "minRow": 1,
+  "maxRow": 10,
+  "effect": {
+   "type": "prices",
+   "percent": -10
+  },
+  "headline": {
+   "en": "Apothecaries slash prices as customers stay home",
+   "tr": "Müşteriler evden çıkmayınca eczacılar fiyatları düşürdü"
+  },
+  "body": {
+   "en": "With few people willing to travel, shops along the road are cutting prices to bring them back.",
+   "tr": "Yola çıkmak isteyen az olunca yol üstündeki dükkânlar müşteriyi geri getirmek için indirim yapıyor."
+  }
+ },
+ {
+  "id": "quibbler_interview",
+  "minRow": 1,
+  "maxRow": 8,
+  "acts": [
+   1
+  ],
+  "effect": {
+   "type": "hint",
+   "event": "quibbler_lovegood"
+  },
+  "headline": {
+   "en": "\"Rubbish,\" says Ministry of Quibbler interview",
+   "tr": "Bakanlık, Dönek röportajına \"saçmalık\" dedi"
+  },
+  "body": {
+   "en": "Copies of The Quibbler are selling out on every road north. Its editor's daughter is handing them out herself.",
+   "tr": "Dönek Dergisi kuzeye giden her yolda tükeniyor. Editörün kızı onları bizzat dağıtıyor."
+  }
+ },
+ {
+  "id": "order_pamphlet",
+  "minRow": 1,
+  "maxRow": 10,
+  "acts": [
+   2
+  ],
+  "effect": {
+   "type": "galleons",
+   "amount": 15
+  },
+  "headline": {
+   "en": "Ministry posts protection pamphlets to every home",
+   "tr": "Bakanlık her eve korunma broşürü gönderdi"
+  },
+  "body": {
+   "en": "\"Do not leave the house alone.\" Tucked inside your copy, someone has left a few Galleons and the word GOOD LUCK.",
+   "tr": "\"Evden yalnız çıkmayın.\" Senin nüshanın içine biri birkaç Galleon ve İYİ ŞANSLAR yazan bir not bırakmış."
+  }
+ },
+ {
+  "id": "centaurs_angry",
+  "minRow": 1,
+  "maxRow": 10,
+  "acts": [
+   1
+  ],
+  "effect": {
+   "type": "hint",
+   "event": "firenze_glade"
+  },
+  "headline": {
+   "en": "Centaur herd drives out one of its own",
+   "tr": "At adam sürüsü kendi üyelerinden birini kovdu"
+  },
+  "body": {
+   "en": "A centaur named Firenze was seen alone at the forest edge after taking a teaching post at Hogwarts.",
+   "tr": "Hogwarts'ta öğretmenlik kabul eden Firenze adlı bir at adam ormanın kıyısında yalnız görüldü."
   }
  }
 ]

@@ -1,7 +1,7 @@
 import { enemyTurn } from '../../src/combat/ai';
 import { ENCOUNTERS, buildBattle } from '../../src/combat/encounters';
 import { alive, currentUnit, type BattleState } from '../../src/combat/battle';
-import { RACE_ORDER } from '../../src/content/races';
+import { RACES, RACE_ORDER } from '../../src/content/races';
 import { storyFor } from '../../src/content/stories';
 import { Rng } from '../../src/core/rng';
 import { DEFAULT_LOOK, type GameState, type RaceId } from '../../src/core/state';
@@ -9,7 +9,8 @@ import { StoryRunner } from '../../src/narrative/StoryRunner';
 import { claimReward, enterNode, finishBattle, leaveStep, restChoice, shopBuy, shopPrice, startOrigin } from '../../src/run/flow';
 import { nextNodes } from '../../src/run/map';
 import { applyBattleHp } from '../../src/run/party';
-import { startRun } from '../../src/run/run';
+import { claimLevelUp } from '../../src/run/progress';
+import { startRun, useItemOnMap } from '../../src/run/run';
 
 export interface RunReport {
   race: RaceId;
@@ -21,6 +22,8 @@ export interface RunReport {
   stuck: boolean;
   spells: number;
   party: number;
+  level?: number;
+  act?: number;
   error?: string;
 }
 
@@ -45,7 +48,7 @@ export function simulateRun(race: RaceId, seed: number, locale: 'en' | 'tr' = 'e
   let state = startOrigin(startRun({ name: 'Sim', race, look: DEFAULT_LOOK, seed, now: 0 }));
   const report: RunReport = { race, seed, status: 'active', floor: 0, battles: 0, longestBattle: 0, stuck: false, spells: 0, party: 0 };
   try {
-    for (let step = 0; step < 200 && state.status === 'active'; step++) {
+    for (let step = 0; step < 500 && state.status === 'active'; step++) {
       const p = state.pending;
       if (!p) {
         const options = nextNodes(state.map, state.position);
@@ -63,16 +66,23 @@ export function simulateRun(race: RaceId, seed: number, locale: 'en' | 'tr' = 'e
           report.stuck = true;
           throw new Error(`Battle ${p.encounterId} did not finish in ${turns} turns`);
         }
-        state = finishBattle(state, done.result, hpMap(done));
+        state = finishBattle(state, done.result, hpMap(done), done.items);
+        // Drink a potion on the road when badly hurt.
+        if (state.status === 'active' && state.hp < state.maxHp * 0.4 && (state.items.wiggenweld ?? 0) > 0) state = useItemOnMap(state, 'wiggenweld');
       } else if (p.type === 'reward') {
         state = claimReward(state, p.spells[0] ?? null);
       } else if (p.type === 'rest') {
         state = state.hp < state.maxHp * 0.6 || p.spells.length === 0 ? restChoice(state, 'heal') : restChoice(state, { spell: p.spells[0]! });
       } else if (p.type === 'shop') {
-        if (state.hp < state.maxHp * 0.6 && state.galleons >= shopPrice(state, 'potion')) state = shopBuy(state, 'potion');
+        const potion = (p.items ?? []).find((i) => i === 'wiggenweld' || i === 'dittany');
+        if (potion && state.galleons >= shopPrice(state, { item: potion })) state = shopBuy(state, { item: potion });
         const spell = p.spells.find((s) => !p.sold.includes(s) && state.galleons >= shopPrice(state, { spell: s }));
         if (spell) state = shopBuy(state, { spell });
         state = leaveStep(state);
+      } else if (p.type === 'levelup') {
+        // Raise the ability the race casts or strikes with, every other level Constitution.
+        const main = RACES[state.player.race].attack.ability;
+        state = claimLevelUp(state, p.level % 2 === 0 ? main : 'con');
       } else if (p.type === 'treasure') {
         state = leaveStep(state);
       } else if (p.type === 'event') {
@@ -102,7 +112,9 @@ export function simulateRun(race: RaceId, seed: number, locale: 'en' | 'tr' = 'e
     report.error = String(e);
   }
   report.status = state.status;
-  report.floor = (state.position?.row ?? -1) + 1;
+  report.floor = ((state.act ?? 1) - 1) * state.map.rows + (state.position?.row ?? -1) + 1;
+  report.level = state.player.level;
+  report.act = state.act ?? 1;
   report.spells = state.spells.length;
   report.party = state.party.length;
   return report;

@@ -21,6 +21,9 @@ EXTERNAL recruit(id)
 EXTERNAL party_full()
 EXTERNAL has_companion(id)
 EXTERNAL has_flag(id)
+EXTERNAL stat(id, delta)
+EXTERNAL item(id, count)
+EXTERNAL act()
 
 VAR race = ""
 VAR player_name = ""
@@ -472,7 +475,8 @@ Hagrid: Grawpy? Grawp! Oh, hello. Yeh haven't seen a... very big lad, have yeh? 
 * [Help him look #check:creatures:14]
     ~ temp r = check("creatures", 14)
     { r >= 1:
-        You find Grawp pulling up a pine tree to look underneath it. He lets Hagrid lead him back.
+        You find Grawp pulling up a pine tree to look underneath it. He lets Hagrid lead him back. Carrying half a tree for him leaves you stronger.
+        ~ stat("str", 1)
         { party_full():
             Hagrid gives you a bag of rock cakes. You lose a tooth, but the cakes keep you going.
             ~ gain("max_hp", 3)
@@ -549,8 +553,9 @@ Moody: Alastor Moody. Dumbledore says you can be trusted. I say prove it. What d
     Moody: Somebody has to keep you alive. Walk in front. No, behind. No... I'll walk where I can see you.
     ~ recruit("moody")
 * {not has_spell("vigilance")} [Ask him to train you]
-    He hexes you eleven times in an hour until you stop flinching.
+    He hexes you eleven times in an hour until you stop flinching. You are tougher for it.
     ~ gain("hp", -3)
+    ~ stat("con", 1)
     ~ learn_spell("vigilance")
 - -> END
 
@@ -768,6 +773,7 @@ Neville: We're keeping it up even though Harry's not here. Want to join in?
     { r >= 1:
         You disarm Neville three times in a row. He laughs, and teaches you something back.
         ~ learn_spell("random")
+        ~ stat("dex", 1)
     - else:
         Luna Lovegood disarms you, kindly. She gives you a pair of strange spectacles to make up for it.
         ~ boon("random")
@@ -935,4 +941,267 @@ Kingsley: ...which is why the Department is confident. Excuse me. (Quietly) You.
 * {not has_spell("protego_maxima")} [Ask him how he shields a whole room]
     He shows you, slowly, twice. The air in the corridor hums.
     ~ learn_spell("protego_maxima")
+- -> END
+
+// ───────────────────────────────────────────── Act two and more characters ──
+
+=== slughorn_party ===
+# bg:event
+A walrus-moustached wizard in a velvet waistcoat is holding a little supper in a rented room above the Three Broomsticks. He beams at you.
+Slughorn: Horace Slughorn! Come in, come in. I collect people who'll go far. Will you go far, I wonder?
+* [Brew something for him on the spot #check:potions:14]
+    ~ temp r = check("potions", 14)
+    { r >= 1:
+        Your Draught of Living Death is the right shade of lilac. He presses a tiny golden bottle into your hand.
+        Slughorn: Felix Felicis. Use it wisely. Or at least memorably.
+        ~ item("felix", 1)
+        ~ stat("int", 1)
+    - else:
+        It goes a muddy grey. He is kind about it, which is worse.
+    }
+* [Charm the room #check:persuasion:13]
+    ~ temp r2 = check("persuasion", 13)
+    { r2 >= 1:
+        By pudding you have three new friends at the Ministry and a standing invitation.
+        ~ stat("cha", 1)
+        ~ gain("galleons", 15)
+    - else:
+        You tell a story that goes on too long. Slughorn starts talking to someone more famous.
+    }
+* [Eat and leave]
+    ~ gain("hp", 6)
+- -> END
+
+=== borgin_spy ===
+# bg:event
+In Knockturn Alley a pale, pointed boy slips into Borgin and Burkes and pulls the blinds. Through a gap you see him point at a tall black cabinet.
+* [Creep closer and listen #check:stealth:14]
+    ~ temp r = check("stealth", 14)
+    { r >= 1:
+        "...fix it... tell no one... my father..." Draco Malfoy is planning something at Hogwarts. You slip away with the secret.
+        ~ set_flag("knows_cabinet", true)
+        ~ stat("dex", 1)
+    - else:
+        A floorboard creaks. The door bursts open. # battle:borgin_cabinet:borgin_spy.after_fight
+        -> DONE
+    }
+* [Burst in and stop whatever it is]
+    You throw the door open. # battle:borgin_cabinet:borgin_spy.after_fight
+    -> DONE
+* [Leave it]
+- -> END
+= after_fight
+{ battle_result == "won":
+    Malfoy runs. He leaves a cursed opal necklace behind, which you hand to the Aurors for a reward.
+    ~ gain("galleons", 30)
+- else:
+    You come to in the gutter. The shop is shuttered.
+}
+-> END
+
+=== brockdale_bridge ===
+# bg:map
+The Brockdale Bridge has snapped in two. Muggle cars hang over the river, and the Ministry says it was "the wind".
+* [Hold a car up while the driver climbs out #check:athletics:13]
+    ~ temp r = check("athletics", 13)
+    { r >= 1:
+        Your arms shake, but the car stays where it is until everyone is out.
+        ~ stat("str", 1)
+    - else:
+        The car slides. You let go just in time. Your shoulder doesn't forgive you.
+        ~ gain("hp", -4)
+    }
+* [Help the Obliviators so nobody remembers the giants #check:charms:13]
+    ~ temp r2 = check("charms", 13)
+    { r2 >= 1:
+        An Obliviator thanks you with a spare potion.
+        ~ item("wiggenweld", 1)
+    - else:
+        A Muggle remembers you very clearly. You leave fast.
+    }
+* [Keep going]
+- -> END
+
+=== weasley_burrow ===
+# bg:rest
+A crooked house held up by magic stands in a field of gnomes. A round, red-haired witch is already waving you in.
+Molly: You look half-starved. Sit. Arthur, get the plates. Bill, Fleur, make room.
+Arthur: Do you know anything about how a rubber duck works? No? Pity.
+~ gain("hp", 10)
+* [Eat seconds, then thirds]
+    Molly packs you off with two bottles of something that smells of mint.
+    ~ item("wiggenweld", 2)
+* {not party_full()} [Ask Bill to come with you #check:persuasion:13]
+    ~ temp r = check("persuasion", 13)
+    { r >= 1:
+        Bill: Gringotts can spare me. Curses are curses, wherever they are.
+        ~ recruit("bill")
+    - else:
+        Bill: Not this week. The wedding plans need me. Fleur rolls her eyes.
+    }
+* {not party_full()} [Ask Fleur, who looks bored #check:insight:13]
+    ~ temp r2 = check("insight", 13)
+    { r2 >= 1:
+        Fleur: At last, somebody who does not talk to me about soup. I will come.
+        ~ recruit("fleur")
+    - else:
+        Fleur: I am needed 'ere. Apparently.
+    }
+- -> END
+
+=== wheezes_shop ===
+# bg:event
+Weasleys' Wizard Wheezes is the only bright shopfront left in Diagon Alley. A giant model of one twin raises his hat at you.
+* {galleons() >= 25} [Buy Peruvian Instant Darkness Powder (25 Galleons)]
+    ~ gain("galleons", -25)
+    ~ item("peruvian_powder", 2)
+* {galleons() >= 15} [Buy a Pepperup sampler (15 Galleons)]
+    ~ gain("galleons", -15)
+    ~ item("pepperup", 2)
+* {not party_full() && not has_companion("twins")} [Ask the twins to shut the shop for a week #check:persuasion:14]
+    ~ temp r = check("persuasion", 14)
+    { r >= 1:
+        George: A week. Fred: Two, if there's explosions.
+        ~ recruit("twins")
+    - else:
+        Fred: Sorry. Business is booming, literally.
+    }
+* [Window-shop]
+- -> END
+
+=== aragog_funeral ===
+# bg:rest
+At dusk, Hagrid is digging a grave the size of a cart behind his hut. Professor Slughorn is there too, eyeing the body of an enormous spider.
+Hagrid: Aragog. Me oldest friend. Will yeh say a few words?
+* [Say something kind about Aragog]
+    Hagrid sobs into your shoulder. It is like being hugged by a bear. You feel wiser for it, somehow.
+    ~ stat("wis", 1)
+* [Help Slughorn "honour" the venom #check:sleight_of_hand:13]
+    ~ temp r = check("sleight_of_hand", 13)
+    { r >= 1:
+        A vial of Acromantula venom is worth a fortune. Slughorn splits it with you.
+        ~ gain("galleons", 40)
+    - else:
+        Hagrid sees. He doesn't say anything. That is worse.
+        ~ gain("max_hp", -2)
+    }
+- -> END
+
+=== mcgonagall_lesson ===
+# bg:event
+Professor McGonagall finds you in an empty classroom. She does not look surprised.
+McGonagall: If you are going to fight, you will fight properly. Wand up. Again. Again.
+* [Keep up with her #check:transfiguration:14]
+    ~ temp r = check("transfiguration", 14)
+    { r >= 1:
+        McGonagall: Hm. Adequate. Which, from me, is high praise.
+        ~ stat("int", 1)
+        ~ learn_spell("random")
+    - else:
+        McGonagall: Again tomorrow. And the day after.
+        ~ gain("hp", -2)
+    }
+* [Ask her to look after your wounds instead]
+    ~ gain("hp", 8)
+- -> END
+
+=== aberforth_goats ===
+# bg:rest
+The barman of the Hog's Head has a long grey beard, a goat on the bar and no patience.
+Aberforth: You're one of my brother's. Course you are. Sit down before you fall down.
+* [Take the room upstairs]
+    It smells of goat. You sleep better than you have in weeks.
+    ~ gain("hp", 12)
+* [Ask what he knows about the road ahead #check:insight:13]
+    ~ temp r = check("insight", 13)
+    { r >= 1:
+        Aberforth: Dittany. Take it. You'll need it more than the goats do.
+        ~ item("dittany", 2)
+    - else:
+        Aberforth: I know my brother never tells anyone the whole story. Get out.
+    }
+- -> END
+
+=== mundungus_stall ===
+# bg:map
+A short, smelly wizard is selling cauldrons out of a suitcase. Several of them have the Black family crest on them.
+Mundungus: All above board, all above board. Cheap, mind.
+* {galleons() >= 15} [Buy a "mystery bag" (15 Galleons) #check:perception:12]
+    ~ gain("galleons", -15)
+    ~ temp r = check("perception", 12)
+    { r >= 1:
+        You pick the one bag that isn't empty.
+        ~ item("bezoar", 1)
+        ~ item("wiggenweld", 1)
+    - else:
+        The bag is full of Dungbombs. One goes off.
+        ~ gain("hp", -3)
+    }
+* [Threaten to tell Sirius #check:intimidation:13]
+    ~ temp r2 = check("intimidation", 13)
+    { r2 >= 1:
+        He goes pale and gives you a handful of Galleons to forget you saw him.
+        ~ gain("galleons", 20)
+    - else:
+        He Disapparates mid-sentence.
+    }
+* [Walk on]
+- -> END
+
+=== firenze_glade ===
+# bg:rest
+A palomino centaur stands alone in a glade, bruised where his own herd kicked him for teaching humans.
+Firenze: Mars is bright tonight. That means war, and soon.
+* [Read the sky with him #check:divination:13]
+    ~ temp r = check("divination", 13)
+    { r >= 1:
+        You see it too: a thread of red through the stars. Firenze nods, as if you passed a test.
+        ~ stat("wis", 1)
+        -> offer
+    - else:
+        You see stars. Just stars. Firenze is too polite to say so.
+    }
+* [Tend his wounds #check:herbology:12]
+    ~ temp r2 = check("herbology", 12)
+    { r2 >= 1:
+        The poultice draws the bruising out. Firenze bows his head.
+        -> offer
+    - else:
+        You make it worse. He limps away into the trees.
+    }
+* [Leave him in peace]
+- -> END
+= offer
+{ party_full():
+    Firenze: Your path is crowded. Take this, then. It fell from the sky.
+    ~ boon("random")
+- else:
+    Firenze: The herd has cast me out. I will walk your road a while.
+    ~ recruit("firenze")
+}
+-> END
+
+=== lockhart_mungos ===
+# bg:event
+In the long-term ward at St Mungo's, a handsome wizard with perfect hair is signing photographs of himself for nobody.
+Lockhart: Gilderoy Lockhart! You'll want an autograph. And a lesson, I expect. Bones, wounds, that sort of thing. Easy!
+* [Let him teach you his bone-mending charm #check:charms:12]
+    ~ temp r = check("charms", 12)
+    { r >= 1:
+        It mostly works. Mostly. You learn it anyway.
+        ~ learn_spell("brackium_emendo")
+    - else:
+        He tries it on your arm first. The bones vanish. A Healer grows them back overnight.
+        ~ gain("hp", -5)
+    }
+* [Ask him about Obliviate #check:lore:14]
+    ~ temp r2 = check("lore", 14)
+    { r2 >= 1:
+        You work out exactly what went wrong for him. You won't make the same mistake.
+        ~ learn_spell("obliviate")
+    - else:
+        He tells you, three times. He forgets each time. So, briefly, do you.
+        ~ stat("int", -1)
+    }
+* [Take an autograph and go]
 - -> END

@@ -1,6 +1,9 @@
 export type { House, Look } from './look';
 /** Bump when the shape of GameState changes, and add a migration in save.ts. */
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
+
+/** The run is two acts: spring 1996, then the 1996–97 school year. */
+export const ACTS = 2;
 
 export const RACE_IDS = [
   'human_wizard',
@@ -68,8 +71,10 @@ export type Pending =
   | { type: 'battle'; encounterId: string; tier: 'battle' | 'elite' | 'boss' }
   | { type: 'reward'; tier: 'battle' | 'elite' | 'boss'; gold: number; spells: string[]; boon: string | null; fallen: string[] }
   | { type: 'rest'; spells: string[] }
-  | { type: 'shop'; spells: string[]; boon: string | null; sold: string[] }
-  | { type: 'treasure'; boon: string | null };
+  | { type: 'shop'; spells: string[]; boon: string | null; items?: string[]; sold: string[] }
+  | { type: 'treasure'; boon: string | null }
+  /** Enough experience for a new level: pick an ability to raise. */
+  | { type: 'levelup'; level: number };
 
 /** Everything about the current run. A new run starts a new GameState. */
 export interface GameState {
@@ -87,6 +92,14 @@ export interface GameState {
   /** Boon ids (passive bonuses) held this run, including the race's innate one. */
   boons: string[];
   party: Companion[];
+  /** Consumables carried, by item id. */
+  items: Record<string, number>;
+  /** Experience towards the next level. */
+  xp: number;
+  /** Which act of the run (1 or 2); each act has its own road and boss. */
+  act: number;
+  /** Encounter id of the boss waiting at the end of this act. */
+  boss: string;
   flags: Record<string, FlagValue>;
   factions: Record<string, number>;
   map: RunMap;
@@ -140,6 +153,8 @@ export function createNewGame(opts: {
   galleons?: number;
   spells?: string[];
   boons?: string[];
+  items?: Record<string, number>;
+  boss?: string;
 }): GameState {
   const name = opts.name.trim();
   if (!name) throw new Error('Character name must not be empty');
@@ -166,6 +181,10 @@ export function createNewGame(opts: {
     spells: [...(opts.spells ?? [])],
     boons: [...(opts.boons ?? [])],
     party: [],
+    items: { ...(opts.items ?? {}) },
+    xp: 0,
+    act: 1,
+    boss: opts.boss ?? 'bellatrix',
     flags: {},
     factions: { ...(opts.factions ?? {}) },
     map: opts.map,
@@ -187,4 +206,15 @@ export function changeHp(state: GameState, delta: number): GameState {
 export function changeMaxHp(state: GameState, delta: number): GameState {
   const maxHp = Math.max(1, state.maxHp + delta);
   return { ...state, maxHp, hp: Math.min(maxHp, Math.max(1, state.hp + Math.max(0, delta))) };
+}
+
+/** Raise or lower one ability score (3 to 20). Constitution also moves max health. */
+export function changeAbility(state: GameState, id: AbilityId, delta: number): GameState {
+  const before = state.player.abilities[id];
+  const after = Math.max(3, Math.min(20, before + delta));
+  const player = { ...state.player, abilities: { ...state.player.abilities, [id]: after } };
+  const next = { ...state, player };
+  if (id !== 'con') return next;
+  const hpDelta = (abilityModifier(after) - abilityModifier(before)) * 2;
+  return hpDelta ? changeMaxHp(next, hpDelta) : next;
 }

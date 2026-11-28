@@ -1,0 +1,48 @@
+{
+ "id": "bill",
+ "race": "human_wizard",
+ "name": {
+  "en": "Bill Weasley",
+  "tr": "Bill Weasley"
+ },
+ "role": {
+  "en": "Curse-breaker for Gringotts, with a fang earring and a dragon-hide boot. Undoes what others put up.",
+  "tr": "Gringotts'in lanet kırıcısı; ejderha derisi botlu, diş küpeli. Başkalarının kurduğunu bozar."
+ },
+ "maxHp": 22,
+ "ac": 14,
+ "move": 4,
+ "attackBonus": 5,
+ "damage": "1d8+2",
+ "range": 4,
+ "spellAttack": 6,
+ "saveDc": 15,
+ "saves": {
+  "str": 2,
+  "dex": 1,
+  "con": 2,
+  "int": 2,
+  "wis": 1,
+  "cha": 2
+ },
+ "spells": [
+  "reducto",
+  "finite",
+  "incarcerous"
+ ],
+ "look": {
+  "body": "male",
+  "skin": "light",
+  "head": "human_male",
+  "hair": {
+   "style": "ponytail",
+   "color": "ginger"
+  },
+  "outfit": {
+   "kind": "frock",
+   "color": "brown"
+  },
+  "legs": "black",
+  "feet": "brown"
+ }
+}

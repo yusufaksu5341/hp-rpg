@@ -1,3 +1,5 @@
+import { claimLevelUp } from '../../src/run/progress';
+import { ENCOUNTERS } from '../../src/combat/encounters';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_LOOK, type GameState, type MapNode } from '../../src/core/state';
 import { claimReward, enterNode, finishBattle, leaveStep, restChoice, shopBuy, shopPrice, startOrigin } from '../../src/run/flow';
@@ -25,19 +27,26 @@ describe('run flow', () => {
     expect(() => enterNode(s, 7, 0)).toThrow(/current step/);
   });
 
-  it('ordinary fights give gold but no spells; elites leave two spellbooks to choose from', () => {
+  it('every win offers spellbooks: two after ordinary fights, three after elites', () => {
     const plain = finishBattle(at('battle'), 'won', { player: 12 });
     expect(plain.hp).toBe(12 + Math.ceil(plain.maxHp * 0.15));
-    expect(plain.pending?.type === 'reward' && plain.pending.spells).toEqual([]);
+    expect(plain.pending?.type === 'reward' && plain.pending.spells).toHaveLength(2);
+    expect(plain.xp).toBe(10);
     const won = finishBattle(at('elite'), 'won', { player: 12 });
     const p = won.pending;
     expect(p?.type).toBe('reward');
     if (p?.type !== 'reward') return;
-    expect(p.spells).toHaveLength(2);
+    expect(p.spells).toHaveLength(3);
     const claimed = claimReward(won, p.spells[0]!);
     expect(claimed.spells).toContain(p.spells[0]);
     expect(claimed.galleons).toBe(won.galleons + p.gold);
-    expect(claimed.pending).toBeUndefined();
+    // 25 XP from an elite is enough for level 2: pick an ability, gain health.
+    expect(claimed.pending).toEqual({ type: 'levelup', level: 2 });
+    const leveled = claimLevelUp(claimed, 'dex');
+    expect(leveled.player.level).toBe(2);
+    expect(leveled.player.abilities.dex).toBe(claimed.player.abilities.dex + 1);
+    expect(leveled.maxHp).toBeGreaterThan(claimed.maxHp);
+    expect(leveled.pending).toBeUndefined();
     expect(() => claimReward(claimed, null)).toThrow();
   });
 
@@ -47,10 +56,15 @@ describe('run flow', () => {
     expect(finishBattle(s, 'won', { player: 10 }).pending).toMatchObject({ tier: 'elite' });
   });
 
-  it('losing ends the run; beating the boss wins it', () => {
+  it('losing ends the run; the first boss opens act two, the second wins the run', () => {
     expect(finishBattle(at('battle'), 'lost', { player: 0 }).status).toBe('dead');
-    const boss = finishBattle(at('boss'), 'won', { player: 5 });
-    expect(claimReward(boss, null).status).toBe('won');
+    const first = at('boss');
+    expect(first.pending).toMatchObject({ type: 'battle', encounterId: first.boss });
+    const act2 = claimReward(finishBattle(first, 'won', { player: 5 }), null);
+    expect(act2).toMatchObject({ status: 'active', act: 2, position: null });
+    expect(ENCOUNTERS[act2.boss]!.acts).toEqual([2]);
+    const last = claimReward(finishBattle({ ...first, act: 2 }, 'won', { player: 5 }), null);
+    expect(last.status).toBe('won');
   });
 
   it('rest heals or teaches one of the offered spells', () => {
@@ -70,8 +84,12 @@ describe('run flow', () => {
     const bought = shopBuy(s, item);
     expect(bought.galleons).toBe(500 - shopPrice(s, item));
     expect(() => shopBuy(bought, item)).toThrow(/sold/);
-    expect(shopBuy(bought, 'potion').hp).toBe(15);
-    expect(() => shopBuy({ ...s, galleons: 0 }, 'potion')).toThrow(/Galleons/);
+    const potion = { item: p.items![0]! };
+    const withPotion = shopBuy(bought, potion);
+    expect(withPotion.items[potion.item]).toBe((bought.items[potion.item] ?? 0) + 1);
+    // Consumables never sell out.
+    expect(shopBuy(withPotion, potion).items[potion.item]).toBe((bought.items[potion.item] ?? 0) + 2);
+    expect(() => shopBuy({ ...s, galleons: 0 }, potion)).toThrow(/Galleons/);
     expect(leaveStep(bought).pending).toBeUndefined();
   });
 

@@ -31,6 +31,20 @@ export interface EncounterDef {
   enemies: UnitData[];
   /** Signature spells you can learn by beating this foe. */
   teaches?: string[];
+  /** Acts this fight can turn up in (both when omitted), so the story stays in order. */
+  acts?: number[];
+  /** Bosses: the spell they are weak to, which the Daily Prophet can reveal. */
+  weakness?: string;
+  /** Bosses: the Daily Prophet story that hints at them. */
+  prophet?: { headline: LocalName; body: LocalName };
+}
+
+/** Flag set when the Prophet has told the player about this boss. */
+export const knowsBossFlag = (id: string) => `knows_boss:${id}`;
+
+/** Enemies in act 2 are tougher than the same foes in act 1. */
+export function actScale(act: number): { hp: number; damage: number } {
+  return act >= 2 ? { hp: 1.5, damage: 1 } : { hp: 1, damage: 0 };
 }
 
 /** Battle stats for the player, from abilities, race, run HP, spells and boons. */
@@ -40,6 +54,11 @@ export function playerUnit(state: GameState, x: number, y: number): UnitSpec & {
   const mods = totalMods(state.boons);
   const dex = abilityModifier(c.abilities.dex);
   const power = abilityModifier(c.abilities[race.attack.ability]);
+  const str = abilityModifier(c.abilities.str);
+  const wis = abilityModifier(c.abilities.wis);
+  // Melee fighters add Strength to their blows unless they already strike with it.
+  const brawn = race.attack.range === 1 && race.attack.ability !== 'str' ? Math.max(0, str) : 0;
+  const strikeBonus = power + brawn;
   const prof = proficiencyBonus(c.level);
   return {
     id: 'player',
@@ -52,12 +71,13 @@ export function playerUnit(state: GameState, x: number, y: number): UnitSpec & {
     ac: 11 + dex + mods.ac,
     move: (dex >= 2 ? 4 : 3) + mods.move,
     attackBonus: prof + power,
-    damage: power === 0 ? race.attack.damage : `${race.attack.damage}${power > 0 ? '+' : ''}${power}`,
+    damage: strikeBonus === 0 ? race.attack.damage : `${race.attack.damage}${strikeBonus > 0 ? '+' : ''}${strikeBonus}`,
     range: race.attack.range,
     spells: [...state.spells],
     spellAttack: prof + power + mods.spellAttack,
     saveDc: 8 + prof + power,
-    willpower: 3,
+    // Wisdom steadies the will: +1 willpower when wise, -1 when not.
+    willpower: 3 + Math.sign(wis),
     saves: Object.fromEntries(ABILITY_IDS.map((a) => [a, abilityModifier(c.abilities[a])])),
     // Spells hit harder with a stronger casting ability.
     mods: { damage: mods.damage + Math.max(0, power), range: mods.range, cooldown: mods.cooldown, enemyAttack: mods.enemyAttack },
@@ -112,15 +132,24 @@ export function buildBattle(def: EncounterDef, state: GameState, locale: Locale)
       size: d.size,
     };
   });
+  // Act-two bosses face a levelled-up party, so they get more health than their act-one peers.
+  const scale = def.tier === 'boss' ? { hp: (state.act ?? 1) >= 2 ? 1.6 : 1, damage: 0 } : actScale(state.act ?? 1);
+  // Read about this boss in the Prophet? Then its weakness hurts it twice as much.
+  const exposed = def.weakness && state.flags[knowsBossFlag(def.id)] ? def.weakness : null;
+  const enemies: UnitSpec[] = def.enemies.map((u) => ({
+    ...u,
+    name: name(u.name),
+    side: 'enemy' as const,
+    maxHp: Math.round(u.maxHp * scale.hp),
+    mods: { ...u.mods, damage: (u.mods?.damage ?? 0) + scale.damage },
+    weakTo: exposed ? { ...u.weakTo, [exposed]: Math.max(2, u.weakTo?.[exposed] ?? 1) } : u.weakTo,
+  }));
   return createBattle({
     width: def.width,
     height: def.height,
     blocked: def.blocked,
-    units: [
-      playerUnit(state, px, py),
-      ...allies,
-      ...def.enemies.map((u) => ({ ...u, name: name(u.name), side: 'enemy' as const })),
-    ],
+    units: [playerUnit(state, px, py), ...allies, ...enemies],
+    items: state.items,
   });
 }
 
@@ -133,6 +162,8 @@ export function parseEncounter(raw: unknown): EncounterDef {
     if (!u.icon && !u.look) throw new Error(`Encounter ${e.id}: ${u.id} has no look`);
   }
   for (const s of e.teaches ?? []) if (!SPELLS[s]) throw new Error(`Encounter ${e.id}: teaches unknown spell ${s}`);
+  if (e.weakness && !SPELLS[e.weakness]) throw new Error(`Encounter ${e.id}: unknown weakness ${e.weakness}`);
+  if (e.tier === 'boss' && (!e.acts?.length || !e.weakness || !e.prophet)) throw new Error(`Encounter ${e.id}: bosses need acts, a weakness and a Prophet story`);
   return e;
 }
 
@@ -145,11 +176,18 @@ export const ENCOUNTERS: Record<string, EncounterDef> = Object.fromEntries(
   }),
 );
 
-/** Random encounter of a tier that may appear on this row. */
-export function chooseEncounter(rng: Rng, tier: Exclude<EncounterTier, 'event'>, row: number): EncounterDef {
+const inAct = (e: EncounterDef, act: number) => !e.acts || e.acts.includes(act);
+
+/** Random encounter of a tier that may appear on this row of this act. */
+export function chooseEncounter(rng: Rng, tier: Exclude<EncounterTier, 'event'>, row: number, act = 1): EncounterDef {
   const options = Object.values(ENCOUNTERS)
-    .filter((e) => e.tier === tier && row >= e.minRow)
+    .filter((e) => e.tier === tier && row >= e.minRow && inAct(e, act))
     .sort((a, b) => a.id.localeCompare(b.id));
   if (options.length === 0) throw new Error(`No ${tier} encounter for row ${row}`);
   return options[rng.int(0, options.length - 1)]!;
+}
+
+/** The boss waiting at the end of an act, picked from that act's pool when the act starts. */
+export function chooseBoss(rng: Rng, act: number): string {
+  return chooseEncounter(rng, 'boss', 0, act).id;
 }

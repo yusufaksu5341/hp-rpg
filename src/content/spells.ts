@@ -18,7 +18,8 @@ export type Effect =
   | { type: 'revive'; hp: number }
   | { type: 'summon'; unit: 'snake'; turns: number }
   | { type: 'rubble'; damage: number }
-  | { type: 'pierce' };
+  | { type: 'pierce' }
+  | { type: 'cooldown'; turns: number };
 
 export interface SpellDef {
   id: string;
@@ -53,7 +54,7 @@ export interface SpellDef {
 
 const KINDS: SpellKind[] = ['attack', 'save', 'heal', 'ward', 'utility'];
 const TARGETS: SpellTarget[] = ['enemy', 'ally', 'self', 'fallen'];
-const EFFECTS = ['status', 'disarm', 'push', 'pull', 'cleanse', 'revive', 'summon', 'rubble', 'pierce'];
+const EFFECTS = ['status', 'disarm', 'push', 'pull', 'cleanse', 'revive', 'summon', 'rubble', 'pierce', 'cooldown'];
 
 export function parseSpell(raw: unknown): SpellDef {
   const s = raw as SpellDef;

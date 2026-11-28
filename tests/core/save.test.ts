@@ -59,13 +59,14 @@ describe('SaveSystem', () => {
       migrations: {
         // Pretend v2 saves had no factions field.
         2: (old) => ({ ...(old as object), version: 3, factions: {} }),
+        3: (old) => ({ ...(old as object), version: 4 }),
       },
     });
     const { factions: _drop, ...v2 } = { ...game(), version: 2 };
     storage.setItem(saves.keyFor(2), JSON.stringify({ version: 2, savedAt: 0, state: v2 }));
     const result = saves.load(2);
     expect(result.ok && result.state.factions).toEqual({});
-    expect(result.ok && result.state.version).toBe(3);
+    expect(result.ok && result.state.version).toBe(4);
   });
 
   it('reports a missing migration as corrupt', () => {

@@ -1,4 +1,6 @@
 import { BOONS, boon, totalMods } from '../content/boons';
+import { chooseBoss } from '../combat/encounters';
+import { ITEMS } from '../content/items';
 import { RACES } from '../content/races';
 import { SPELLS, spellPool, type Rarity, type SpellDef } from '../content/spells';
 import { Rng } from '../core/rng';
@@ -21,6 +23,7 @@ export function startRun(opts: { name: string; race: RaceId; look: Look; seed: n
   const race = RACES[opts.race];
   const rng = new Rng(opts.seed);
   const map = generateMap(rng);
+  const boss = chooseBoss(rng, 1);
   const boons = [race.innateBoon, ...(opts.house ? [`house_${opts.house}`] : [])];
   const maxHp = race.baseHp + abilityModifier(race.abilities.con) * 2 + totalMods(boons).maxHp;
   const state = createNewGame({
@@ -38,6 +41,8 @@ export function startRun(opts: { name: string; race: RaceId; look: Look; seed: n
     galleons: race.galleons,
     spells: race.startingSpells,
     boons,
+    boss,
+    items: { wiggenweld: 1 },
   });
   return { ...state, rngState: rng.getState() };
 }
@@ -70,6 +75,23 @@ export function gainGalleons(state: GameState, amount: number): GameState {
 export function learnSpell(state: GameState, id: string): GameState {
   if (!SPELLS[id]) throw new Error(`Unknown spell ${id}`);
   return state.spells.includes(id) ? state : { ...state, spells: [...state.spells, id] };
+}
+
+/** Add (or with a negative count, use up) consumables. */
+export function addItem(state: GameState, id: string, count = 1): GameState {
+  if (!ITEMS[id]) throw new Error(`Unknown item ${id}`);
+  const n = Math.max(0, (state.items?.[id] ?? 0) + count);
+  const items = { ...state.items, [id]: n };
+  if (n === 0) delete items[id];
+  return { ...state, items };
+}
+
+/** Drink a potion between fights (only ones that heal work outside battle). */
+export function useItemOnMap(state: GameState, id: string): GameState {
+  const def = ITEMS[id];
+  if (!def || def.battleOnly || !def.heal) throw new Error(`${id} cannot be used here`);
+  if ((state.items?.[id] ?? 0) <= 0) throw new Error(`No ${id} left`);
+  return changeHp(addItem(state, id, -1), def.heal);
 }
 
 export function addBoon(state: GameState, id: string): GameState {
@@ -114,10 +136,15 @@ export function battleGold(rng: Rng, kind: 'battle' | 'elite' | 'boss'): number 
 
 const SPELL_PRICE: Record<Rarity, number> = { common: 45, uncommon: 70, rare: 110 };
 export const BOON_PRICE = 120;
-export const POTION_PRICE = 30;
 
+/**
+ * Shop price: boons give discounts, Charisma haggles (5% per modifier point,
+ * either way), and Prophet news can push prices up or down.
+ */
 export function price(state: GameState, base: number): number {
-  return Math.round(base * (1 - totalMods(state.boons).shopDiscount));
+  const cha = abilityModifier(state.player.abilities.cha);
+  const news = Number(state.flags?.prophet_prices ?? 0);
+  return Math.max(1, Math.round(base * (1 - totalMods(state.boons).shopDiscount) * (1 - 0.05 * cha) * (1 + news / 100)));
 }
 
 export function spellPrice(state: GameState, s: SpellDef): number {

@@ -48,7 +48,7 @@
    },
    "spells": [
     "crucio",
-    "incendio",
+    "avada_kedavra",
     "stupefy"
    ],
    "spellAttack": 7,
@@ -108,5 +108,19 @@
  "playerStart": [
   1,
   2
- ]
+ ],
+ "acts": [
+  1
+ ],
+ "weakness": "expelliarmus",
+ "prophet": {
+  "headline": {
+   "en": "Lestrange seen near the Ministry",
+   "tr": "Lestrange Bakanlık yakınında görüldü"
+  },
+  "body": {
+   "en": "A witness says Bellatrix Lestrange laughed as she passed the telephone box. Aurors who fought her before say she has never once duelled well without her wand in her hand.",
+   "tr": "Bir tanık, Bellatrix Lestrange'ın telefon kulübesinin önünden geçerken güldüğünü söylüyor. Onunla daha önce dövüşen Seherbazlar, asası elinde değilken hiç iyi düello yapamadığını anlatıyor."
+  }
+ }
 }

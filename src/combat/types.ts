@@ -84,6 +84,10 @@ export interface Statuses {
   steadfast?: number;
   /** Temporary hit points that absorb damage first. */
   shield?: number;
+  /** Muddled: each strike or spell has a 50% chance to fizzle. */
+  confused?: number;
+  /** Felix Felicis: the next risky roll goes this unit's way. */
+  lucky?: number;
 }
 
 export type StatusId = keyof Statuses;
@@ -124,6 +128,8 @@ export interface BattleState {
   log: TurnEvent[];
   /** Counter for summoned unit ids. */
   spawned: number;
+  /** The party's shared consumables, by item id. */
+  items: Record<string, number>;
 }
 
 export type TurnEvent =
@@ -147,7 +153,9 @@ export type Bonus =
   | 'sundered'
   | 'rubble'
   | 'pierce'
-  | 'reflected';
+  | 'reflected'
+  | 'fumbled'
+  | 'lucky';
 
 export interface AttackOutcome {
   attackerId: string;
@@ -157,6 +165,8 @@ export interface AttackOutcome {
   downed: boolean;
   /** Disarmed units punch instead of using their wand. */
   punch: boolean;
+  /** Confused: the strike went nowhere. */
+  fumbled?: boolean;
 }
 
 /** What happened to one unit hit by a spell (area spells hit several). */
@@ -190,6 +200,8 @@ export interface CastOutcome {
   hits: Hit[];
   /** A summoned creature that appeared. */
   summoned?: string;
+  /** Confused: the spell fizzled before it left the wand. */
+  fumbled?: boolean;
   empower: number;
   // Totals over every hit, for older callers and quick checks.
   damage: number;
