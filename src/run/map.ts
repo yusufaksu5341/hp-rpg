@@ -13,11 +13,20 @@ const WEIGHTS: { kind: NodeKind; weight: number; minRow: number }[] = [
   { kind: 'shop', weight: 8, minRow: 2 },
 ];
 
+/** Act two is wartime: more elite fights and Death Eater patrols, fewer safe places to rest. */
+const WEIGHTS_LATE: { kind: NodeKind; weight: number; minRow: number }[] = [
+  { kind: 'battle', weight: 46, minRow: 0 },
+  { kind: 'event', weight: 22, minRow: 1 },
+  { kind: 'elite', weight: 18, minRow: 2 },
+  { kind: 'rest', weight: 6, minRow: 5 },
+  { kind: 'shop', weight: 8, minRow: 2 },
+];
+
 /** Kinds that should not appear twice in a row along a path. */
 const NO_REPEAT: NodeKind[] = ['elite', 'rest', 'shop'];
 
-function pickKind(rng: Rng, row: number): NodeKind {
-  const options = WEIGHTS.filter((w) => row >= w.minRow);
+function pickKind(rng: Rng, row: number, act = 1): NodeKind {
+  const options = (act >= 2 ? WEIGHTS_LATE : WEIGHTS).filter((w) => row >= w.minRow);
   let roll = rng.int(1, options.reduce((s, w) => s + w.weight, 0));
   for (const o of options) {
     roll -= o.weight;
@@ -31,7 +40,7 @@ function pickKind(rng: Rng, row: number): NodeKind {
  * merged into one graph. Row 0 is always battles, the row before the boss is
  * always rest, the middle row is treasure, and the last row is a single boss.
  */
-export function generateMap(rng: Rng, rows = MAP_ROWS, cols = MAP_COLS): RunMap {
+export function generateMap(rng: Rng, rows = MAP_ROWS, cols = MAP_COLS, act = 1): RunMap {
   const key = (r: number, c: number) => `${r},${c}`;
   const nodes = new Map<string, MapNode>();
   const bossRow = rows - 1;
@@ -69,7 +78,7 @@ export function generateMap(rng: Rng, rows = MAP_ROWS, cols = MAP_COLS): RunMap 
     if (n.row === 0) n.kind = 'battle';
     else if (n.row === bossRow - 1) n.kind = 'rest';
     else if (n.row === middle) n.kind = 'treasure';
-    else n.kind = pickKind(rng, n.row);
+    else n.kind = pickKind(rng, n.row, act);
   }
   // Break up back-to-back elites, rests and shops.
   for (const n of [...nodes.values()].sort((a, b) => a.row - b.row)) {

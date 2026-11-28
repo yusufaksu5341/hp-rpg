@@ -124,10 +124,15 @@ export function randomBoon(state: GameState, rng: Rng): string | null {
 }
 
 export const REST_HEAL = 0.3;
+/** In the second war, with Dementors everywhere, nobody sleeps well. */
+export const REST_HEAL_LATE = 0.2;
 
-/** Rest heals the player and every companion by 30% of their max health. */
+const late = (state: GameState) => (state.act ?? 1) >= 2;
+
+/** Rest heals the player and every companion by 30% of their max health (20% in act two). */
 export function restHeal(state: GameState): GameState {
-  return healParty(changeHp(state, Math.ceil(state.maxHp * REST_HEAL)), REST_HEAL);
+  const share = late(state) ? REST_HEAL_LATE : REST_HEAL;
+  return healParty(changeHp(state, Math.ceil(state.maxHp * share)), share);
 }
 
 export function battleGold(rng: Rng, kind: 'battle' | 'elite' | 'boss'): number {
@@ -144,7 +149,9 @@ export const BOON_PRICE = 120;
 export function price(state: GameState, base: number): number {
   const cha = abilityModifier(state.player.abilities.cha);
   const news = Number(state.flags?.prophet_prices ?? 0);
-  return Math.max(1, Math.round(base * (1 - totalMods(state.boons).shopDiscount) * (1 - 0.05 * cha) * (1 + news / 100)));
+  // Wartime: everything costs a fifth more in act two.
+  const war = late(state) ? 1.2 : 1;
+  return Math.max(1, Math.round(base * (1 - totalMods(state.boons).shopDiscount) * (1 - 0.05 * cha) * (1 + news / 100) * war));
 }
 
 export function spellPrice(state: GameState, s: SpellDef): number {
@@ -155,8 +162,9 @@ export function spellPrice(state: GameState, s: SpellDef): number {
 export function afterBattle(state: GameState, playerHp: number): GameState {
   const hp = Math.max(0, Math.min(state.maxHp, playerHp));
   let next: GameState = { ...state, hp, status: hp === 0 ? 'dead' : state.status };
-  // Catching your breath after a win: 15% of max health, plus boons.
-  if (next.status === 'active') next = changeHp(next, Math.ceil(next.maxHp * 0.15) + totalMods(state.boons).healAfterBattle);
+  // Catching your breath after a win: 15% of max health (8% in act two), plus boons.
+  const breath = late(state) ? 0.08 : 0.15;
+  if (next.status === 'active') next = changeHp(next, Math.ceil(next.maxHp * breath) + totalMods(state.boons).healAfterBattle);
   return next;
 }
 

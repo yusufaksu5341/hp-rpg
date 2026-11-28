@@ -7,6 +7,7 @@ import { i18n, t } from '../i18n';
 import { companionName } from '../content/companions';
 import { claimReward, leaveStep, restChoice, shopBuy, shopPrice, type ShopItem } from '../run/flow';
 import { XP_FOR, claimLevelUp, levelHp } from '../run/progress';
+import { REST_HEAL, REST_HEAL_LATE } from '../run/run';
 import { item, itemDesc, itemName } from '../content/items';
 import { ABILITY_IDS } from '../core/state';
 import { paintingBackdrop } from '../ui/Backdrop';
@@ -91,7 +92,7 @@ export class StepScene extends Phaser.Scene {
   private rest(state: GameState, p: Extract<NonNullable<GameState['pending']>, { type: 'rest' }>): void {
     const { width } = this.scale;
     this.heading(t('rest.title'));
-    new Button(this, width / 2, 180, t('rest.heal', { n: Math.ceil(state.maxHp * 0.3) }), () => advance(this, restChoice(getState(), 'heal')), { width: 340 });
+    new Button(this, width / 2, 180, t('rest.heal', { n: Math.ceil(state.maxHp * ((state.act ?? 1) >= 2 ? REST_HEAL_LATE : REST_HEAL)) }), () => advance(this, restChoice(getState(), 'heal')), { width: 340 });
     if (p.spells.length) {
       this.add.text(width / 2, 236, t('rest.study'), { fontFamily: fonts.body, fontSize: '20px', color: palette.bone }).setOrigin(0.5, 0);
       this.cards(p.spells, 274, (id) => advance(this, restChoice(getState(), { spell: id })));

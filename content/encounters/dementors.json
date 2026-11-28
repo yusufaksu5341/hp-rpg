@@ -1,7 +1,7 @@
 {
  "id": "dementors",
  "tier": "elite",
- "minRow": 4,
+ "minRow": 2,
  "blocked": [
   [
    2,

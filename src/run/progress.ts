@@ -52,8 +52,8 @@ export function claimLevelUp(state: GameState, ability: AbilityId): GameState {
 export function finishAct(state: GameState): GameState {
   const act = state.act ?? 1;
   if (act >= ACTS) return { ...state, status: 'won' };
-  const { state: s, value } = withRng(state, (rng) => ({ map: generateMap(rng), boss: chooseBoss(rng, act + 1) }));
-  const rested = healParty({ ...s, hp: Math.min(s.maxHp, s.hp + Math.ceil(s.maxHp * 0.5)) }, 0.5);
+  const { state: s, value } = withRng(state, (rng) => ({ map: generateMap(rng, undefined, undefined, act + 1), boss: chooseBoss(rng, act + 1) }));
+  const rested = healParty({ ...s, hp: Math.min(s.maxHp, s.hp + Math.ceil(s.maxHp * 0.3)) }, 0.3);
   return { ...rested, act: act + 1, boss: value.boss, map: value.map, position: null, visited: [], pending: undefined };
 }
 

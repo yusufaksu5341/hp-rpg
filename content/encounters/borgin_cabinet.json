@@ -1,7 +1,7 @@
 {
  "id": "borgin_cabinet",
  "tier": "elite",
- "minRow": 3,
+ "minRow": 2,
  "acts": [
   2
  ],
