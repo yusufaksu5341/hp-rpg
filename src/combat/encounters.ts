@@ -168,7 +168,8 @@ export function buildBattle(def: EncounterDef, state: GameState, locale: Locale)
     ...(late && wizard(u) && !u.spells!.includes('protego') ? { spells: [...u.spells!, 'protego'] } : {}),
   });
   const [lead, ...rest] = def.enemies;
-  const grunt = rest[0] ?? lead!;
+  // Reinforcements and a boss's summoned help are its humblest follower, never another named villain.
+  const grunt = [...rest].sort((a, b) => a.maxHp - b.maxHp)[0] ?? lead!;
   const enemies: UnitSpec[] = def.enemies.map((u) => toSpec(u));
   // Act two: they travel in bigger groups. Ordinary fights start with one more follower.
   if (late && def.tier === 'battle') {

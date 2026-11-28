@@ -70,3 +70,11 @@ describe('act two plays differently', () => {
     expect(a1.units.find((u) => u.id === 'bellatrix')!.phaseAdds).toBeUndefined();
   });
 });
+
+describe('who comes to help', () => {
+  it('summons the weakest follower, not another named villain', () => {
+    const b = buildBattle(ENCOUNTERS.carrows_tower!, { ...run(2), boss: 'carrows_tower' }, 'en');
+    const adds = b.units.find((u) => u.id === 'amycus')!.phaseAdds!;
+    expect(adds.every((u) => u.id.startsWith('boss_de_c'))).toBe(true);
+  });
+});
