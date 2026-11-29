@@ -42,9 +42,9 @@ export interface EncounterDef {
 /** Flag set when the Prophet has told the player about this boss. */
 export const knowsBossFlag = (id: string) => `knows_boss:${id}`;
 
-/** Enemies in act 2 are a little tougher than the same foes in act 1; most of the extra danger is in how they fight. */
+/** Now that every foe gets a turn, act-one foes are softened; act two keeps its danger in how they fight. */
 export function actScale(act: number): { hp: number; damage: number } {
-  return act >= 2 ? { hp: 1.15, damage: 1 } : { hp: 1, damage: 0 };
+  return act >= 2 ? { hp: 0.95, damage: 0 } : { hp: 0.7, damage: -2 };
 }
 
 /** Round on which act-two reinforcements Apparate in. */

@@ -806,7 +806,7 @@
   "effects": [
    {
     "type": "rubble",
-    "damage": 5
+    "damage": 3
    }
   ],
   "potterdb": "levitation-charm",
@@ -815,8 +815,8 @@
    "tr": "Havaya Kaldırma Tılsımı"
   },
   "desc": {
-   "en": "Drops something heavy on the target: 5 more next to a rock, tree or the edge, and twice that on giants.",
-   "tr": "Hedefin üstüne ağır bir şey düşürür: kaya, ağaç ya da kenar yanındaysa 5 fazla; devlere bunun iki katı."
+   "en": "Drops something heavy on the target: 3 more next to a rock, tree or the edge, and twice that on giants.",
+   "tr": "Hedefin üstüne ağır bir şey düşürür: kaya, ağaç ya da kenar yanındaysa 3 fazla; devlere bunun iki katı."
   },
   "incantation": "Wingardium Leviosa"
  },
@@ -1453,7 +1453,7 @@
    "goblin",
    "half_giant"
   ],
-  "damage": "1d6",
+  "damage": "1d4",
   "area": 1,
   "potterdb": "exploding-charm",
   "name": {
@@ -1629,7 +1629,7 @@
  {
   "id": "ventus",
   "icon": "spell-feather",
-  "kind": "attack",
+  "kind": "utility",
   "target": "enemy",
   "range": 4,
   "cooldown": 3,
@@ -1637,7 +1637,6 @@
   "pools": [
    "common"
   ],
-  "damage": "1d4",
   "area": "line",
   "effects": [
    {

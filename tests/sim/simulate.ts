@@ -1,6 +1,6 @@
-import { enemyTurn } from '../../src/combat/ai';
+import { STATUS_VALUE, enemyTurn } from '../../src/combat/ai';
 import { ENCOUNTERS, buildBattle } from '../../src/combat/encounters';
-import { alive, currentUnit, type BattleState } from '../../src/combat/battle';
+import { alive, currentUnit, type BattleState, type CastOutcome } from '../../src/combat/battle';
 import { RACES, RACE_ORDER } from '../../src/content/races';
 import { storyFor } from '../../src/content/stories';
 import { Rng } from '../../src/core/rng';
@@ -24,7 +24,25 @@ export interface RunReport {
   party: number;
   level?: number;
   act?: number;
+  /** The fight or event that ended a lost run. */
+  diedAt?: string;
   error?: string;
+}
+
+/** Party spell use across every simulated battle: casts and the value they produced. */
+export const spellStats = new Map<string, { casts: number; value: number }>();
+
+/** What a cast was worth: damage and healing done, plus the AI's value for each condition it put on someone. */
+function castValue(s: BattleState, o: CastOutcome): number {
+  const side = s.units.find((u) => u.id === o.casterId)!.side;
+  let v = o.stray ? -o.stray.damage : 0;
+  for (const h of o.hits) {
+    // Hurting or jinxing your own side counts against the spell.
+    const sign = s.units.find((u) => u.id === h.unitId)?.side === side ? -1 : 1;
+    v += sign * h.damage + h.healed + h.shield / 2;
+    for (const st of h.statuses) v += sign * (STATUS_VALUE[st] ?? 1);
+  }
+  return v;
 }
 
 /** Fight a battle with both sides played by the same AI. Returns the final state and how many turns it took. */
@@ -32,7 +50,13 @@ export function autoBattle(b: BattleState, rng: Rng, cap = 400): { state: Battle
   let s = b;
   let turns = 0;
   while (!s.result && turns < cap) {
-    s = enemyTurn(s, rng).state;
+    const r = enemyTurn(s, rng);
+    for (const e of r.events) {
+      if (e.type !== 'cast' || s.units.find((u) => u.id === e.outcome.casterId)?.side !== 'player') continue;
+      const row = spellStats.get(e.outcome.spellId) ?? { casts: 0, value: 0 };
+      spellStats.set(e.outcome.spellId, { casts: row.casts + 1, value: row.value + castValue(s, e.outcome) });
+    }
+    s = r.state;
     turns++;
   }
   return { state: s, turns };
@@ -66,7 +90,8 @@ export function simulateRun(race: RaceId, seed: number, locale: 'en' | 'tr' = 'e
           report.stuck = true;
           throw new Error(`Battle ${p.encounterId} did not finish in ${turns} turns`);
         }
-        state = finishBattle(state, done.result, hpMap(done), done.items);
+        if (done.result === 'lost') report.diedAt = p.encounterId;
+        state = finishBattle(state, done.result, hpMap(done), done.items, done.dishonour ?? 0);
         // Drink a potion on the road when badly hurt.
         if (state.status === 'active' && state.hp < state.maxHp * 0.4 && (state.items.wiggenweld ?? 0) > 0) state = useItemOnMap(state, 'wiggenweld');
       } else if (p.type === 'reward') {

@@ -187,7 +187,7 @@ describe('shapes of spells', () => {
 
   it('Wingardium Leviosa hits giants twice as hard by a rock', () => {
     const s = battle([mage, ally, { ...foe, size: 1.4 }], [[4, 0]]);
-    expect(spellPreview(s, 'mage', 'wingardium', 'foe').damage).toBe(2 + 10);
+    expect(spellPreview(s, 'mage', 'wingardium', 'foe').damage).toBe(2 + 6);
   });
 });
 

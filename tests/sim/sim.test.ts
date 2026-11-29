@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { simulateMany } from './simulate';
+import { simulateMany, spellStats } from './simulate';
 
 describe('whole-run simulation', () => {
   const reports = simulateMany(Number(process.env.SIM_RUNS ?? 25));
@@ -24,5 +24,13 @@ describe('whole-run simulation', () => {
     }));
     console.table(rows);
     expect(rows.length).toBe(6);
+  });
+
+  it('prints what each spell the party cast was worth', () => {
+    const rows = [...spellStats]
+      .map(([id, r]) => ({ id, casts: r.casts, perCast: Number((r.value / r.casts).toFixed(1)) }))
+      .sort((a, b) => b.perCast - a.perCast);
+    console.table(rows);
+    expect(rows.length).toBeGreaterThan(0);
   });
 });

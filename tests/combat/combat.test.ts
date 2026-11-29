@@ -186,11 +186,11 @@ describe('every spell has its own rule', () => {
     expect(spellPreview(s, 'mage', 'incendio', 'foe').bonuses).toContain('sundered');
   });
 
-  it('Wingardium Leviosa hits much harder next to a rock', () => {
+  it('Wingardium Leviosa hits harder next to a rock', () => {
     const middle: UnitSpec = { ...foe, x: 3, y: 2 };
     const open = spellPreview(battle([mage, middle]), 'mage', 'wingardium', 'foe').damage;
     const rocky = spellPreview(battle([mage, middle], [[4, 2]]), 'mage', 'wingardium', 'foe').damage;
-    expect(rocky - open).toBe(5);
+    expect(rocky - open).toBe(3);
   });
 
   it('Accio is a bonus action that drags the target closer', () => {
