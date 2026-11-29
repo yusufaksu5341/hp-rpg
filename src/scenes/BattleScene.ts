@@ -477,8 +477,13 @@ export class BattleScene extends Phaser.Scene {
     const at = all.findIndex((u) => u.id === this.state.activeId);
     const queue = [...all.slice(Math.max(0, at)), ...all.slice(0, Math.max(0, at))].slice(0, 7);
     this.order.add(this.add.text(0, 0, t('battle.order'), { fontFamily: fonts.display, fontSize: '17px', color: palette.gold }));
+    // Where the list runs into the next round, a small label marks it.
+    const wrap = at > 0 ? all.length - at : -1;
     queue.forEach((u, i) => {
-      const y = 30 + i * 30;
+      if (i === wrap) {
+        this.order.add(this.add.text(125, 30 + i * 30 + 11, t('battle.round', { n: this.state.round + 1 }), { fontFamily: fonts.body, fontSize: '12px', color: palette.muted }).setOrigin(0.5, 1));
+      }
+      const y = 30 + i * 30 + (wrap >= 0 && i >= wrap ? 12 : 0);
       const colour = u.side === 'player' ? palette.success : palette.failure;
       const box = this.add.rectangle(0, y, 250, 26, hex(palette.ink), i === 0 ? 0.9 : 0.6).setOrigin(0).setStrokeStyle(i === 0 ? 2 : 1, hex(i === 0 ? palette.goldBright : colour), 0.8);
       const n = this.add.text(8, y + 4, String(u.initiative), { fontFamily: fonts.display, fontSize: '15px', color: palette.goldBright });
