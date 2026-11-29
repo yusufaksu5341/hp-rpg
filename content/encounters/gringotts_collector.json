@@ -1,0 +1,99 @@
+{
+ "id": "gringotts_collector",
+ "tier": "event",
+ "minRow": 0,
+ "blocked": [
+  [
+   4,
+   2
+  ],
+  [
+   2,
+   4
+  ]
+ ],
+ "enemies": [
+  {
+   "id": "collector",
+   "name": {
+    "en": "Gringotts Collector",
+    "tr": "Gringotts Tahsildarı"
+   },
+   "x": 6,
+   "y": 2,
+   "maxHp": 14,
+   "ac": 13,
+   "move": 3,
+   "attackBonus": 3,
+   "damage": "1d6",
+   "range": 4,
+   "look": {
+    "body": "male",
+    "skin": "dark_green",
+    "head": "goblin",
+    "outfit": {
+     "kind": "frock",
+     "color": "black"
+    },
+    "legs": "black",
+    "feet": "black"
+   },
+   "saves": {
+    "dex": 2,
+    "wis": 2,
+    "con": 0,
+    "str": -1
+   },
+   "spells": [
+    "impedimenta",
+    "confundo"
+   ],
+   "spellAttack": 4,
+   "saveDc": 13,
+   "size": 0.9
+  },
+  {
+   "id": "guard",
+   "name": {
+    "en": "Gringotts Guard",
+    "tr": "Gringotts Muhafızı"
+   },
+   "x": 6,
+   "y": 4,
+   "maxHp": 12,
+   "ac": 13,
+   "move": 3,
+   "attackBonus": 3,
+   "damage": "1d8",
+   "range": 1,
+   "look": {
+    "body": "male",
+    "skin": "olive",
+    "head": "goblin",
+    "outfit": {
+     "kind": "frock",
+     "color": "maroon"
+    },
+    "legs": "black",
+    "feet": "black"
+   },
+   "saves": {
+    "dex": 1,
+    "str": 1,
+    "con": 1,
+    "wis": 0
+   },
+   "size": 0.9
+  }
+ ],
+ "width": 8,
+ "height": 6,
+ "playerStart": [
+  1,
+  2
+ ],
+ "acts": [
+  1,
+  2
+ ]
+}

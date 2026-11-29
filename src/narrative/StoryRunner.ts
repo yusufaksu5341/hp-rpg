@@ -201,8 +201,11 @@ export class StoryRunner {
           spellId = pick.id;
         }
         if (this.gameState.spells.includes(spellId)) return false;
+        const before = this.gameState.honour;
         this.gameState = learnSpell(this.gameState, spellId);
         this.pending.push({ kind: 'reward', reward: 'spell', id: spellId });
+        // An Unforgivable Curse stains your name as soon as you learn it.
+        if (this.gameState.honour !== before) this.pending.push({ kind: 'reward', reward: 'honour', amount: this.gameState.honour - before });
         return true;
       },
       false,

@@ -1,0 +1,146 @@
+{
+ "id": "inquisitorial_squad",
+ "tier": "event",
+ "minRow": 0,
+ "blocked": [
+  [
+   3,
+   0
+  ],
+  [
+   3,
+   5
+  ]
+ ],
+ "enemies": [
+  {
+   "id": "draco",
+   "name": {
+    "en": "Draco Malfoy",
+    "tr": "Draco Malfoy"
+   },
+   "x": 6,
+   "y": 1,
+   "maxHp": 14,
+   "ac": 13,
+   "move": 4,
+   "attackBonus": 4,
+   "damage": "1d6+1",
+   "range": 4,
+   "look": {
+    "body": "male",
+    "skin": "light",
+    "head": "human_male",
+    "hair": {
+     "style": "parted",
+     "color": "platinum"
+    },
+    "outfit": {
+     "kind": "frock",
+     "color": "forest"
+    },
+    "scarf": "forest",
+    "legs": "black",
+    "feet": "black"
+   },
+   "spells": [
+    "serpensortia",
+    "tarantallegra"
+   ],
+   "spellAttack": 5,
+   "saveDc": 13,
+   "saves": {
+    "dex": 2,
+    "wis": 0
+   },
+   "size": 1
+  },
+  {
+   "id": "goyle",
+   "name": {
+    "en": "Gregory Goyle",
+    "tr": "Gregory Goyle"
+   },
+   "x": 6,
+   "y": 4,
+   "maxHp": 18,
+   "ac": 11,
+   "move": 3,
+   "attackBonus": 4,
+   "damage": "1d8+2",
+   "range": 1,
+   "look": {
+    "body": "male",
+    "skin": "light",
+    "head": "human_male",
+    "hair": {
+     "style": "buzzcut",
+     "color": "black"
+    },
+    "outfit": {
+     "kind": "frock",
+     "color": "forest"
+    },
+    "scarf": "forest",
+    "legs": "black",
+    "feet": "black"
+   },
+   "spells": [
+    "stupefy"
+   ],
+   "spellAttack": 3,
+   "saves": {
+    "str": 3,
+    "con": 2
+   }
+  },
+  {
+   "id": "crabbe",
+   "name": {
+    "en": "Vincent Crabbe",
+    "tr": "Vincent Crabbe"
+   },
+   "x": 5,
+   "y": 2,
+   "maxHp": 18,
+   "ac": 11,
+   "move": 3,
+   "attackBonus": 4,
+   "damage": "1d8+2",
+   "range": 1,
+   "look": {
+    "body": "male",
+    "skin": "light",
+    "head": "human_male",
+    "hair": {
+     "style": "plain",
+     "color": "chestnut"
+    },
+    "outfit": {
+     "kind": "frock",
+     "color": "forest"
+    },
+    "scarf": "forest",
+    "legs": "black",
+    "feet": "black"
+   },
+   "spells": [
+    "stupefy"
+   ],
+   "spellAttack": 3,
+   "saves": {
+    "str": 3,
+    "con": 2
+   }
+  }
+ ],
+ "width": 8,
+ "height": 6,
+ "playerStart": [
+  1,
+  2
+ ],
+ "acts": [
+  1
+ ]
+}

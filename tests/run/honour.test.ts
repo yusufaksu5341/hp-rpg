@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { cast, createBattle, type UnitSpec } from '../../src/combat/battle';
 import { Rng } from '../../src/core/rng';
-import { HONOUR_MAX } from '../../src/core/state';
+import { DEFAULT_LOOK, HONOUR_MAX } from '../../src/core/state';
 import { LEARN_COST, changeHonour, honourAllows, settleHonour } from '../../src/run/honour';
 import { recruit } from '../../src/run/party';
 import { learnSpell, startRun } from '../../src/run/run';
 
-const run = () => startRun({ name: 'Test', race: 'human_wizard', seed: 3, now: 0 });
+const run = () => startRun({ name: 'Test', race: 'human_wizard', look: DEFAULT_LOOK, seed: 3, now: 0 });
 
 describe('honour', () => {
   it('starts full and stays between 0 and 10', () => {

@@ -174,3 +174,54 @@ describe('chooseEvent', () => {
     expect(chooseEvent(run('goblin', 3), new Rng(1), 0)).toBeNull();
   });
 });
+
+describe('failed checks and honour', () => {
+  /** Play a knot, taking the choices at `picks` in order; every check fails (seed found by trying). */
+  function walk(locale: 'en' | 'tr', knot: string, picks: number[], state = run('human_wizard', 3)) {
+    const runner = new StoryRunner(storyFor(locale), state);
+    runner.goTo(knot);
+    const beats = [];
+    let i = 0;
+    for (let guard = 0; guard < 40 && !runner.ended; guard++) {
+      const next = runner.next();
+      beats.push(...next);
+      const last = next.at(-1);
+      if (last?.kind === 'battle') {
+        runner.resumeAfterBattle('won');
+        continue;
+      }
+      const choices = runner.choices();
+      if (choices.length) runner.choose(choices[Math.min(picks[i++] ?? 0, choices.length - 1)]!.index);
+    }
+    return { runner, beats };
+  }
+
+  it.each(['en', 'tr'] as const)('%s: getting caught sneaking past the spiders starts a fight with no spoils', (locale) => {
+    for (let seed = 1; seed < 40; seed++) {
+      const { runner, beats } = walk(locale, 'aragog_hollow', [1], run('human_wizard', seed, 0));
+      const roll = beats.find((b) => b.kind === 'roll');
+      if (roll?.kind !== 'roll' || roll.check.outcome === 'success' || roll.check.outcome === 'critical_success') continue;
+      expect(beats.some((b) => b.kind === 'battle' && b.id === 'acromantula_brood')).toBe(true);
+      expect(runner.state.galleons).toBe(0);
+      expect(runner.state.boons).toEqual(run('human_wizard', seed, 0).boons);
+      return;
+    }
+    throw new Error('no failing seed found');
+  });
+
+  it.each(['en', 'tr'] as const)('%s: reading the dark book in Borgin and Burkes costs honour; burning it earns some', (locale) => {
+    const low = { ...run('human_wizard', 1), honour: 8 };
+    const read = walk(locale, 'borgin_spy', [1, 0], low).runner.state;
+    expect(read.spells).toContain('avada_kedavra');
+    expect(read.honour).toBe(5);
+    const burn = walk(locale, 'borgin_spy', [1, 1], low).runner.state;
+    expect(burn.honour).toBe(9);
+  });
+
+  it('a companion refuses a dishonoured wizard', () => {
+    const { runner, beats } = walk('en', 'kingsley_atrium', [0, 0], { ...run('human_wizard', 1), honour: 3 });
+    expect(runner.state.party).toEqual([]);
+    // Either the check failed, or Kingsley said no: he never joins.
+    expect(beats.filter((b) => b.kind === 'reward' && b.reward === 'companion')).toEqual([]);
+  });
+});

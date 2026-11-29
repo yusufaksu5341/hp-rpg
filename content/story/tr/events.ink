@@ -143,11 +143,19 @@ Satıcı: Lanetlere karşı tılsımlar. Tılsımlara karşı lanetler. Otuz Gal
         ~ boon("random")
     - else:
         Satıcı: Bir daha hakaret edersen çizmelerini lanetlerim.
-        Ediyor da. Bir süre yürümek acıtıyor.
-        ~ gain("hp", -3)
+        Asasına uzanıyor. Sen de seninkine. # battle:knockturn_peddler:knockturn_peddler.caught
+        -> DONE
     }
 * [Yürümeye devam et]
 - -> END
+= caught
+// A failed check that turned into a fight: nothing to gain from it.
+{ battle_result == "won":
+    Sen nefesini toplamadan tezgâhını toplayıp gidiyor.
+- else:
+    Sonunda çizmelerin lanetlenmiş olarak uyanıyorsun. Bir süre yürümek acıtıyor.
+}
+-> END
 
 === wounded_hippogriff ===
 # bg:map
@@ -297,10 +305,19 @@ Düzgün siyah paltolu bir goblin bir kilometre taşının arkasından çıkıyo
         ~ gain("galleons", 10)
     - else:
         Tahsildar: O zaman Banka başka yoldan tahsil eder.
-        Lanetinden sonra titremeden duramıyorsun.
-        ~ gain("hp", -7)
+        Arkasından bir muhafız çıkıyor. # battle:gringotts_collector:gringotts_collector.caught
+        -> DONE
     }
 - -> END
+= caught
+// A failed check that turned into a fight: nothing to gain from it.
+{ battle_result == "won":
+    Tahsildar paltosunu düzeltiyor. Tahsildar: Banka bunu unutmayacak. Eli boş gidiyorlar.
+- else:
+    Almaya geldiklerini, biraz da fazlasını alıyorlar.
+    ~ gain("galleons", -15)
+}
+-> END
 
 === centaur_sentinels ===
 # bg:map
@@ -382,17 +399,27 @@ Bir asa ustasının arabasının tekerleği çamura gömülmüş. İçerideki ya
     { r >= 1:
         Para yüzünden tartışmalarını duyacak kadar yakından geçiyorsun. Kimse başını kaldırmıyor.
     - else:
-        Kırılan bir dal, bir bağırış, ve koşuyorsun.
-        ~ gain("hp", -5)
+        Kırılan bir dal, bir bağırış, ve üstündeler. # battle:road_ambush:snatcher_camp.caught
+        -> DONE
     }
 - -> END
 = after_raid
 { battle_result == "won":
     Esir, Muggle doğumlu bir şifacı. Kaçmadan önce yaralarını sarıyor.
+    ~ honour(1)
     ~ gain("hp", 8)
     ~ gain("galleons", 15)
 - else:
     Kıl payı kurtuluyorsun.
+}
+-> END
+= caught
+// A failed check that turned into a fight: nothing to gain from it.
+{ battle_result == "won":
+    Daha fazlası koşup gelmeden sıyrılıyorsun.
+- else:
+    Sen kurtulana kadar keseni kapıyorlar.
+    ~ gain("galleons", -10)
 }
 -> END
 
@@ -622,8 +649,8 @@ Bozkırdaki sis soğuyor. Funda çalılarının üstüne kırağı yayılıyor. 
     { r2 >= 1:
         Kırağı peşini bırakana kadar koşuyorsun.
     - else:
-        Düşüyorsun. Uzun süre neden kalkman gerektiğini hatırlayamıyorsun.
-        ~ gain("hp", -8)
+        Düşüyorsun ve kapüşonlu şekiller etrafını sarıyor. # battle:dementors:dementor_moor.caught
+        -> DONE
     }
 - -> END
 = after_fight
@@ -632,6 +659,15 @@ Bozkırdaki sis soğuyor. Funda çalılarının üstüne kırağı yayılıyor. 
     ~ gain("max_hp", 3)
 - else:
     Fundalıkta donmuş ve bomboş uyanıyorsun. Senden bir şey alınmış.
+    ~ gain("max_hp", -3)
+}
+-> END
+= caught
+// A failed check that turned into a fight: nothing to gain from it.
+{ battle_result == "won":
+    Sise geri süzülüyorlar. Hayattasın, şimdilik bu kadarı yetecek.
+- else:
+    Uzun süre neden kalkman gerektiğini hatırlayamıyorsun.
     ~ gain("max_hp", -3)
 }
 -> END
@@ -839,8 +875,8 @@ Ağaçlar ağlarla kaplı ve karanlıkta çok gözlü bir şey tıkırdıyor. Ar
         Kozaları görecek kadar yakından geçiyorsun. Birine bir kese bağlı.
         ~ gain("galleons", 15)
     - else:
-        Bir tel kopuyor. Koşuyorsun ve giderken bir şey bacağını ısırıyor.
-        ~ gain("hp", -6)
+        Bir tel kopuyor. Tıkırtı sana doğru dönüyor. # battle:acromantula_brood:aragog_hollow.caught
+        -> DONE
     }
 - -> END
 = after_fight
@@ -850,6 +886,14 @@ Ağaçlar ağlarla kaplı ve karanlıkta çok gözlü bir şey tıkırdıyor. Ar
     ~ boon("random")
 - else:
     Canını ve pek başka bir şey olmadan kurtuluyorsun.
+}
+-> END
+= caught
+// A failed check that turned into a fight: nothing to gain from it.
+{ battle_result == "won":
+    Ağları keserek çıkıyorsun ve arkana bakmıyorsun.
+- else:
+    Isırılmış ve girdiğinden daha yavaş kurtuluyorsun.
 }
 -> END
 
@@ -870,10 +914,19 @@ Draco: Engizisyon Timi. İstediğimiz herkesi arayabiliriz. Puan da kesebiliriz.
     { r2 >= 1:
         Crabbe ve Goyle Draco'ya bakıyor. Draco ayakkabılarına bakıyor. Geçmene izin veriyorlar.
     - else:
-        Draco çizmelerini birbirine yapıştırıyor ve şatoya kadar gülerek gidiyorlar.
-        ~ gain("hp", -4)
+        Draco: Yakalayın. # battle:inquisitorial_squad:inquisitorial_squad.caught
+        -> DONE
     }
 - -> END
+= caught
+// A failed check that turned into a fight: nothing to gain from it.
+{ battle_result == "won":
+    Çamurda üç gümüş rozet yatıyor. Orada bırakıyorsun.
+- else:
+    Şatoya kadar gülerek gidiyorlar.
+    ~ gain("galleons", -10)
+}
+-> END
 
 === tonks_auror ===
 # bg:event
@@ -987,10 +1040,20 @@ Sinsi Sokak'ta solgun, sivri yüzlü bir çocuk Borgin ve Burkes'e süzülüp pe
 { battle_result == "won":
     Malfoy kaçıyor. Geride lanetli bir opal kolye bırakıyor; onu ödül karşılığında Seherbazlara veriyorsun.
     ~ gain("galleons", 30)
+    Tezgâhın üstünde Borgin açık bir kara kitap bırakmış: En Karanlık Sanatın Sırları.
+    -> tome
 - else:
     Kendine geldiğinde oluğun içindesin. Dükkân kapanmış.
 }
 -> END
+= tome
+* [Öldürme Laneti'nin sayfasını oku]
+    İki kelime ve gözlerinin ardında hissettiğin yeşil bir ışık. Asla unutmayacaksın. Öğrenen kimse de unutmayacak.
+    ~ learn_spell("avada_kedavra")
+* [Yak onu]
+    Yanarken çığlık atıyor. Yanında olmasını isteyeceğin insanlar da aynısını yapardı.
+    ~ honour(1)
+- -> END
 
 === brockdale_bridge ===
 # bg:map
@@ -1000,6 +1063,7 @@ Brockdale Köprüsü ikiye ayrılmış. Muggle arabaları nehrin üstünde asıl
     { r >= 1:
         Kolların titriyor ama araba herkes çıkana kadar yerinde kalıyor.
         ~ stat("str", 1)
+        ~ honour(1)
     - else:
         Araba kayıyor. Tam zamanında bırakıyorsun. Omzun seni affetmiyor.
         ~ gain("hp", -4)

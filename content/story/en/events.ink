@@ -152,11 +152,19 @@ Peddler: Charms against curses. Curses against charms. Thirty Galleons, and I ne
         ~ boon("random")
     - else:
         Peddler: Insult me again and I'll curse your boots.
-        He does. Walking hurts for a while.
-        ~ gain("hp", -3)
+        He reaches for his wand. You reach for yours. # battle:knockturn_peddler:knockturn_peddler.caught
+        -> DONE
     }
 * [Walk on]
 - -> END
+= caught
+// A failed check that turned into a fight: nothing to gain from it.
+{ battle_result == "won":
+    He packs up his tray and is gone before you catch your breath.
+- else:
+    You wake up with your boots cursed after all. Walking hurts for a while.
+}
+-> END
 
 === wounded_hippogriff ===
 # bg:map
@@ -306,10 +314,19 @@ A goblin in a neat black coat steps out from behind a milestone.
         ~ gain("galleons", 10)
     - else:
         Collector: Then the Bank will collect another way.
-        His hex leaves you shaking.
-        ~ gain("hp", -7)
+        A guard steps out from behind him. # battle:gringotts_collector:gringotts_collector.caught
+        -> DONE
     }
 - -> END
+= caught
+// A failed check that turned into a fight: nothing to gain from it.
+{ battle_result == "won":
+    The collector straightens his coat. Collector: The Bank will remember this. They leave with nothing.
+- else:
+    They take what they came for, and a little more.
+    ~ gain("galleons", -15)
+}
+-> END
 
 === centaur_sentinels ===
 # bg:map
@@ -391,17 +408,27 @@ Smoke from a camp ahead. Snatchers, by the sound of it, and at least one prisone
     { r >= 1:
         You pass close enough to hear them argue about money. Nobody looks up.
     - else:
-        A snapped twig, a shout, and you are running.
-        ~ gain("hp", -5)
+        A snapped twig, a shout, and they are on you. # battle:road_ambush:snatcher_camp.caught
+        -> DONE
     }
 - -> END
 = after_raid
 { battle_result == "won":
     The prisoner is a Muggle-born healer. She patches you up before she runs.
+    ~ honour(1)
     ~ gain("hp", 8)
     ~ gain("galleons", 15)
 - else:
     You get away, barely.
+}
+-> END
+= caught
+// A failed check that turned into a fight: nothing to gain from it.
+{ battle_result == "won":
+    You break away before more of them come running.
+- else:
+    They grab your purse before you twist free.
+    ~ gain("galleons", -10)
 }
 -> END
 
@@ -631,8 +658,8 @@ You hear, very faintly, the worst moment of your life.
     { r2 >= 1:
         You run until the frost stops following you.
     - else:
-        You fall. For a long time you cannot remember why you should get up.
-        ~ gain("hp", -8)
+        You fall, and the hooded shapes close in. # battle:dementors:dementor_moor.caught
+        -> DONE
     }
 - -> END
 = after_fight
@@ -641,6 +668,15 @@ You hear, very faintly, the worst moment of your life.
     ~ gain("max_hp", 3)
 - else:
     You wake on the heather, frozen and empty. Something has been taken from you.
+    ~ gain("max_hp", -3)
+}
+-> END
+= caught
+// A failed check that turned into a fight: nothing to gain from it.
+{ battle_result == "won":
+    They drift back into the fog. You are alive, and that will have to do.
+- else:
+    For a long time you cannot remember why you should get up.
     ~ gain("max_hp", -3)
 }
 -> END
@@ -848,8 +884,8 @@ The trees grow thick with webs, and something with many eyes is clicking in the 
         You pass close enough to see the cocoons. One of them has a purse tied to it.
         ~ gain("galleons", 15)
     - else:
-        A strand snaps. You run, and something bites your leg as you go.
-        ~ gain("hp", -6)
+        A strand snaps. The clicking turns towards you. # battle:acromantula_brood:aragog_hollow.caught
+        -> DONE
     }
 - -> END
 = after_fight
@@ -859,6 +895,14 @@ The trees grow thick with webs, and something with many eyes is clicking in the 
     ~ boon("random")
 - else:
     You get away with your life and not much else.
+}
+-> END
+= caught
+// A failed check that turned into a fight: nothing to gain from it.
+{ battle_result == "won":
+    You cut your way out of the webs and don't look back.
+- else:
+    You get away, bitten and slower than you went in.
 }
 -> END
 
@@ -879,10 +923,19 @@ Draco: Inquisitorial Squad. We're allowed to search anyone we like. And dock poi
     { r2 >= 1:
         Crabbe and Goyle look at Draco. Draco looks at his shoes. They let you pass.
     - else:
-        Draco hexes your boots together and they laugh all the way back to the castle.
-        ~ gain("hp", -4)
+        Draco: Get them. # battle:inquisitorial_squad:inquisitorial_squad.caught
+        -> DONE
     }
 - -> END
+= caught
+// A failed check that turned into a fight: nothing to gain from it.
+{ battle_result == "won":
+    Three silver badges lie in the mud. You leave them there.
+- else:
+    They laugh all the way back to the castle.
+    ~ gain("galleons", -10)
+}
+-> END
 
 === tonks_auror ===
 # bg:event
@@ -996,10 +1049,20 @@ In Knockturn Alley a pale, pointed boy slips into Borgin and Burkes and pulls th
 { battle_result == "won":
     Malfoy runs. He leaves a cursed opal necklace behind, which you hand to the Aurors for a reward.
     ~ gain("galleons", 30)
+    On the counter, Borgin has left a black book open: Secrets of the Darkest Art.
+    -> tome
 - else:
     You come to in the gutter. The shop is shuttered.
 }
 -> END
+= tome
+* [Read the page on the Killing Curse]
+    Two words, and a green light you can feel behind your eyes. You will never forget them. Neither will anyone who finds out.
+    ~ learn_spell("avada_kedavra")
+* [Burn it]
+    It screams as it burns. The people you would want beside you would have done the same.
+    ~ honour(1)
+- -> END
 
 === brockdale_bridge ===
 # bg:map
@@ -1009,6 +1072,7 @@ The Brockdale Bridge has snapped in two. Muggle cars hang over the river, and th
     { r >= 1:
         Your arms shake, but the car stays where it is until everyone is out.
         ~ stat("str", 1)
+        ~ honour(1)
     - else:
         The car slides. You let go just in time. Your shoulder doesn't forgive you.
         ~ gain("hp", -4)

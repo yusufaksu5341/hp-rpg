@@ -1,0 +1,74 @@
+{
+ "id": "knockturn_peddler",
+ "tier": "event",
+ "minRow": 0,
+ "blocked": [
+  [
+   4,
+   1
+  ],
+  [
+   4,
+   4
+  ]
+ ],
+ "enemies": [
+  {
+   "id": "peddler",
+   "name": {
+    "en": "Knockturn Peddler",
+    "tr": "Knockturn Satıcısı"
+   },
+   "x": 6,
+   "y": 2,
+   "maxHp": 16,
+   "ac": 12,
+   "move": 3,
+   "attackBonus": 3,
+   "damage": "1d6",
+   "range": 4,
+   "look": {
+    "body": "male",
+    "skin": "light",
+    "head": "human_male_elderly",
+    "hair": {
+     "style": "plain",
+     "color": "gray"
+    },
+    "outfit": {
+     "kind": "frock",
+     "color": "black"
+    },
+    "hat": {
+     "kind": "wizard",
+     "color": "black"
+    },
+    "legs": "black",
+    "feet": "black"
+   },
+   "saves": {
+    "dex": 1,
+    "wis": 1,
+    "con": 0,
+    "str": 0
+   },
+   "spells": [
+    "diffindo",
+    "tarantallegra"
+   ],
+   "spellAttack": 3,
+   "saveDc": 12,
+   "size": 1
+  }
+ ],
+ "width": 8,
+ "height": 6,
+ "playerStart": [
+  1,
+  2
+ ],
+ "acts": [
+  1,
+  2
+ ]
+}
