@@ -1,3 +1,4 @@
+import { AMBUSH_INITIATIVE } from '../../src/combat/battle';
 import { describe, expect, it } from 'vitest';
 import { createBattle, currentUnit, endTurn, finalDamage, type UnitSpec } from '../../src/combat/battle';
 import { ENCOUNTERS, REINFORCE_ROUND, buildBattle } from '../../src/combat/encounters';
@@ -13,8 +14,9 @@ describe('act two plays differently', () => {
     const def = ENCOUNTERS.death_eater_patrol!;
     const early = buildBattle(def, run(1), 'en');
     const late = buildBattle(def, run(2), 'en');
-    expect(currentUnit(early).side).toBe('player');
-    expect(currentUnit(late).side).toBe('enemy');
+    // Same dice, but ambushers add 5 to initiative.
+    const lead = def.enemies[0]!.id;
+    expect(late.units.find((u) => u.id === lead)!.initiative).toBe(early.units.find((u) => u.id === lead)!.initiative + AMBUSH_INITIATIVE);
     expect(late.units.filter((u) => u.side === 'enemy').length).toBe(early.units.filter((u) => u.side === 'enemy').length + 1);
     expect(late.reinforcements[0]!.round).toBe(REINFORCE_ROUND);
     const tiles = late.units.map((u) => `${u.x},${u.y}`);

@@ -110,6 +110,10 @@ export interface Unit extends UnitSpec {
   bonusUsed: boolean;
   /** A boss already went into its second phase. */
   phased?: boolean;
+  /** Initiative roll plus modifiers, for the turn-order strip. */
+  initiative: number;
+  /** Unique sort key for the turn order (higher acts first). */
+  init: number;
   cooldowns: Record<string, number>;
   statuses: Statuses;
 }
@@ -128,8 +132,6 @@ export interface BattleState {
   units: Unit[];
   wands: DroppedWand[];
   activeId: string;
-  /** Per side, the index in that side's roster to try next. */
-  cursor: Record<Side, number>;
   round: number;
   result: 'won' | 'lost' | null;
   /** Things that happened automatically at turn start, for the UI. */

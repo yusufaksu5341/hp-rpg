@@ -25,16 +25,30 @@ describe('battle setup and turns', () => {
     expect(currentUnit(battle()).id).toBe('hero');
   });
 
-  it('alternates sides: player, enemy, player', () => {
+  it('everyone acts once a round, in initiative order', () => {
     let s = battle();
-    s = endTurn(s);
-    expect(currentUnit(s).id).toBe('thug');
+    expect(currentUnit(s).id).toBe('hero');
     s = endTurn(s);
     expect(currentUnit(s).id).toBe('ally');
     s = endTurn(s);
     expect(currentUnit(s).id).toBe('thug');
+    expect(s.round).toBe(1);
     s = endTurn(s);
     expect(currentUnit(s).id).toBe('hero');
+    expect(s.round).toBe(2);
+  });
+
+  it('a seeded battle rolls d20 plus Dexterity, and a crowd of foes each get a turn', () => {
+    const foes = [1, 2, 3].map((i) => ({ ...thug, id: `thug${i}`, y: i }));
+    let s = createBattle({ width: 8, height: 6, blocked: [], units: [hero, ...foes], seed: 7 });
+    const seen: string[] = [];
+    for (let i = 0; i < 4; i++) {
+      seen.push(currentUnit(s).id);
+      s = endTurn(s);
+    }
+    expect(new Set(seen).size).toBe(4);
+    expect(s.round).toBe(2);
+    for (const u of s.units) expect(u.initiative).toBeGreaterThanOrEqual(1 + (u.saves?.dex ?? 0));
   });
 
   it('skips units that are down', () => {

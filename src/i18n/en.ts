@@ -62,6 +62,7 @@ export const en = {
   'skill.deception': 'Deception',
   'skill.intimidation': 'Intimidation',
   'battle.round': 'Round {n}',
+  'battle.order': 'Turn order',
   'battle.turn': "{name}'s turn",
   'battle.hint': 'Each turn: walk (you can split it), one action and one bonus action. Then End turn.',
   'battle.endTurn': 'End turn',

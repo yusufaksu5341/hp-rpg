@@ -62,6 +62,7 @@ export const tr: Partial<Record<StringKey, string>> = {
   'skill.deception': 'Aldatma',
   'skill.intimidation': 'Gözdağı',
   'battle.round': 'Tur {n}',
+  'battle.order': 'Sıra',
   'battle.turn': 'Sıra: {name}',
   'battle.hint': 'Her tur: yürü (bölebilirsin), bir eylem ve bir bonus eylem kullan. Sonra Turu bitir.',
   'battle.endTurn': 'Turu bitir',

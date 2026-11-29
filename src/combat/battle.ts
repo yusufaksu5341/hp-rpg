@@ -1,6 +1,6 @@
 import { spell, spellCost, type SpellDef } from '../content/spells';
 import { rollD20 } from '../core/dice';
-import type { Rng } from '../core/rng';
+import { Rng } from '../core/rng';
 import {
   HARMFUL,
   alive,
@@ -35,10 +35,11 @@ export const BITE = '2d6+2';
 export const ANIMAGUS_MOVE = 2;
 /** A boss in its second phase hits this much harder. */
 export const ENRAGE_DAMAGE = 3;
+/** Ambushers add this to their initiative. */
+export const AMBUSH_INITIATIVE = 5;
 
 /** Summoned creatures fight but do not decide the battle. */
 const fighters = (s: BattleState, side: Side) => s.units.filter((u) => u.side === side && u.lifetime === undefined);
-const roster = (s: BattleState, side: Side) => s.units.filter((u) => u.side === side);
 
 /** Average of a dice notation like "2d6+1" (damage is deterministic outside risky spells). */
 export function averageOf(notation: string): number {
@@ -64,21 +65,31 @@ export function createBattle(opts: {
   reinforcements?: { round: number; units: UnitSpec[] }[];
   hazard?: number;
   gloom?: boolean;
-  /** Ambush: the enemy side takes the first turn. */
+  /** Ambush: the enemy side gets +5 on initiative. */
   enemyFirst?: boolean;
+  /** Seed for the initiative rolls. Without one everyone gets a flat 10 and acts in listed order, party first. */
+  seed?: number;
 }): BattleState {
-  const units: Unit[] = opts.units.map((u) => ({
-    ...u,
-    hp: Math.min(u.maxHp, u.hp ?? u.maxHp),
-    wp: u.willpower ?? 0,
-    moveLeft: u.move,
-    acted: false,
-    bonusUsed: false,
-    cooldowns: {},
-    statuses: {},
-  }));
-  const first = units.find((u) => u.side === (opts.enemyFirst ? 'enemy' : 'player'));
-  if (!first || !units.some((u) => u.side === (opts.enemyFirst ? 'player' : 'enemy'))) throw new Error('A battle needs both sides');
+  const rng = opts.seed === undefined ? null : new Rng(opts.seed);
+  const units: Unit[] = opts.units.map((u, i) => {
+    const roll = rng ? rng.int(1, 20) : 10;
+    const bonus = (rng ? (u.saves?.dex ?? 0) : 0) + (opts.enemyFirst && u.side === 'enemy' ? AMBUSH_INITIATIVE : 0);
+    return {
+      ...u,
+      hp: Math.min(u.maxHp, u.hp ?? u.maxHp),
+      wp: u.willpower ?? 0,
+      moveLeft: u.move,
+      acted: false,
+      bonusUsed: false,
+      cooldowns: {},
+      statuses: {},
+      initiative: roll + bonus,
+      // Sort key: initiative, then the party on ties, then the order they were listed in.
+      init: (roll + bonus) * 1000 + (u.side === 'player' ? 500 : 0) + (499 - i),
+    };
+  });
+  if (!units.some((u) => u.side === 'player') || !units.some((u) => u.side === 'enemy')) throw new Error('A battle needs both sides');
+  const first = [...units].sort((a, b) => b.init - a.init)[0]!;
   return {
     width: opts.width,
     height: opts.height,
@@ -86,7 +97,6 @@ export function createBattle(opts: {
     units,
     wands: [],
     activeId: first.id,
-    cursor: opts.enemyFirst ? { player: 0, enemy: 1 } : { player: 1, enemy: 0 },
     round: 1,
     result: null,
     log: [],
@@ -98,8 +108,10 @@ export function createBattle(opts: {
   };
 }
 
-const fresh = (u: UnitSpec): Unit => ({
+const fresh = (u: UnitSpec, init: number): Unit => ({
   ...u,
+  initiative: 0,
+  init,
   hp: Math.min(u.maxHp, u.hp ?? u.maxHp),
   wp: u.willpower ?? 0,
   moveLeft: u.move,
@@ -123,7 +135,9 @@ function arrive(s: BattleState, specs: UnitSpec[]): { state: BattleState; ids: s
       }
     }
     if (!spot) continue;
-    state = { ...state, units: [...state.units, fresh({ ...spec, x: spot[0], y: spot[1] })] };
+    // Late arrivals act at the end of the round.
+    const last = Math.min(...state.units.map((u) => u.init)) - 1;
+    state = { ...state, units: [...state.units, fresh({ ...spec, x: spot[0], y: spot[1] }, last)] };
     ids.push(spec.id);
   }
   return { state, ids };
@@ -686,27 +700,18 @@ export function endTurn(s: BattleState, rng?: Rng): BattleState {
   throw new Error('No unit could take a turn');
 }
 
-/** Hand the turn to the next living unit of the other side (or the same side if the other is gone). */
+/** Initiative order, highest first: everyone who is standing. */
+export function turnOrder(s: BattleState): Unit[] {
+  return s.units.filter(alive).sort((a, b) => b.init - a.init);
+}
+
+/** Hand the turn to the next living unit in initiative order; after the last one a new round starts. */
 function advance(s: BattleState): BattleState {
-  const side = currentUnit(s).side;
-  const other: Side = side === 'player' ? 'enemy' : 'player';
-  const nextSide = roster(s, other).some(alive) ? other : side;
-  const list = roster(s, nextSide);
-  let cursor = s.cursor[nextSide];
-  let round = s.round;
-  let next: Unit | undefined;
-  for (let i = 0; i < list.length; i++) {
-    const idx = (cursor + i) % list.length;
-    if (alive(list[idx]!)) {
-      next = list[idx];
-      if (nextSide === 'player' && cursor + i >= list.length) round++;
-      cursor = idx + 1;
-      break;
-    }
-  }
-  if (!next) throw new Error('No living unit to act');
-  // The cursor is not wrapped here, so a new round is detected next time the search wraps past the end.
-  return { ...s, round, activeId: next.id, cursor: { ...s.cursor, [nextSide]: cursor } };
+  const order = turnOrder(s);
+  if (!order.length) throw new Error('No living unit to act');
+  const current = currentUnit(s).init;
+  const next = order.find((u) => u.init < current);
+  return next ? { ...s, activeId: next.id } : { ...s, round: s.round + 1, activeId: order[0]!.id };
 }
 
 /** The tile of a unit's dropped wand, if it lost one. */

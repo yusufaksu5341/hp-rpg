@@ -24,6 +24,7 @@ import {
   type CastOutcome,
   type Statuses,
   type Unit,
+  turnOrder,
 } from '../combat/battle';
 import { ENCOUNTERS, buildBattle } from '../combat/encounters';
 import { spell, spellCost, spellName } from '../content/spells';
@@ -89,6 +90,7 @@ export class BattleScene extends Phaser.Scene {
   private highlight!: Phaser.GameObjects.Graphics;
   private tokens = new Map<string, Phaser.GameObjects.Container>();
   private header!: Phaser.GameObjects.Text;
+  private order!: Phaser.GameObjects.Container;
   private hint!: Phaser.GameObjects.Text;
   private bar!: Phaser.GameObjects.Container;
   private endTurnBtn!: Button;
@@ -158,6 +160,7 @@ export class BattleScene extends Phaser.Scene {
     this.hint = this.add.text(this.ox, 58, t('battle.hint'), { fontFamily: fonts.body, fontSize: '17px', color: palette.parchment });
     this.endTurnBtn = new Button(this, width - 110, height - 52, t('battle.endTurn'), () => this.onEndTurn(), { width: 180, fontSize: 18 });
     this.bar = this.add.container(0, 0);
+    this.order = this.add.container(24, 108);
     this.economy = this.add.text(40, height - 104, '', { fontFamily: fonts.display, fontSize: '17px', color: palette.bone, stroke: palette.ink, strokeThickness: 4 });
 
     for (const u of this.state.units) this.tokens.set(u.id, this.makeToken(u));
@@ -451,6 +454,23 @@ export class BattleScene extends Phaser.Scene {
   }
 
   /** Every enemy shows what it will do next: an icon and the damage, with a line to its target. */
+  /** Who acts next: the rest of this round, then the start of the next one. */
+  private drawOrder(): void {
+    this.order.removeAll(true);
+    const all = turnOrder(this.state);
+    const at = all.findIndex((u) => u.id === this.state.activeId);
+    const queue = [...all.slice(Math.max(0, at)), ...all.slice(0, Math.max(0, at))].slice(0, 7);
+    this.order.add(this.add.text(0, 0, t('battle.order'), { fontFamily: fonts.display, fontSize: '17px', color: palette.gold }));
+    queue.forEach((u, i) => {
+      const y = 30 + i * 30;
+      const colour = u.side === 'player' ? palette.success : palette.failure;
+      const box = this.add.rectangle(0, y, 250, 26, hex(palette.ink), i === 0 ? 0.9 : 0.6).setOrigin(0).setStrokeStyle(i === 0 ? 2 : 1, hex(i === 0 ? palette.goldBright : colour), 0.8);
+      const n = this.add.text(8, y + 4, String(u.initiative), { fontFamily: fonts.display, fontSize: '15px', color: palette.goldBright });
+      const name = this.add.text(40, y + 4, u.name, { fontFamily: fonts.body, fontSize: '15px', color: colour }).setCrop(0, 0, 204, 24);
+      this.order.add([box, n, name]);
+    });
+  }
+
   private drawIntents(): void {
     const g = this.add.graphics();
     this.overlay.add(g);
@@ -525,6 +545,7 @@ export class BattleScene extends Phaser.Scene {
     const coming = this.state.reinforcements.find((r) => r.round > this.state.round);
     const warning = coming ? ` · ${t('battle.reinforce', { n: coming.round })}` : '';
     this.header.setText(`${t('battle.round', { n: this.state.round })} · ${t('battle.turn', { name: active.name })}${warning}`);
+    this.drawOrder();
     this.endTurnBtn.setEnabled(mine && !this.busy);
     if (mine && !this.usable(active, this.action)) this.action = this.usable(active, 'strike') ? 'strike' : this.action;
     this.drawBar(mine ? active : undefined);

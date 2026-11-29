@@ -202,6 +202,9 @@ export function summonSnake(s: BattleState, caster: Unit, near: Unit, turns: num
     icon: 'spell-snake',
     lifetime: turns,
     summoner: caster.id,
+    // It acts right after its summoner.
+    initiative: caster.initiative,
+    init: caster.init - 0.5 - s.spawned * 0.01,
     wp: 0,
     moveLeft: 0,
     acted: true,

@@ -58,6 +58,12 @@ export function addToDice(notation: string, n: number): string {
   return total === 0 ? m[1]! : `${m[1]}${total > 0 ? '+' : ''}${total}`;
 }
 
+function hashId(id: string): number {
+  let h = 2166136261;
+  for (const c of id) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return h >>> 0;
+}
+
 /** People carry wands; Inferi, wolves and spiders do not. */
 const wizard = (u: UnitData) => !!u.spells?.length && u.look?.body !== 'zombie' && u.look?.head !== 'wolf';
 
@@ -199,6 +205,8 @@ export function buildBattle(def: EncounterDef, state: GameState, locale: Locale)
     units: [playerUnit(state, px, py), ...allies, ...enemies],
     items: state.items,
     reinforcements,
+    // Initiative is rolled from the run's dice without advancing them.
+    seed: (state.rngState ^ hashId(def.id)) >>> 0,
     ...(late ? { gloom: true, enemyFirst: true } : {}),
     ...(late && def.tier === 'boss' ? { hazard: 2 } : {}),
   });
