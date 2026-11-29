@@ -46,9 +46,11 @@ export interface Plan {
 }
 
 /** Rough worth of putting a condition on a foe (or taking it off a friend). */
-const STATUS_VALUE: Partial<Record<StatusId, number>> = {
+export const STATUS_VALUE: Partial<Record<StatusId, number>> = {
   stunned: 5, petrified: 5, frightened: 4, silenced: 3, bleeding: 4, burning: 3, bound: 2, blinded: 2,
   sundered: 2, dancing: 2, slowed: 1.5, disarmed: 4, reflecting: 3, hidden: 3, animagus: 4, steadfast: 1,
+  frozen: 3, prone: 1, hoisted: 3, agony: 5, cursed: 6, warded: 2, bats: 2, sapped: 4, rooted: 2.5, roped: 3,
+  imperius: 7, dazzled: 1, confused: 3,
 };
 
 function at(s: BattleState, u: Unit, x: number, y: number): BattleState {
@@ -73,6 +75,8 @@ function scoreCast(s: BattleState, u: Unit, spellId: string, target: Unit): (Pla
     if (e.type === 'push' || e.type === 'pull') score += 0.5;
     if (e.type === 'summon') score += 5;
     if (e.type === 'revive') score += 10;
+    if (e.type === 'kill') score += target.hp;
+    if (e.type === 'sap') score += e.amount;
     if (e.type === 'cleanse') {
       const list = e.statuses === 'harmful' ? HARMFUL : e.statuses;
       score += list.filter((k) => target.statuses[k]).length * 3;
@@ -177,6 +181,16 @@ function run(state: BattleState, rng: Rng, u: Unit, a: PlannedAction, events: Ai
  * act, use a bonus action if one is worth it, then pass.
  */
 export function enemyTurn(s: BattleState, rng: Rng): { state: BattleState; events: AiEvent[] } {
+  const u = currentUnit(s);
+  if (!u.statuses.imperius) return playTurn(s, rng);
+  // Under the Imperius Curse: the unit fights for the other side this turn.
+  const flip = (st: BattleState, side: Unit['side']) => ({ ...st, units: st.units.map((v) => (v.id === u.id ? { ...v, side } : v)) });
+  const other = u.side === 'player' ? 'enemy' : 'player';
+  const r = playTurn(flip(s, other), rng);
+  return { ...r, state: flip(r.state, u.side) };
+}
+
+function playTurn(s: BattleState, rng: Rng): { state: BattleState; events: AiEvent[] } {
   const events: AiEvent[] = [];
   let state = s;
   const id = currentUnit(s).id;

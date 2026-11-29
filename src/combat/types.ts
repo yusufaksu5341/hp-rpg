@@ -50,6 +50,8 @@ export interface UnitSpec {
   summoner?: string;
   /** Act-two foes: go for the weakest and the leader, and play their shields. */
   cunning?: boolean;
+  /** The named villain an encounter is about: Avada Kedavra only halves it. */
+  boss?: boolean;
   /** Bosses with a second phase: at half health they shake everything off, rage and call for help. */
   phaseAdds?: UnitSpec[];
 }
@@ -94,6 +96,30 @@ export interface Statuses {
   lucky?: number;
   /** A boss in its second phase: hits 3 harder. */
   enraged?: number;
+  /** Glacius: cannot move; the next hit shatters the ice for 4 more. Fire thaws it. */
+  frozen?: number;
+  /** Knocked flat: 2 less movement next turn. */
+  prone?: number;
+  /** Levicorpus: dangling by the ankle, cannot move or strike. */
+  hoisted?: number;
+  /** Cruciatus: 3 damage a turn and no bonus action. */
+  agony?: number;
+  /** Sectumsempra: bleeds 3 a turn until Vulnera Sanentur closes it. */
+  cursed?: number;
+  /** A Patronus nearby: no fear, no despair auras. */
+  warded?: number;
+  /** Bat-Bogey bats: 1 damage a turn. */
+  bats?: number;
+  /** Dolohov's Curse: maximum health lowered by this much for the battle. */
+  sapped?: number;
+  /** Herbivicus roots: cannot move; casting tightens them; fire or light frees. */
+  rooted?: number;
+  /** Incarcerous ropes: cannot move or strike; may struggle free each turn. */
+  roped?: number;
+  /** Imperius: this turn the unit fights for the other side. */
+  imperius?: number;
+  /** Fireworks in the face: no bonus action. */
+  dazzled?: number;
 }
 
 export type StatusId = keyof Statuses;
@@ -148,6 +174,8 @@ export interface BattleState {
   gloom?: boolean;
   /** Unforgivable Curses the party has cast this battle. */
   dishonour?: number;
+  /** Big units hit by one Stunner this round: unit id -> round. A second Stunner the same round drops them. */
+  dazed?: Record<string, number>;
 }
 
 export type TurnEvent =
@@ -159,7 +187,10 @@ export type TurnEvent =
   | { type: 'vanish'; unitId: string }
   | { type: 'arrive'; unitId: string }
   | { type: 'hazard'; unitId: string; damage: number; downed: boolean }
-  | { type: 'phase'; unitId: string; summoned: string[] };
+  | { type: 'phase'; unitId: string; summoned: string[] }
+  | { type: 'agony' | 'bats' | 'cursed'; unitId: string; damage: number; downed: boolean }
+  | { type: 'freed'; unitId: string }
+  | { type: 'bump'; unitId: string; otherId: string };
 
 /** Why a hit did more (or less) damage than usual, for popups. */
 export type Bonus =
@@ -177,7 +208,11 @@ export type Bonus =
   | 'reflected'
   | 'fumbled'
   | 'lucky'
-  | 'enraged';
+  | 'enraged'
+  | 'shatter'
+  | 'ambush'
+  | 'unforgivable'
+  | 'killed';
 
 export interface AttackOutcome {
   attackerId: string;
@@ -189,6 +224,8 @@ export interface AttackOutcome {
   punch: boolean;
   /** Confused: the strike went nowhere. */
   fumbled?: boolean;
+  /** ...or into whoever stood next to the attacker. */
+  stray?: { unitId: string; damage: number; downed: boolean };
 }
 
 /** What happened to one unit hit by a spell (area spells hit several). */
@@ -205,6 +242,12 @@ export interface Hit {
   /** Its wand flew to this tile. */
   wandTo?: [number, number];
   revived?: boolean;
+  /** Reducto broke this rock. */
+  shattered?: [number, number];
+  /** Oppugno: foes next to the target the birds also pecked. */
+  splashed?: string[];
+  /** Units thrown aside by the blast, with where they landed. */
+  thrown?: { unitId: string; to: [number, number] }[];
   bonuses: Bonus[];
   downed: boolean;
 }
@@ -224,6 +267,8 @@ export interface CastOutcome {
   summoned?: string;
   /** Confused: the spell fizzled before it left the wand. */
   fumbled?: boolean;
+  /** A fizzled spell or a missed Confringo that struck someone else instead. */
+  stray?: { unitId: string; damage: number; downed: boolean };
   empower: number;
   // Totals over every hit, for older callers and quick checks.
   damage: number;

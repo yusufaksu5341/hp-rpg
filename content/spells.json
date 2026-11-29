@@ -10,12 +10,12 @@
   "pools": [
    "common"
   ],
-  "damage": "1d6",
   "effects": [
    {
     "type": "status",
     "status": "stunned",
-    "turns": 1
+    "turns": 1,
+    "twoForBig": true
    }
   ],
   "potterdb": "stunning-spell",
@@ -24,8 +24,8 @@
    "tr": "Sersemletme Büyüsü"
   },
   "desc": {
-   "en": "Knocks the target out for a turn. Hits on a stunned foe deal 50% more.",
-   "tr": "Hedefi bir tur bayıltır. Baygın hedefe vuruşlar %50 fazla hasar verir."
+   "en": "Knocks the target out for a turn; any hit wakes it, for 50% more. Giants and bosses need two Stunners in one round.",
+   "tr": "Hedefi bir tur bayıltır; herhangi bir vuruş onu %50 fazla hasarla uyandırır. Devler ve bosslar için aynı turda iki Stupefy gerekir."
   },
   "incantation": "Stupefy"
  },
@@ -40,11 +40,12 @@
   "pools": [
    "common"
   ],
-  "damage": "1d6",
+  "damage": "1d4",
   "effects": [
    {
     "type": "disarm",
     "chance": 0.4,
+    "helpless": 0.7,
     "distance": 2
    }
   ],
@@ -54,24 +55,23 @@
    "tr": "Silahsızlandırma Tılsımı"
   },
   "desc": {
-   "en": "Always hurts. 40% of the time the wand flies 2 tiles away: no spells until its owner picks it up or it flies back in 2 turns.",
-   "tr": "Her zaman hasar verir. %40 ihtimalle asa 2 kare öteye uçar: sahibi gidip alana ya da asa 2 tur sonra geri dönene kadar büyü yapamaz."
+   "en": "Always hurts. 40% of the time the wand flies 2 tiles away (70% if the target is held or stunned): no spells until it is picked up or flies back.",
+   "tr": "Her zaman hasar verir. %40 ihtimalle asa 2 kare uçar (hedef tutuluyor ya da baygınsa %70): alınana ya da geri dönene kadar büyü yok."
   },
   "incantation": "Expelliarmus"
  },
  {
   "id": "protego",
   "icon": "spell-shield",
-  "kind": "ward",
+  "kind": "utility",
   "target": "ally",
   "range": 3,
-  "cooldown": 4,
+  "cooldown": 3,
   "rarity": "common",
   "pools": [
    "common"
   ],
   "cost": "bonus",
-  "amount": "4",
   "effects": [
    {
     "type": "status",
@@ -85,8 +85,8 @@
    "tr": "Kalkan Tılsımı"
   },
   "desc": {
-   "en": "Bonus action. Shield 4, and the next enemy spell aimed at them bounces back at its caster.",
-   "tr": "Bonus eylem. 4 kalkan verir ve onlara atılan bir sonraki düşman büyüsü sahibine geri seker."
+   "en": "Bonus action. The next enemy spell aimed at the ally bounces back at its caster. Useless against the Unforgivable Curses.",
+   "tr": "Bonus eylem. Dosta atılan bir sonraki düşman büyüsü sahibine geri sekiyor. Affedilmez Lanetlere işlemez."
   },
   "incantation": "Protego"
  },
@@ -102,7 +102,7 @@
    "common"
   ],
   "cost": "bonus",
-  "amount": "1d6+1",
+  "amount": "4",
   "effects": [
    {
     "type": "cleanse",
@@ -117,10 +117,11 @@
    "tr": "Episkey"
   },
   "desc": {
-   "en": "Bonus action. A quick patch-up that also stops bleeding.",
-   "tr": "Bonus eylem. Hızlı bir pansuman; kanamayı da durdurur."
+   "en": "Bonus action. Mends small hurts: heals 4, but never above half health. Stops ordinary bleeding.",
+   "tr": "Bonus eylem. Küçük yaraları onarır: 4 iyileştirir ama canın yarısını geçmez. Normal kanamayı durdurur."
   },
-  "incantation": "Episkey"
+  "incantation": "Episkey",
+  "healCap": "half"
  },
  {
   "id": "impedimenta",
@@ -138,7 +139,7 @@
    {
     "type": "status",
     "status": "slowed",
-    "turns": 2
+    "turns": 3
    }
   ],
   "potterdb": "impediment-jinx",
@@ -147,8 +148,8 @@
    "tr": "Engelleme Lanetçiği"
   },
   "desc": {
-   "en": "Slows the target for 2 turns: 1 tile of movement and no bonus action.",
-   "tr": "Hedefi 2 tur yavaşlatır: 1 kare hareket, bonus eylem yok."
+   "en": "Stops an attacker in its tracks: slowed for 3 turns. Works on beasts as well as wizards.",
+   "tr": "Saldıranı olduğu yerde yavaşlatır: 3 tur yavaş. Büyücülerde olduğu kadar yaratıklarda da işe yarar."
   },
   "incantation": "Impedimenta"
  },
@@ -165,7 +166,7 @@
    "veela",
    "house_elf"
   ],
-  "damage": "1d6",
+  "damage": "1d4",
   "effects": [
    {
     "type": "status",
@@ -179,8 +180,8 @@
    "tr": "Ateş Yakma Büyüsü"
   },
   "desc": {
-   "en": "Sets the target alight: 2 damage a turn for 3 turns.",
-   "tr": "Hedefi tutuşturur: 3 tur boyunca her tur 2 hasar."
+   "en": "Sets the target alight for 3 turns. Fire thaws ice and burns away roots.",
+   "tr": "Hedefi 3 tur tutuşturur. Ateş buzu eritir, kökleri yakar."
   },
   "incantation": "Incendio"
  },
@@ -211,8 +212,8 @@
    "tr": "Tam Beden Bağlama Laneti"
   },
   "desc": {
-   "en": "Risky. Turns the target to stone for 2 turns. Stone takes only half damage.",
-   "tr": "Riskli. Hedefi 2 tur taşa çevirir. Taş sadece yarım hasar alır."
+   "en": "Risky. Stiff as a board for 2 turns: no turns, but stone takes only half damage.",
+   "tr": "Riskli. 2 tur tahta gibi kaskatı: tur kaybeder ama taş yalnızca yarım hasar alır."
   },
   "incantation": "Petrificus Totalus"
  },
@@ -237,15 +238,16 @@
    "tr": "Patlatma Laneti"
   },
   "desc": {
-   "en": "Risky. Explodes, hitting everyone within 1 tile of the target, friends too.",
-   "tr": "Riskli. Patlar; hedefin 1 kare çevresindeki herkese vurur, dostlara da."
+   "en": "Risky. Explodes, hitting everyone within 1 tile of the target, friends too. A miss ricochets into someone near you.",
+   "tr": "Riskli. Patlar, hedefin 1 kare çevresindeki herkese vurur, dostlara da. Iskalarsa yakınındaki birine seker."
   },
-  "incantation": "Confringo"
+  "incantation": "Confringo",
+  "ricochet": true
  },
  {
   "id": "glacius",
   "icon": "spell-ice",
-  "kind": "save",
+  "kind": "attack",
   "target": "enemy",
   "range": 4,
   "cooldown": 3,
@@ -255,12 +257,11 @@
    "house_elf",
    "centaur"
   ],
-  "damage": "1d6",
-  "save": "dex",
+  "damage": "1d4",
   "effects": [
    {
     "type": "status",
-    "status": "bound",
+    "status": "frozen",
     "turns": 2
    }
   ],
@@ -270,8 +271,8 @@
    "tr": "Dondurma Büyüsü"
   },
   "desc": {
-   "en": "Freezes the target's feet: it cannot move for 2 turns.",
-   "tr": "Hedefin ayaklarını dondurur: 2 tur hareket edemez."
+   "en": "Freezes the target for 2 turns: it cannot move, and the next hit shatters the ice for 4 more. Fire thaws it.",
+   "tr": "Hedefi 2 tur dondurur: hareket edemez, bir sonraki vuruş buzu kırıp 4 fazla hasar verir. Ateş çözer."
   },
   "incantation": "Glacius"
  },
@@ -281,7 +282,7 @@
   "kind": "attack",
   "target": "enemy",
   "range": 3,
-  "cooldown": 2,
+  "cooldown": 3,
   "rarity": "common",
   "pools": [
    "half_giant",
@@ -291,7 +292,8 @@
   "effects": [
    {
     "type": "push",
-    "tiles": 3
+    "tiles": 3,
+    "slam": 3
    }
   ],
   "potterdb": "banishing-charm",
@@ -300,8 +302,8 @@
    "tr": "Kovma Tılsımı"
   },
   "desc": {
-   "en": "Banishes the target 3 tiles. Slamming into a wall or someone hurts both.",
-   "tr": "Hedefi 3 kare savurur. Duvara ya da birine çarparsa ikisi de hasar alır."
+   "en": "Banishes the target 3 tiles. Slamming into a wall or someone hurts both for 3.",
+   "tr": "Hedefi 3 kare uzağa savurur. Duvara ya da birine çarparsa ikisi de 3 hasar alır."
   },
   "incantation": "Depulso"
  },
@@ -309,7 +311,7 @@
   "id": "diffindo",
   "icon": "spell-break",
   "kind": "attack",
-  "target": "enemy",
+  "target": "any",
   "range": 3,
   "cooldown": 3,
   "rarity": "common",
@@ -322,7 +324,17 @@
    {
     "type": "status",
     "status": "sundered",
-    "turns": 2
+    "turns": 2,
+    "when": "enemy"
+   },
+   {
+    "type": "cleanse",
+    "statuses": [
+     "roped",
+     "rooted",
+     "bound"
+    ],
+    "when": "ally"
    }
   ],
   "potterdb": "severing-charm",
@@ -331,8 +343,8 @@
    "tr": "Kesme Tılsımı"
   },
   "desc": {
-   "en": "Cuts robes and armour open: the target takes 2 more damage from everything for 2 turns.",
-   "tr": "Cübbeyi ve zırhı yarar: hedef 2 tur boyunca her şeyden 2 fazla hasar alır."
+   "en": "On a foe: cuts robes and armour, 2 more damage from everything for 2 turns. On an ally: cuts ropes and roots away.",
+   "tr": "Düşmana: cübbeyi ve zırhı keser, 2 tur her şeyden 2 fazla hasar alır. Dosta: ipleri ve kökleri keser."
   },
   "incantation": "Diffindo"
  },
@@ -353,6 +365,10 @@
   "effects": [
    {
     "type": "pierce"
+   },
+   {
+    "type": "shatter",
+    "damage": 2
    }
   ],
   "potterdb": "reductor-curse",
@@ -361,8 +377,8 @@
    "tr": "Ufalama Laneti"
   },
   "desc": {
-   "en": "Risky. Blasts straight through shields.",
-   "tr": "Riskli. Kalkanları delip geçer."
+   "en": "Risky. Blasts through shields, and a rock next to the target bursts apart for 2 more.",
+   "tr": "Riskli. Kalkanları deler; hedefin yanındaki kaya parçalanıp 2 fazla hasar verir."
   },
   "incantation": "Reducto"
  },
@@ -408,7 +424,7 @@
    "house_elf",
    "centaur"
   ],
-  "amount": "1d6",
+  "amount": "2",
   "effects": [
    {
     "type": "cleanse",
@@ -423,15 +439,16 @@
    "tr": "Su Yapma Büyüsü"
   },
   "desc": {
-   "en": "Douses fire and washes wounds.",
-   "tr": "Ateşi söndürür ve yaraları yıkar."
+   "en": "A jet of water over an ally and everyone next to them: puts out fire and heals 2 each.",
+   "tr": "Bir dostun ve yanındakilerin üstüne su fışkırtır: ateşi söndürür, her birini 2 iyileştirir."
   },
-  "incantation": "Aguamenti"
+  "incantation": "Aguamenti",
+  "area": 1
  },
  {
   "id": "herbivicus",
   "icon": "spell-vine",
-  "kind": "save",
+  "kind": "utility",
   "target": "enemy",
   "range": 3,
   "cooldown": 4,
@@ -440,14 +457,12 @@
    "centaur",
    "house_elf"
   ],
-  "damage": "1d4",
-  "save": "str",
   "area": 1,
   "effects": [
    {
     "type": "status",
-    "status": "bound",
-    "turns": 1
+    "status": "rooted",
+    "turns": 2
    }
   ],
   "potterdb": "herbivicus-charm",
@@ -456,8 +471,8 @@
    "tr": "Herbivicus Tılsımı"
   },
   "desc": {
-   "en": "Roots burst up around the target and hold everyone within 1 tile for a turn.",
-   "tr": "Hedefin çevresinden kökler fışkırır ve 1 kare içindeki herkesi bir tur tutar."
+   "en": "Devil's Snare grabs everyone within 1 tile for 2 turns. Casting while held tightens it; fire or light frees them.",
+   "tr": "Şeytan Kapanı 1 kare çevresindeki herkesi 2 tur yakalar. Tutulurken büyü yapmak onu sıkılaştırır; ateş ya da ışık kurtarır."
   },
   "incantation": "Herbivicus"
  },
@@ -472,11 +487,19 @@
   "pools": [
    "common"
   ],
-  "damage": "2d4",
+  "damage": "3d6",
   "effects": [
    {
     "type": "push",
-    "tiles": 2
+    "tiles": 3,
+    "when": "weak"
+   },
+   {
+    "type": "allies",
+    "around": "caster",
+    "radius": 2,
+    "status": "warded",
+    "turns": 2
    }
   ],
   "potterdb": "patronus-charm",
@@ -485,10 +508,11 @@
    "tr": "Patronus Tılsımı"
   },
   "desc": {
-   "en": "The only real weapon against Dementors. Drives any target back 2 tiles.",
-   "tr": "Ruh Emicilere karşı tek gerçek silah. Her hedefi 2 kare geri sürer."
+   "en": "Against Dementors: heavy damage and they flee 3 tiles. Harms nobody else. Allies within 2 of you are warded from fear and despair for 2 turns.",
+   "tr": "Ruh Emicilere karşı: ağır hasar ve 3 kare kaçarlar. Başka kimseye zarar vermez. 2 kare çevrendeki dostlar 2 tur korkuya ve umutsuzluğa karşı korunur."
   },
-  "incantation": "Expecto Patronum"
+  "incantation": "Expecto Patronum",
+  "damageWhen": "weak"
  },
  {
   "id": "incarcerous",
@@ -508,7 +532,7 @@
   "effects": [
    {
     "type": "status",
-    "status": "bound",
+    "status": "roped",
     "turns": 3
    }
   ],
@@ -518,8 +542,8 @@
    "tr": "Bağlama Büyüsü"
   },
   "desc": {
-   "en": "Risky. Ropes bind the target for 3 turns. It can still cast, but cannot move.",
-   "tr": "Riskli. Halatlar hedefi 3 tur bağlar. Büyü yapabilir ama yürüyemez."
+   "en": "Risky. Ropes tie the target for 3 turns: no walking, no strikes, though it can still cast. Each turn it may struggle free.",
+   "tr": "Riskli. İpler hedefi 3 tur bağlar: yürüyemez, vuramaz ama büyü yapabilir. Her tur kurtulmaya çalışabilir."
   },
   "incantation": "Incarcerous"
  },
@@ -535,7 +559,7 @@
    "veela",
    "centaur"
   ],
-  "damage": "1d6",
+  "damage": "1d4",
   "effects": [
    {
     "type": "push",
@@ -543,7 +567,7 @@
    },
    {
     "type": "status",
-    "status": "slowed",
+    "status": "prone",
     "turns": 1
    }
   ],
@@ -553,8 +577,8 @@
    "tr": "Everte Statum"
   },
   "desc": {
-   "en": "Flips the target 2 tiles back; it lands dazed and slowed.",
-   "tr": "Hedefi 2 kare geriye fırlatır; sersem ve yavaş düşer."
+   "en": "Flips the target 2 tiles back; it lands flat and has 2 less movement next turn.",
+   "tr": "Hedefi 2 kare geriye fırlatır; yere yapışır ve bir sonraki tur 2 kare az yürür."
   },
   "incantation": "Everte Statum"
  },
@@ -575,6 +599,7 @@
    {
     "type": "cleanse",
     "statuses": [
+     "cursed",
      "bleeding",
      "burning"
     ]
@@ -586,8 +611,8 @@
    "tr": "Vulnera Sanentur"
   },
   "desc": {
-   "en": "Sings deep wounds closed and stops bleeding.",
-   "tr": "Derin yaraları şarkıyla kapatır ve kanamayı durdurur."
+   "en": "Sings deep wounds closed. The only cure for a Sectumsempra wound; also stops bleeding and fire.",
+   "tr": "Derin yaraları şarkıyla kapatır. Sectumsempra yarasının tek ilacı; kanamayı ve ateşi de durdurur."
   },
   "incantation": "Vulnera Sanentur"
  },
@@ -602,11 +627,23 @@
   "pools": [
    "common"
   ],
-  "damage": "1d6",
+  "damage": "1d4",
   "effects": [
    {
     "type": "push",
-    "tiles": 1
+    "tiles": 2,
+    "when": "weak"
+   },
+   {
+    "type": "status",
+    "status": "frightened",
+    "turns": 1,
+    "when": "weak"
+   },
+   {
+    "type": "push",
+    "tiles": 1,
+    "when": "notWeak"
    }
   ],
   "potterdb": "spider-banishing-charm",
@@ -615,8 +652,8 @@
    "tr": "Örümcek Kovma Tılsımı"
   },
   "desc": {
-   "en": "Blows a target back a tile. Spiders take triple damage.",
-   "tr": "Hedefi bir kare geri savurur. Örümcekler üç kat hasar alır."
+   "en": "Spiders take triple damage, are blown 2 tiles back and panic. Anyone else is only pushed a tile.",
+   "tr": "Örümcekler üç kat hasar alır, 2 kare savrulur ve paniğe kapılır. Diğerleri yalnızca bir kare itilir."
   },
   "incantation": "Arania Exumai"
  },
@@ -626,7 +663,7 @@
   "kind": "attack",
   "target": "enemy",
   "range": 3,
-  "cooldown": 4,
+  "cooldown": 3,
   "rarity": "common",
   "pools": [
    "common"
@@ -636,7 +673,10 @@
    {
     "type": "status",
     "status": "blinded",
-    "turns": 2
+    "turns": 1
+   },
+   {
+    "type": "reveal"
    }
   ],
   "potterdb": "lumos-maxima",
@@ -645,8 +685,8 @@
    "tr": "Lumos Maxima"
   },
   "desc": {
-   "en": "A blinding flash: the target can only reach 1 tile for 2 turns.",
-   "tr": "Kör edici bir parlama: hedef 2 tur sadece 1 kareye uzanabilir."
+   "en": "A ball of blinding light: the target can only reach 1 tile next turn, and every hidden foe in range is seen. Inferi hate it.",
+   "tr": "Kör edici bir ışık topu: hedef bir sonraki tur yalnızca 1 kareye uzanabilir ve menzildeki her saklı düşman görünür. Ölü bedenler ondan nefret eder."
   },
   "incantation": "Lumos Maxima"
  },
@@ -666,6 +706,9 @@
    {
     "type": "pull",
     "tiles": 2
+   },
+   {
+    "type": "snatch"
    }
   ],
   "potterdb": "summoning-charm",
@@ -674,8 +717,8 @@
    "tr": "Çağırma Tılsımı"
   },
   "desc": {
-   "en": "Bonus action. Drags the target 2 tiles towards you.",
-   "tr": "Bonus eylem. Hedefi 2 kare sana doğru çeker."
+   "en": "Bonus action. Drags the target 2 tiles towards you. A disarmed foe's wand flies to you instead, so it cannot pick it up.",
+   "tr": "Bonus eylem. Hedefi 2 kare sana çeker. Silahsız bir düşmanın asası sana uçar, böylece onu yerden alamaz."
   },
   "incantation": "Accio"
  },
@@ -683,7 +726,7 @@
   "id": "finite",
   "icon": "spell-sparkles",
   "kind": "utility",
-  "target": "ally",
+  "target": "any",
   "range": 3,
   "cooldown": 3,
   "rarity": "common",
@@ -694,7 +737,19 @@
   "effects": [
    {
     "type": "cleanse",
-    "statuses": "harmful"
+    "statuses": "harmful",
+    "when": "ally"
+   },
+   {
+    "type": "cleanse",
+    "statuses": [
+     "shield",
+     "reflecting",
+     "hidden",
+     "steadfast",
+     "warded"
+    ],
+    "when": "enemy"
    }
   ],
   "potterdb": "general-counter-spell",
@@ -703,8 +758,8 @@
    "tr": "Finite Incantatem"
   },
   "desc": {
-   "en": "Bonus action. Ends every jinx on an ally: stuns, binds, slows, fire, bleeding.",
-   "tr": "Bonus eylem. Bir dosttaki tüm lanetleri bitirir: bayılma, bağ, yavaşlık, ateş, kanama."
+   "en": "Bonus action. On an ally: ends every jinx. On a foe: strips its shields, Protego, disguise and steadiness.",
+   "tr": "Bonus eylem. Dosta: bütün nazarları bozar. Düşmana: kalkanlarını, Protego'sunu, kılığını ve sarsılmazlığını söker."
   },
   "incantation": "Finite Incantatem"
  },
@@ -731,8 +786,8 @@
    "tr": "Canlandırma Büyüsü"
   },
   "desc": {
-   "en": "Wakes a fallen ally next to you with 6 health.",
-   "tr": "Yanındaki düşmüş bir dostu 6 canla ayıltır."
+   "en": "Wakes a fallen ally next to you with 6 health, or brings a Stunned or Petrified ally round at once.",
+   "tr": "Yanındaki düşmüş bir dostu 6 canla kaldırır ya da baygın veya taşlaşmış bir dostu hemen ayıltır."
   },
   "incantation": "Rennervate"
  },
@@ -760,8 +815,8 @@
    "tr": "Havaya Kaldırma Tılsımı"
   },
   "desc": {
-   "en": "Drops something heavy on the target: 5 more damage if it stands next to a rock, tree or the edge.",
-   "tr": "Hedefin üstüne ağır bir şey düşürür: kaya, ağaç ya da kenarın yanındaysa 5 fazla hasar."
+   "en": "Drops something heavy on the target: 5 more next to a rock, tree or the edge, and twice that on giants.",
+   "tr": "Hedefin üstüne ağır bir şey düşürür: kaya, ağaç ya da kenar yanındaysa 5 fazla; devlere bunun iki katı."
   },
   "incantation": "Wingardium Leviosa"
  },
@@ -821,30 +876,28 @@
    "tr": "Dans Ettiren Ayaklar Büyüsü"
   },
   "desc": {
-   "en": "Its legs start dancing: for 2 turns it stumbles 2 tiles at random and cannot walk where it wants.",
-   "tr": "Bacakları dans etmeye başlar: 2 tur boyunca rastgele 2 kare sendeler, istediği yere yürüyemez."
+   "en": "Its legs dance for 2 turns: it stumbles 2 tiles at random, and dancing into someone knocks both flat.",
+   "tr": "Bacakları 2 tur dans eder: rastgele 2 kare sendeler; birine çarparsa ikisi de yere yapışır."
   },
   "incantation": "Tarantallegra"
  },
  {
   "id": "crucio",
   "icon": "spell-skull",
-  "kind": "save",
+  "kind": "attack",
   "target": "enemy",
   "range": 3,
-  "cooldown": 4,
+  "cooldown": 5,
   "rarity": "rare",
   "pools": [
    "enemy"
   ],
-  "damage": "2d6",
-  "save": "con",
-  "gamble": true,
+  "damage": "1d6",
   "effects": [
    {
     "type": "status",
-    "status": "stunned",
-    "turns": 1
+    "status": "agony",
+    "turns": 3
    }
   ],
   "potterdb": "cruciatus-curse",
@@ -853,8 +906,8 @@
    "tr": "Cruciatus Laneti"
   },
   "desc": {
-   "en": "Risky. Agony: heavy damage and the target loses its next turn.",
-   "tr": "Riskli. Işkence: ağır hasar ve hedef bir sonraki turunu kaybeder."
+   "en": "Unforgivable. Agony for 3 turns: 3 damage a turn and no bonus actions. No shield or Protego stops it.",
+   "tr": "Affedilmez. 3 tur ıstırap: tur başına 3 hasar ve bonus eylem yok. Hiçbir kalkan ya da Protego durduramaz."
   },
   "incantation": "Crucio",
   "unforgivable": true
@@ -871,14 +924,13 @@
    "enemy",
    "signature"
   ],
-  "damage": "2d6",
+  "damage": "1d6",
   "gamble": true,
   "signature": "dolohov",
   "effects": [
    {
-    "type": "status",
-    "status": "bleeding",
-    "turns": 3
+    "type": "sap",
+    "amount": 4
    }
   ],
   "potterdb": "antonin-dolohov-s-curse",
@@ -887,8 +939,8 @@
    "tr": "Dolohov'un Laneti"
   },
   "desc": {
-   "en": "Risky. A slash of purple flame that leaves the target bleeding 3 a turn.",
-   "tr": "Riskli. Hedefi her tur 3 kanatan mor bir alev kesiği."
+   "en": "Risky. A slash of purple flame that hurts inside: maximum health drops by 4 for the rest of the battle.",
+   "tr": "Riskli. İçeriden yakan mor bir alev: en yüksek can savaş boyunca 4 düşer."
   },
   "incantation": "(silent)"
  },
@@ -910,6 +962,11 @@
     "type": "status",
     "status": "animagus",
     "turns": 3
+   },
+   {
+    "type": "status",
+    "status": "warded",
+    "turns": 3
    }
   ],
   "name": {
@@ -917,8 +974,8 @@
    "tr": "Patiayak"
   },
   "desc": {
-   "en": "Bonus action. Sirius becomes a huge black dog for 3 turns: +2 movement, bites for 2d6+2, no spells.",
-   "tr": "Bonus eylem. Sirius 3 tur dev bir kara köpeğe dönüşür: +2 hareket, 2d6+2 ısırık, büyü yok."
+   "en": "Bonus action. Sirius becomes a huge black dog for 3 turns: +2 movement, bites for 2d6+2, no spells, and Dementors cannot touch him.",
+   "tr": "Bonus eylem. Sirius 3 tur kocaman kara bir köpeğe dönüşür: +2 hareket, 2d6+2 ısırık, büyü yok ve Ruh Emiciler ona dokunamaz."
   },
   "incantation": "(transforms)"
  },
@@ -947,15 +1004,15 @@
    "tr": "Metamorfmagus"
   },
   "desc": {
-   "en": "Bonus action. Tonks changes her face: enemies cannot target her for 2 turns, or until she attacks.",
-   "tr": "Bonus eylem. Tonks yüzünü değiştirir: düşmanlar onu 2 tur ya da o saldırana kadar hedef alamaz."
+   "en": "Bonus action. Tonks changes her face: enemies cannot target her for 2 turns, and her first attack from hiding hits 2 harder.",
+   "tr": "Bonus eylem. Tonks yüzünü değiştirir: düşmanlar 2 tur onu hedefleyemez ve saklıyken ilk saldırısı 2 fazla vurur."
   },
   "incantation": "(changes face)"
  },
  {
   "id": "riddikulus",
   "icon": "spell-sparkles",
-  "kind": "save",
+  "kind": "utility",
   "target": "enemy",
   "range": 3,
   "cooldown": 3,
@@ -963,14 +1020,27 @@
   "pools": [
    "signature"
   ],
-  "damage": "1d4",
-  "save": "wis",
   "signature": "lupin",
   "effects": [
    {
     "type": "status",
     "status": "frightened",
-    "turns": 2
+    "turns": 2,
+    "when": "fearsome"
+   },
+   {
+    "type": "status",
+    "status": "frightened",
+    "turns": 1,
+    "when": "notFearsome"
+   },
+   {
+    "type": "allies",
+    "around": "target",
+    "radius": 1,
+    "cleanse": [
+     "frightened"
+    ]
    }
   ],
   "potterdb": "boggart-banishing-spell",
@@ -979,10 +1049,12 @@
    "tr": "Böcürt Kovma Büyüsü"
   },
   "desc": {
-   "en": "Laughter breaks fear: the target cannot take actions for 2 turns.",
-   "tr": "Kahkaha korkuyu kırar: hedef 2 tur eylem yapamaz."
+   "en": "Laughter beats fear. Creatures of fear take heavy damage and freeze for 2 turns; anyone else loses one action. Allies near the target stop being afraid.",
+   "tr": "Kahkaha korkuyu yener. Korku yaratıkları ağır hasar alır ve 2 tur donup kalır; diğerleri bir eylem kaybeder. Hedefin yanındaki dostların korkusu geçer."
   },
-  "incantation": "Riddikulus"
+  "incantation": "Riddikulus",
+  "damage": "2d6",
+  "damageWhen": "fearsome"
  },
  {
   "id": "sectumsempra",
@@ -995,14 +1067,14 @@
   "pools": [
    "signature"
   ],
-  "damage": "2d6",
+  "damage": "2d4",
   "gamble": true,
   "signature": "prince",
   "effects": [
    {
     "type": "status",
-    "status": "bleeding",
-    "turns": 3
+    "status": "cursed",
+    "turns": 99
    }
   ],
   "potterdb": "sectumsempra",
@@ -1011,8 +1083,8 @@
    "tr": "Sectumsempra"
   },
   "desc": {
-   "en": "Risky. \"For enemies.\" Deep cuts that bleed 3 a turn until healed.",
-   "tr": "Riskli. \"Düşmanlar için.\" İyileştirilene kadar her tur 3 kanayan derin kesikler."
+   "en": "Risky. \"For enemies.\" Cuts that will not close: 3 damage every turn until Vulnera Sanentur heals them.",
+   "tr": "Riskli. \"Düşmanlar için.\" Kapanmayan kesikler: Vulnera Sanentur iyileştirene kadar her tur 3 hasar."
   },
   "incantation": "Sectumsempra"
  },
@@ -1022,7 +1094,7 @@
   "kind": "save",
   "target": "enemy",
   "range": 3,
-  "cooldown": 3,
+  "cooldown": 4,
   "rarity": "uncommon",
   "pools": [
    "signature"
@@ -1032,12 +1104,12 @@
   "effects": [
    {
     "type": "status",
-    "status": "stunned",
+    "status": "hoisted",
     "turns": 1
    },
    {
     "type": "disarm",
-    "chance": 0.5,
+    "chance": 0.4,
     "distance": 1
    }
   ],
@@ -1047,10 +1119,11 @@
    "tr": "Levicorpus"
   },
   "desc": {
-   "en": "Hoists the target by the ankle: it loses a turn and may drop its wand.",
-   "tr": "Hedefi ayak bileğinden havaya asar: bir tur kaybeder ve asasını düşürebilir."
+   "en": "Risky. Hoists the target by the ankle for a turn: it cannot move or strike, and 40% of the time its wand falls.",
+   "tr": "Riskli. Hedefi bir tur ayak bileğinden havaya asar: yürüyemez, vuramaz ve %40 ihtimalle asası düşer."
   },
-  "incantation": "Levicorpus"
+  "incantation": "Levicorpus",
+  "gamble": true
  },
  {
   "id": "bat_bogey",
@@ -1063,17 +1136,17 @@
   "pools": [
    "signature"
   ],
-  "damage": "1d6",
+  "damage": "1d4",
   "signature": "ginny",
   "effects": [
    {
     "type": "status",
-    "status": "blinded",
-    "turns": 1
+    "status": "bats",
+    "turns": 3
    },
    {
     "type": "status",
-    "status": "frightened",
+    "status": "blinded",
     "turns": 1
    }
   ],
@@ -1083,8 +1156,8 @@
    "tr": "Yarasa Sümük Laneti"
   },
   "desc": {
-   "en": "Bogeys turn into bats: the target is blinded and frightened for a turn.",
-   "tr": "Sümükler yarasaya döner: hedef bir tur kör ve korkmuş olur."
+   "en": "Bogeys turn into bats that peck for 1 a turn for 3 turns. The target can only reach 1 tile next turn.",
+   "tr": "Sümükler yarasaya dönüşür, 3 tur her tur 1 hasar verir. Hedef bir sonraki tur yalnızca 1 kareye uzanabilir."
   },
   "incantation": "(Ginny's hex)"
  },
@@ -1107,6 +1180,11 @@
     "type": "status",
     "status": "burning",
     "turns": 2
+   },
+   {
+    "type": "status",
+    "status": "dazzled",
+    "turns": 1
    }
   ],
   "name": {
@@ -1114,8 +1192,8 @@
    "tr": "Weasley'lerin Yangın Fişekleri"
   },
   "desc": {
-   "en": "Fireworks burst over everyone within 1 tile of the target and set them alight.",
-   "tr": "Havai fişekler hedefin 1 kare çevresindeki herkesin üstünde patlar ve onları tutuşturur."
+   "en": "Fireworks burst over everyone within 1 tile of the target: they catch fire and lose their next bonus action.",
+   "tr": "Havai fişekler hedefin 1 kare çevresindeki herkesin üstünde patlar: tutuşurlar ve sonraki bonus eylemlerini kaybederler."
   },
   "incantation": "(fireworks)"
  },
@@ -1194,7 +1272,7 @@
   "effects": [
    {
     "type": "push",
-    "tiles": 3
+    "tiles": 2
    }
   ],
   "name": {
@@ -1202,10 +1280,11 @@
    "tr": "Cin Büyüsü"
   },
   "desc": {
-   "en": "Bonus action. A snap of the fingers flings the target 3 tiles, the way Dobby threw Lucius Malfoy.",
-   "tr": "Bonus eylem. Bir parmak şıklatması hedefi 3 kare fırlatır; Dobby'nin Lucius Malfoy'u fırlattığı gibi."
+   "en": "Bonus action. A snap of the fingers flings the target 2 tiles, the way Dobby threw Lucius Malfoy. Needs no wand: works while disarmed or silenced.",
+   "tr": "Bonus eylem. Bir parmak şıklatması hedefi 2 kare fırlatır, Dobby'nin Lucius Malfoy'u attığı gibi. Asa gerekmez: silahsız ya da susturulmuşken de işler."
   },
-  "incantation": "(a snap of the fingers)"
+  "incantation": "(a snap of the fingers)",
+  "wandless": true
  },
  {
   "id": "umbrella_jinx",
@@ -1218,13 +1297,18 @@
   "pools": [
    "signature"
   ],
-  "damage": "1d8",
+  "damage": "1d6",
   "signature": "hagrid",
   "effects": [
    {
     "type": "status",
     "status": "frightened",
     "turns": 1
+   },
+   {
+    "type": "status",
+    "status": "slowed",
+    "turns": 2
    }
   ],
   "name": {
@@ -1232,15 +1316,15 @@
    "tr": "Pembe Şemsiye"
   },
   "desc": {
-   "en": "Hagrid's hidden wand: a pig's tail sprouts and the target panics, losing its next action.",
-   "tr": "Hagrid'in gizli asası: domuz kuyruğu çıkar, hedef paniğe kapılır ve bir sonraki eylemini kaybeder."
+   "en": "Hagrid's hidden wand: a pig's tail sprouts, the target panics, losing its next action, and waddles slowly for 2 turns.",
+   "tr": "Hagrid'in gizli asası: bir domuz kuyruğu çıkar, hedef paniğe kapılıp sonraki eylemini kaybeder ve 2 tur yavaşça paytak paytak yürür."
   },
   "incantation": "(umbrella poke)"
  },
  {
   "id": "confundo",
   "icon": "spell-swirl",
-  "kind": "save",
+  "kind": "utility",
   "target": "enemy",
   "range": 4,
   "cooldown": 3,
@@ -1248,8 +1332,6 @@
   "pools": [
    "common"
   ],
-  "damage": "1d4",
-  "save": "wis",
   "effects": [
    {
     "type": "status",
@@ -1263,8 +1345,8 @@
    "tr": "Şaşırtma Tılsımı"
   },
   "desc": {
-   "en": "Muddles the target for 2 turns: each strike or spell it tries has a 50% chance to fizzle.",
-   "tr": "Hedefin aklını 2 tur karıştırır: denediği her vuruş ya da büyü %50 ihtimalle boşa gider."
+   "en": "Muddles the target for 2 turns: each strike or spell has a 50% chance to fizzle, and a fizzle may hit whoever stands next to it.",
+   "tr": "Hedefin aklını 2 tur karıştırır: her vuruş ya da büyü %50 ihtimalle boşa gider ve boşa giden yanındakine çarpabilir."
   },
   "incantation": "Confundo"
  },
@@ -1284,7 +1366,7 @@
    {
     "type": "status",
     "status": "blinded",
-    "turns": 3
+    "turns": 2
    }
   ],
   "potterdb": "obscuro",
@@ -1293,8 +1375,8 @@
    "tr": "Obscuro"
   },
   "desc": {
-   "en": "Bonus action. A black blindfold: the target can only reach 1 tile for 3 turns.",
-   "tr": "Bonus eylem. Siyah bir göz bağı: hedef 3 tur sadece 1 kareye uzanabilir."
+   "en": "Bonus action. A black blindfold: the target can only reach 1 tile for 2 turns.",
+   "tr": "Bonus eylem. Siyah bir göz bağı: hedef 2 tur yalnızca 1 kareye uzanabilir."
   },
   "incantation": "Obscuro"
  },
@@ -1340,12 +1422,11 @@
   "pools": [
    "common"
   ],
-  "damage": "1d6",
+  "damage": "1d4",
   "effects": [
    {
-    "type": "status",
-    "status": "bleeding",
-    "turns": 2
+    "type": "splash",
+    "damage": 1
    }
   ],
   "potterdb": "oppugno-jinx",
@@ -1354,8 +1435,8 @@
    "tr": "Oppugno Laneti"
   },
   "desc": {
-   "en": "A flock of conjured birds pecks the target: it bleeds for 2 turns.",
-   "tr": "Çağrılmış bir kuş sürüsü hedefi gagalar: 2 tur kanar."
+   "en": "A flock of conjured birds pecks the target, and every foe next to it for 1.",
+   "tr": "Çağrılmış bir kuş sürüsü hedefi ve yanındaki her düşmanı 1 hasarla gagalar."
   },
   "incantation": "Oppugno"
  },
@@ -1372,7 +1453,7 @@
    "goblin",
    "half_giant"
   ],
-  "damage": "1d8",
+  "damage": "1d6",
   "area": 1,
   "potterdb": "exploding-charm",
   "name": {
@@ -1381,7 +1462,7 @@
   },
   "desc": {
    "en": "A sure blast: no roll, hits everyone within 1 tile of the target, friends too.",
-   "tr": "Kesin bir patlama: zar yok; hedefin 1 kare çevresindeki herkese vurur, dostlara da."
+   "tr": "Kesin bir patlama: zar yok, hedefin 1 kare çevresindeki herkese vurur, dostlara da."
   },
   "incantation": "Bombarda"
  },
@@ -1396,12 +1477,12 @@
   "pools": [
    "common"
   ],
-  "damage": "2d6",
+  "damage": "1d8",
   "gamble": true,
   "effects": [
    {
-    "type": "push",
-    "tiles": 3
+    "type": "burst",
+    "tiles": 1
    }
   ],
   "potterdb": "expulso-curse",
@@ -1410,8 +1491,8 @@
    "tr": "Expulso Laneti"
   },
   "desc": {
-   "en": "Risky. A violent blast that hurls the target 3 tiles.",
-   "tr": "Riskli. Hedefi 3 kare fırlatan şiddetli bir patlama."
+   "en": "Risky. A violent blast at the target that throws everyone next to it a tile away.",
+   "tr": "Riskli. Hedefte şiddetli bir patlama; yanındaki herkesi bir kare uzağa fırlatır."
   },
   "incantation": "Expulso"
  },
@@ -1432,6 +1513,13 @@
     "type": "status",
     "status": "shield",
     "turns": 3
+   },
+   {
+    "type": "cleanse",
+    "statuses": [
+     "slowed",
+     "prone"
+    ]
    }
   ],
   "potterdb": "ferula",
@@ -1440,8 +1528,8 @@
    "tr": "Ferula"
   },
   "desc": {
-   "en": "Splints and bandages: heals and leaves a 3-point shield.",
-   "tr": "Atel ve sargı: iyileştirir ve 3 puanlık kalkan bırakır."
+   "en": "Splints and bandages: heals, leaves a 3-point shield and gets a slowed or floored ally walking again.",
+   "tr": "Atel ve sargı: iyileştirir, 3 puanlık kalkan bırakır ve yavaşlamış ya da yere düşmüş dostu yeniden yürütür."
   },
   "incantation": "Ferula"
  },
@@ -1494,7 +1582,7 @@
    {
     "type": "status",
     "status": "hidden",
-    "turns": 1
+    "turns": 2
    }
   ],
   "potterdb": "cave-inimicum",
@@ -1503,8 +1591,8 @@
    "tr": "Cave Inimicum"
   },
   "desc": {
-   "en": "A protective enchantment: everyone near the target is hidden from enemies for a turn and gets a small shield.",
-   "tr": "Koruyucu bir büyü: hedefin yakınındaki herkes bir tur düşmandan gizlenir ve küçük bir kalkan alır."
+   "en": "A protective enchantment: everyone near the target is hidden from enemies for 2 turns and gets a small shield.",
+   "tr": "Koruyucu bir büyü: hedefin yanındaki herkes 2 tur düşmanlardan saklanır ve küçük bir kalkan alır."
   },
   "incantation": "Cave Inimicum"
  },
@@ -1524,7 +1612,7 @@
    {
     "type": "status",
     "status": "blinded",
-    "turns": 1
+    "turns": 2
    }
   ],
   "potterdb": "smokescreen-spell",
@@ -1533,8 +1621,8 @@
    "tr": "Duman Perdesi Büyüsü"
   },
   "desc": {
-   "en": "Thick smoke around the target: everyone within 1 tile is blinded for a turn.",
-   "tr": "Hedefin çevresinde koyu duman: 1 kare içindeki herkes bir tur kör olur."
+   "en": "Thick smoke around the target: everyone within 1 tile is blinded for 2 turns.",
+   "tr": "Hedefin çevresinde koyu duman: 1 kare çevresindeki herkes 2 tur kör olur."
   },
   "incantation": "Fumos"
  },
@@ -1550,11 +1638,17 @@
    "common"
   ],
   "damage": "1d4",
-  "area": 1,
+  "area": "line",
   "effects": [
    {
     "type": "push",
     "tiles": 1
+   },
+   {
+    "type": "cleanse",
+    "statuses": [
+     "burning"
+    ]
    }
   ],
   "potterdb": "ventus-jinx",
@@ -1563,8 +1657,8 @@
    "tr": "Ventus Laneti"
   },
   "desc": {
-   "en": "A gale that knocks the target and everyone next to it a tile back.",
-   "tr": "Hedefi ve yanındaki herkesi bir kare geri savuran bir fırtına."
+   "en": "A gale down a straight line from you: everyone in it is pushed a tile back and any fire on them goes out.",
+   "tr": "Senden düz bir hat boyunca esen fırtına: hattaki herkes bir kare geri itilir ve üstlerindeki ateş söner."
   },
   "incantation": "Ventus"
  },
@@ -1626,7 +1720,7 @@
   },
   "desc": {
    "en": "Risky. The target forgets its spells: every one of them goes on cooldown for 2 turns.",
-   "tr": "Riskli. Hedef büyülerini unutur: her biri 2 tur bekleme süresine girer."
+   "tr": "Riskli. Hedef büyülerini unutur: hepsi 2 tur bekleme süresine girer."
   },
   "incantation": "Obliviate"
  },
@@ -1636,7 +1730,7 @@
   "kind": "save",
   "target": "enemy",
   "range": 3,
-  "cooldown": 5,
+  "cooldown": 6,
   "rarity": "rare",
   "pools": [
    "enemy"
@@ -1646,13 +1740,8 @@
   "effects": [
    {
     "type": "status",
-    "status": "frightened",
-    "turns": 2
-   },
-   {
-    "type": "status",
-    "status": "silenced",
-    "turns": 2
+    "status": "imperius",
+    "turns": 1
    }
   ],
   "potterdb": "imperius-curse",
@@ -1661,8 +1750,8 @@
    "tr": "Imperius Laneti"
   },
   "desc": {
-   "en": "Risky. The target does nothing but stand and stare: no actions or spells for 2 turns.",
-   "tr": "Riskli. Hedef sadece durup bakar: 2 tur eylem ve büyü yok."
+   "en": "Unforgivable. Risky. Total control: on its next turn the target fights for your side.",
+   "tr": "Affedilmez. Riskli. Tam kontrol: hedef bir sonraki turunda senin tarafında savaşır."
   },
   "incantation": "Imperio",
   "unforgivable": true
@@ -1678,11 +1767,11 @@
   "pools": [
    "enemy"
   ],
-  "damage": "4d6",
   "gamble": true,
   "effects": [
    {
-    "type": "pierce"
+    "type": "kill",
+    "bossFraction": 0.5
    }
   ],
   "potterdb": "killing-curse",
@@ -1691,8 +1780,8 @@
    "tr": "Öldürme Laneti"
   },
   "desc": {
-   "en": "Risky. A flash of green light that goes straight through any shield.",
-   "tr": "Riskli. Her kalkanı delip geçen yeşil bir ışık."
+   "en": "Unforgivable. Risky, once a battle. A flash of green light: anyone but a boss dies, a boss loses half its health. Nothing blocks it. Costs honour.",
+   "tr": "Affedilmez. Riskli, savaşta bir kez. Yeşil bir ışık: boss dışında herkes ölür, bir boss canının yarısını kaybeder. Hiçbir şey durduramaz. Onura mal olur."
   },
   "incantation": "Avada Kedavra",
   "unforgivable": true,

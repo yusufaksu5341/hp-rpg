@@ -44,7 +44,7 @@ export function useItem(s: BattleState, rng: Rng, userId: string, itemId: string
       hit.healed = Math.min(def.heal, t.maxHp - t.hp);
       state = mapUnit(state, t.id, (u) => ({ ...u, hp: u.hp + hit.healed }));
     }
-    for (const e of def.effects ?? []) state = applyEffect({ state, caster: user, rng, hit }, e);
+    for (const e of def.effects ?? []) state = applyEffect({ state, caster: user, rng, hit, spellId: '' }, e);
     outcome.hits.push(hit);
   }
   if (def.willpower) {

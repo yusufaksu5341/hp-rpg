@@ -177,6 +177,8 @@ export function buildBattle(def: EncounterDef, state: GameState, locale: Locale)
   // Reinforcements and a boss's summoned help are its humblest follower, never another named villain.
   const grunt = [...rest].sort((a, b) => a.maxHp - b.maxHp)[0] ?? lead!;
   const enemies: UnitSpec[] = def.enemies.map((u) => toSpec(u));
+  // The villain a boss fight is named after is too strong for Avada Kedavra to finish at once.
+  if (def.tier === 'boss') enemies[0] = { ...enemies[0]!, boss: true };
   // Act two: they travel in bigger groups. Ordinary fights start with one more follower.
   if (late && def.tier === 'battle') {
     const taken = new Set([...def.blocked, ...def.enemies.map((u) => [u.x, u.y] as [number, number]), def.playerStart].map(([x, y]) => `${x},${y}`));

@@ -96,12 +96,12 @@ describe('turn economy', () => {
 });
 
 describe('ordinary spells', () => {
-  it('Stupefy deals average damage, stuns and starts its cooldown', () => {
+  it('Stupefy does no harm by itself, stuns and starts its cooldown', () => {
     const { state, outcome } = cast(battle(), new Rng(1), 'mage', 'stupefy', 'foe');
-    expect(outcome).toMatchObject({ landed: true, gamble: false, damage: 3 });
+    expect(outcome).toMatchObject({ landed: true, gamble: false, damage: 0 });
     expect(hit(outcome, 'foe').statuses).toEqual(['stunned']);
     expect(outcome.check).toBeUndefined();
-    expect(unit(state, 'foe').hp).toBe(27);
+    expect(unit(state, 'foe').hp).toBe(30);
     expect(unit(state, 'mage').cooldowns.stupefy).toBeGreaterThan(0);
   });
 
@@ -112,16 +112,16 @@ describe('ordinary spells', () => {
     expect(currentUnit(s).id).toBe('mage');
     s = { ...s, units: s.units.map((u) => (u.id === 'foe' ? { ...u, statuses: { stunned: 1 } } : u)) };
     const p = spellPreview(s, 'mage', 'incendio', 'foe');
-    expect(p.damage).toBe(Math.round(3 * 1.5));
+    expect(p.damage).toBe(Math.round(2 * 1.5));
     expect(p.bonuses).toContain('exposed');
   });
 
   it('heals and wards always work', () => {
     const healed = cast(battle(), new Rng(1), 'mage', 'episkey', 'ally');
-    // Episkey 1d6+1 averages 4.
-    expect(healed.outcome.healed).toBe(4);
+    // Episkey mends 4, but never above half health: the ally (3/10) only gets to 5.
+    expect(healed.outcome.healed).toBe(2);
     const warded = cast(battle(), new Rng(1), 'mage', 'protego', 'ally');
-    expect(unit(warded.state, 'ally').statuses).toMatchObject({ shield: 4, reflecting: 1 });
+    expect(unit(warded.state, 'ally').statuses).toEqual({ reflecting: 1 });
   });
 });
 
@@ -130,11 +130,11 @@ describe('every spell has its own rule', () => {
     // chance roll 40 or less: the wand flies.
     const wizard: UnitSpec = { ...foe, spells: ['stupefy'] };
     const { state, outcome } = cast(battle([mage, ally, wizard]), scripted(30), 'mage', 'expelliarmus', 'foe');
-    expect(hit(outcome, 'foe')).toMatchObject({ damage: 3, wandTo: [5, 0] });
+    expect(hit(outcome, 'foe')).toMatchObject({ damage: 2, wandTo: [5, 0] });
     expect(unit(state, 'foe').statuses.disarmed).toBe(2);
     expect(wandOf(state, 'foe')).toEqual([5, 0]);
     const missed = cast(battle([mage, ally, wizard]), scripted(90), 'mage', 'expelliarmus', 'foe').outcome;
-    expect(hit(missed, 'foe')).toMatchObject({ damage: 3 });
+    expect(hit(missed, 'foe')).toMatchObject({ damage: 2 });
     expect(hit(missed, 'foe').wandTo).toBeUndefined();
   });
 
@@ -172,7 +172,7 @@ describe('every spell has its own rule', () => {
     let s = cast(battle(), scripted(2), 'mage', 'petrificus', 'foe').state;
     expect(unit(s, 'foe').statuses.petrified).toBe(2);
     s = refresh(s);
-    expect(spellPreview(s, 'mage', 'stupefy', 'foe').damage).toBe(2);
+    expect(spellPreview(s, 'mage', 'incendio', 'foe').damage).toBe(1);
   });
 
   it('Confringo blasts everyone around the target, friends included', () => {
@@ -258,7 +258,7 @@ describe('every spell has its own rule', () => {
 describe('willpower', () => {
   it('spending willpower adds 2 damage per point and is used up', () => {
     const { state, outcome } = cast(battle(), new Rng(1), 'mage', 'incendio', 'foe', 2);
-    expect(outcome).toMatchObject({ damage: 3 + 4, empower: 2 });
+    expect(outcome).toMatchObject({ damage: 2 + 4, empower: 2 });
     expect(unit(state, 'mage').wp).toBe(1);
   });
 
@@ -279,15 +279,15 @@ describe('combos', () => {
   it('flanking: an ally next to the target adds 2 damage', () => {
     const s = battle([mage, { ...ally, x: 4, y: 0 }, foe]);
     const p = spellPreview(s, 'mage', 'incendio', 'foe');
-    expect(p.damage).toBe(3 + 2);
+    expect(p.damage).toBe(2 + 2);
     expect(p.bonuses).toContain('flank');
   });
 
-  it('a push into a wall deals collision damage', () => {
+  it('Depulso into a wall slams for 3', () => {
     const s = battle([mage, { ...foe, x: 2 }], [[3, 0]]);
     const { outcome } = cast(s, new Rng(1), 'mage', 'depulso', 'foe');
     expect(hit(outcome, 'foe').bonuses).toContain('collision');
-    expect(outcome.damage).toBe(2 + 2);
+    expect(outcome.damage).toBe(2 + 3);
   });
 
   it('a push into another unit hurts both', () => {
@@ -295,7 +295,7 @@ describe('combos', () => {
     const s = battle([mage, { ...foe, x: 2 }, blocker]);
     const { state, outcome } = cast(s, new Rng(1), 'mage', 'depulso', 'foe');
     expect(hit(outcome, 'foe').collidedWith).toBe('blocker');
-    expect(unit(state, 'blocker').hp).toBe(28);
+    expect(unit(state, 'blocker').hp).toBe(27);
   });
 });
 
@@ -303,7 +303,7 @@ describe('weaknesses and Dementors', () => {
   it('Inferi take double damage from Incendio', () => {
     const s = battle([mage, { ...foe, weakTo: { incendio: 2 } }]);
     const { outcome } = cast(s, new Rng(1), 'mage', 'incendio', 'foe');
-    expect(outcome.damage).toBe(6);
+    expect(outcome.damage).toBe(4);
     expect(hit(outcome, 'foe').bonuses).toContain('weak');
   });
 
@@ -329,10 +329,11 @@ describe('risky spells roll the d20', () => {
     expect(outcome.check?.total).toBe(15);
   });
 
-  it('and does nothing when it misses', () => {
-    const { outcome, state } = cast(battle(), scripted(2), 'mage', 'confringo', 'foe');
+  it('and misses the target, ricocheting into someone near the caster', () => {
+    const { outcome, state } = cast(battle(), scripted(2, 0), 'mage', 'confringo', 'foe');
     expect(outcome).toMatchObject({ landed: false, damage: 0 });
     expect(unit(state, 'foe').hp).toBe(30);
+    expect(outcome.stray).toEqual({ unitId: 'ally', damage: 7, downed: true });
   });
 
   it('save gambles land when the target fails to resist', () => {

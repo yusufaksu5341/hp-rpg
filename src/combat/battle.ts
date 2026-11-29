@@ -3,7 +3,10 @@ import { rollD20 } from '../core/dice';
 import { Rng } from '../core/rng';
 import {
   HARMFUL,
+  SHATTER_DAMAGE,
   alive,
+  isBig,
+  reaches,
   applyEffect,
   chance,
   byId,
@@ -41,7 +44,9 @@ const ONCE = 999;
 export const AMBUSH_INITIATIVE = 5;
 
 /** Summoned creatures fight but do not decide the battle. */
-const fighters = (s: BattleState, side: Side) => s.units.filter((u) => u.side === side && u.lifetime === undefined);
+/** The side a unit really belongs to: under the Imperius Curse it only fights for the other one. */
+export const trueSide = (u: Unit): Side => (u.statuses.imperius ? (u.side === 'player' ? 'enemy' : 'player') : u.side);
+const fighters = (s: BattleState, side: Side) => s.units.filter((u) => trueSide(u) === side && u.lifetime === undefined);
 
 /** Average of a dice notation like "2d6+1" (damage is deterministic outside risky spells). */
 export function averageOf(notation: string): number {
@@ -158,9 +163,12 @@ function assertActive(s: BattleState, id: string): Unit {
   return u;
 }
 
+/** Statuses that hold a unit where it stands. */
+const HELD: StatusId[] = ['bound', 'dancing', 'frozen', 'hoisted', 'roped', 'rooted'];
+
 /** Movement a unit gets at the start of its turn. */
 export function effectiveMove(u: Unit): number {
-  if (u.statuses.bound || u.statuses.dancing) return 0;
+  if (HELD.some((k) => u.statuses[k])) return 0;
   const move = u.move + (u.statuses.animagus ? ANIMAGUS_MOVE : 0);
   return u.statuses.slowed ? Math.min(1, move) : move;
 }
@@ -265,7 +273,8 @@ export function canAttack(s: BattleState, attackerId: string, targetId: string):
   const a = byId(s, attackerId);
   const t = byId(s, targetId);
   return (
-    !!a && !!t && alive(a) && alive(t) && !a.acted && !a.statuses.frightened && a.side !== t.side && targetable(a, t) &&
+    !!a && !!t && alive(a) && alive(t) && !a.acted && !a.statuses.frightened && !a.statuses.hoisted && !a.statuses.roped &&
+    a.side !== t.side && targetable(a, t) &&
     manhattan(a.x, a.y, t.x, t.y) <= strikeRange(a)
   );
 }
@@ -277,16 +286,22 @@ export function castProblem(s: BattleState, casterId: string, spellId: string, t
   if (!c || !alive(c)) return 'caster is down';
   if (!c.spells?.includes(spellId)) return `${casterId} does not know ${spellId}`;
   if ((c.cooldowns[spellId] ?? 0) > 0) return `${spellId} is on cooldown`;
-  if (c.statuses.disarmed) return `${casterId} is disarmed`;
-  if (c.statuses.silenced) return `${casterId} is silenced`;
-  if (c.statuses.animagus) return `${casterId} is in animal form`;
   const def = spell(spellId);
+  // House-elf magic needs no wand and no words.
+  if (c.statuses.disarmed && !def.wandless) return `${casterId} is disarmed`;
+  if (c.statuses.silenced && !def.wandless) return `${casterId} is silenced`;
+  if (c.statuses.animagus) return `${casterId} is in animal form`;
   if (spellCost(def) === 'action' && (c.acted || c.statuses.frightened)) return 'no action left';
-  if (spellCost(def) === 'bonus' && (c.bonusUsed || c.statuses.slowed)) return 'no bonus action left';
+  if (spellCost(def) === 'bonus' && (c.bonusUsed || noBonus(c))) return 'no bonus action left';
   if (!t) return 'no target';
   if (def.target === 'self') return t.id === c.id ? null : 'only on yourself';
   if (def.target === 'fallen') {
-    if (t.side !== c.side || alive(t) || t.lifetime !== undefined) return 'target must be a fallen ally';
+    // Rennervate: a fallen ally, or one who is Stunned or turned to stone.
+    const asleep = alive(t) && (!!t.statuses.stunned || !!t.statuses.petrified);
+    if (t.side !== c.side || (alive(t) && !asleep) || t.lifetime !== undefined) return 'target must be a fallen ally';
+  } else if (def.target === 'any') {
+    if (!alive(t)) return 'no living target';
+    if (!targetable(c, t)) return `${targetId} cannot be seen`;
   } else {
     if (!alive(t)) return 'no living target';
     const friendly = t.side === c.side;
@@ -297,6 +312,9 @@ export function castProblem(s: BattleState, casterId: string, spellId: string, t
   if (manhattan(c.x, c.y, t.x, t.y) > spellRange(c, def)) return `${targetId} is out of range`;
   return null;
 }
+
+/** Slowed, in agony or dazzled by fireworks: no bonus action. */
+export const noBonus = (u: Unit) => !!(u.statuses.slowed || u.statuses.agony || u.statuses.dazzled);
 
 function withResult(s: BattleState): BattleState {
   if (s.result) return s;
@@ -329,6 +347,15 @@ export function finalDamage(
   if (flanked(s, attacker, target)) {
     damage += FLANK_DAMAGE;
     bonuses.push('flank');
+  }
+  if (attacker.statuses.hidden) {
+    // Striking from a disguise catches them off guard.
+    damage += FLANK_DAMAGE;
+    bonuses.push('ambush');
+  }
+  if (target.statuses.frozen && damage > 0) {
+    damage += SHATTER_DAMAGE;
+    bonuses.push('shatter');
   }
   if (attacker.statuses.enraged) {
     damage += ENRAGE_DAMAGE;
@@ -381,8 +408,10 @@ export function attack(
   if (!canAttack(s, attackerId, targetId)) throw new Error(`${attackerId} cannot strike ${targetId}`);
   const fumbled = !!a.statuses.confused && chance(rng, 0.5);
   const { damage, bonuses } = fumbled ? { damage: 0, bonuses: ['fumbled' as Bonus] } : strikeDamage(s, attackerId, targetId);
-  let state = mapUnit(s, targetId, (u) => hurt(u, damage));
+  let state = wound(s, targetId, damage);
   state = mapUnit(state, attackerId, (u) => ({ ...u, acted: true, statuses: { ...u.statuses, hidden: undefined } }));
+  const stray = fumbled ? strayHit(state, rng, a, averageOf(strikeDice(a))) : undefined;
+  if (stray) state = stray.state;
   state = withResult(state);
   const outcome: AttackOutcome = {
     attackerId,
@@ -392,18 +421,52 @@ export function attack(
     downed: !alive(byId(state, targetId)!),
     punch: !!a.statuses.disarmed && !a.statuses.animagus,
     fumbled,
+    ...(stray ? { stray: stray.hit } : {}),
   };
   return { state, outcome };
+}
+
+/** Damage that wakes the Stunned and shatters the Frozen. */
+function wound(s: BattleState, id: string, damage: number, pierce = false): BattleState {
+  if (damage <= 0) return s;
+  return mapUnit(s, id, (u) => {
+    const hurtU = hurt(u, damage, pierce);
+    return { ...hurtU, statuses: { ...hurtU.statuses, stunned: undefined, frozen: undefined } };
+  });
+}
+
+/** A fumble goes astray into someone standing next to the muddled unit. */
+function strayHit(s: BattleState, rng: Rng, from: Unit, base: number): { state: BattleState; hit: { unitId: string; damage: number; downed: boolean } } | undefined {
+  const near = s.units.filter((u) => alive(u) && u.id !== from.id && manhattan(u.x, u.y, from.x, from.y) === 1);
+  if (!near.length || base <= 0) return undefined;
+  const v = near[rng.int(0, near.length - 1)]!;
+  const state = wound(s, v.id, base);
+  return { state, hit: { unitId: v.id, damage: base, downed: !alive(byId(state, v.id)!) } };
 }
 
 /** Everyone a spell aimed at `target` reaches: the target plus, for area spells, everyone nearby. */
 export function spellTargets(s: BattleState, caster: Unit, def: SpellDef, target: Unit): Unit[] {
   if (!def.area) return [target];
+  if (def.area === 'line') {
+    // A gale down the line from the caster through the target.
+    const dx = Math.sign(target.x - caster.x);
+    const dy = dx !== 0 && Math.abs(target.x - caster.x) >= Math.abs(target.y - caster.y) ? 0 : Math.sign(target.y - caster.y);
+    const [sx, sy] = dy === 0 ? [dx, 0] : [0, dy];
+    const out: Unit[] = [];
+    for (let i = 1; i <= def.range; i++) {
+      const u = unitAt(s, caster.x + sx * i, caster.y + sy * i);
+      if (u) out.push(u);
+    }
+    // Farthest first, so a push does not jam against the next in line.
+    out.reverse();
+    return out.some((u) => u.id === target.id) ? out : [target, ...out];
+  }
+  const friendsOnly = def.kind === 'ward' || def.kind === 'heal';
   return s.units.filter((u) => {
     if (u.id === target.id) return true;
-    if (!alive(u) || manhattan(u.x, u.y, target.x, target.y) > def.area!) return false;
-    // Wards only shield friends; blasts hit whoever is standing there.
-    return def.kind === 'ward' ? u.side === caster.side : true;
+    if (!alive(u) || manhattan(u.x, u.y, target.x, target.y) > (def.area as number)) return false;
+    // Wards and healing only touch friends; blasts hit whoever is standing there.
+    return friendsOnly ? u.side === caster.side : true;
   });
 }
 
@@ -420,10 +483,12 @@ export function previewHits(s: BattleState, casterId: string, spellId: string, t
   const rubble = def.effects?.find((e) => e.type === 'rubble');
   return spellTargets(s, c, def, t).map((u) => {
     const hit: Hit = { unitId: u.id, damage: 0, healed: 0, shield: 0, statuses: [], bonuses: [], downed: false };
-    if (def.damage) {
+    // 'any' spells only hurt foes: Diffindo on a friend just cuts the ropes.
+    if (def.damage && !(def.target === 'any' && u.side === c.side) && reaches(def.damageWhen, c, u, spellId)) {
       let base = baseDamage(c, def, empower);
       if (rubble?.type === 'rubble' && nextToRubble(s, u)) {
-        base += rubble.damage;
+        // Ron's trick: the bigger they are, the harder their own club lands.
+        base += rubble.damage * (isBig(u) ? 2 : 1);
         hit.bonuses.push('rubble');
       }
       const r = finalDamage(s, c, u, base, spellId);
@@ -431,9 +496,15 @@ export function previewHits(s: BattleState, casterId: string, spellId: string, t
       hit.bonuses.push(...r.bonuses);
       if (def.effects?.some((e) => e.type === 'pierce')) hit.bonuses.push('pierce');
     }
-    if (def.kind === 'heal') hit.healed = Math.min(averageOf(def.amount!) + empower * EMPOWER_HEAL, u.maxHp - u.hp);
+    if (def.kind === 'heal') {
+      // Episkey mends small hurts only: never above half of maximum health.
+      const ceiling = def.healCap === 'half' ? Math.max(0, Math.floor(u.maxHp / 2) - u.hp) : u.maxHp - u.hp;
+      hit.healed = Math.min(averageOf(def.amount!) + empower * EMPOWER_HEAL, ceiling);
+    }
     if (def.kind === 'ward') hit.shield = Number(def.amount) + empower * EMPOWER_HEAL;
-    for (const e of def.effects ?? []) if (e.type === 'status') hit.statuses.push(e.status);
+    for (const e of def.effects ?? []) if (e.type === 'status' && reaches(e.when, c, u, spellId)) hit.statuses.push(e.status);
+    const kill = def.effects?.find((e) => e.type === 'kill');
+    if (kill?.type === 'kill' && alive(u) && reaches(kill.when, c, u, spellId)) hit.damage = u.boss ? Math.ceil(u.maxHp * kill.bossFraction) : u.hp;
     hit.downed = alive(u) && hit.damage >= u.hp;
     return hit;
   });
@@ -497,19 +568,27 @@ export function cast(
     acted: u.acted || spellCost(def) === 'action',
     bonusUsed: u.bonusUsed || spellCost(def) === 'bonus',
     cooldowns: { ...u.cooldowns, [spellId]: cooldown },
-    // Attacking gives a disguise away.
-    statuses: harmful ? { ...u.statuses, hidden: undefined } : u.statuses,
+    // Devil's Snare holds tighter the more you fight it.
+    statuses: u.statuses.rooted ? { ...u.statuses, rooted: u.statuses.rooted + 1 } : u.statuses,
   }));
+  // Attacking gives a disguise away, once the blow has landed.
+  const unmask = (st: BattleState) => (harmful ? mapUnit(st, casterId, (u) => ({ ...u, statuses: { ...u.statuses, hidden: undefined } })) : st);
 
   if (c.statuses.confused && chance(rng, 0.5)) {
-    // Muddled: the spell fizzles, but the action and cooldown are spent.
+    // Muddled: the spell fizzles and may go astray, but the action and cooldown are spent.
     outcome.landed = false;
     outcome.fumbled = true;
-    return { state, outcome };
+    const stray = harmful ? strayHit(state, rng, c, def.damage ? averageOf(def.damage) : 0) : undefined;
+    if (stray) {
+      state = stray.state;
+      outcome.stray = stray.hit;
+    }
+    return { state: withResult(unmask(state)), outcome };
   }
 
   let aim = byId(state, targetId)!;
-  if (harmful && aim.statuses.reflecting) {
+  // Protego cannot stop an Unforgivable Curse.
+  if (harmful && aim.statuses.reflecting && !def.unforgivable) {
     // Protego: the spell bounces back and the shield charm is spent.
     state = mapUnit(state, aim.id, (u) => ({ ...u, statuses: { ...u.statuses, reflecting: undefined } }));
     outcome.reflected = true;
@@ -539,21 +618,33 @@ export function cast(
     };
     // For save spells the roller is the target: beating the DC means resisting.
     outcome.landed = save ? !beat : beat;
+    if (!outcome.landed && def.ricochet) {
+      // Confringo: the blast bounces off and hits someone near the caster.
+      const near = state.units.filter((u) => alive(u) && u.id !== casterId && u.id !== aim.id && manhattan(u.x, u.y, c.x, c.y) <= 2);
+      if (near.length) {
+        const v = near[rng.int(0, near.length - 1)]!;
+        const dmg = averageOf(def.damage ?? '0');
+        state = wound(state, v.id, dmg);
+        outcome.stray = { unitId: v.id, damage: dmg, downed: !alive(byId(state, v.id)!) };
+      }
+    }
   }
 
   if (outcome.landed) {
     const caster = byId(state, casterId)!;
-    const pierce = !!def.effects?.some((e) => e.type === 'pierce');
+    const pierce = !!def.unforgivable || !!def.effects?.some((e) => e.type === 'pierce');
     for (const preview of previewHits(state, casterId, spellId, aim.id, empower)) {
-      const hit: Hit = { ...preview, statuses: [], bonuses: [...preview.bonuses], downed: false };
+      // Avada Kedavra's toll is dealt by its effect, not as ordinary damage.
+      const kill = !!def.effects?.some((e) => e.type === 'kill');
+      const hit: Hit = { ...preview, damage: kill ? 0 : preview.damage, statuses: [], bonuses: [...preview.bonuses], downed: false };
       if (outcome.reflected) hit.bonuses.push('reflected');
-      if (hit.damage) state = mapUnit(state, hit.unitId, (u) => hurt(u, hit.damage, pierce));
+      if (hit.damage) state = wound(state, hit.unitId, hit.damage, pierce);
       if (hit.healed) state = mapUnit(state, hit.unitId, (u) => ({ ...u, hp: u.hp + hit.healed }));
       if (hit.shield) {
         state = mapUnit(state, hit.unitId, (u) => ({ ...u, statuses: { ...u.statuses, shield: (u.statuses.shield ?? 0) + hit.shield } }));
       }
       for (const e of def.effects ?? []) {
-        if (e.type !== 'summon') state = applyEffect({ state, caster, rng, hit }, e);
+        if (e.type !== 'summon') state = applyEffect({ state, caster, rng, hit, spellId }, e);
       }
       hit.downed = !alive(byId(state, hit.unitId)!) && !hit.revived;
       outcome.hits.push(hit);
@@ -566,6 +657,7 @@ export function cast(
     }
   }
 
+  state = unmask(state);
   outcome.damage = outcome.hits.reduce((n, h) => n + h.damage, 0);
   outcome.healed = outcome.hits.reduce((n, h) => n + h.healed, 0);
   outcome.shield = outcome.hits.reduce((n, h) => n + h.shield, 0);
@@ -585,7 +677,13 @@ export function canStillAct(s: BattleState, id: string): boolean {
 /** Conditions that hamper the unit's own turn wear off when that turn ends. */
 const END_OF_TURN: (keyof Unit['statuses'])[] = [
   'slowed', 'bound', 'frightened', 'blinded', 'silenced', 'sundered', 'dancing', 'hidden', 'animagus', 'steadfast', 'confused',
+  'frozen', 'prone', 'hoisted', 'warded', 'rooted', 'roped', 'imperius', 'dazzled',
 ];
+/** Incarcerous: beat this with d20 + Strength to slip the ropes. */
+export const STRUGGLE_DC = 12;
+export const AGONY_DAMAGE = 3;
+export const BATS_DAMAGE = 1;
+export const PRONE_MOVE = 2;
 
 /** At half health a phase-two boss throws off every jinx, flies into a rage and calls for help. */
 function secondPhase(s: BattleState, u: Unit, log: TurnEvent[]): { state: BattleState; unit: Unit } {
@@ -649,14 +747,29 @@ export function endTurn(s: BattleState, rng?: Rng): BattleState {
     const regen = state.gloom && u.side === 'player' && state.round % 2 === 1 ? 0 : 1;
     u = { ...u, cooldowns, wp: Math.min(u.willpower ?? 0, u.wp + regen), acted: false, bonusUsed: false };
     u = { ...u, statuses: { ...u.statuses, reflecting: undefined } };
-    for (const [key, dmg, type] of [['burning', BURN_DAMAGE, 'burn'], ['bleeding', BLEED_DAMAGE, 'bleed']] as const) {
+    const ticking = [
+      ['burning', BURN_DAMAGE, 'burn'],
+      ['bleeding', BLEED_DAMAGE, 'bleed'],
+      ['agony', AGONY_DAMAGE, 'agony'],
+      ['bats', BATS_DAMAGE, 'bats'],
+    ] as const;
+    for (const [key, dmg, type] of ticking) {
       if (!u.statuses[key]) continue;
       u = hurt(u, dmg);
       u = { ...u, statuses: { ...u.statuses, [key]: u.statuses[key]! > 1 ? u.statuses[key]! - 1 : undefined } };
       log.push({ type, unitId: u.id, damage: dmg, downed: !alive(u) });
     }
+    if (u.statuses.cursed && alive(u)) {
+      // Sectumsempra: the wound does not close by itself.
+      u = hurt(u, BLEED_DAMAGE);
+      log.push({ type: 'cursed', unitId: u.id, damage: BLEED_DAMAGE, downed: !alive(u) });
+    }
+    if (u.statuses.roped && alive(u) && rng && rng.int(1, 20) + (u.saves?.str ?? 0) >= STRUGGLE_DC) {
+      u = { ...u, statuses: { ...u.statuses, roped: undefined } };
+      log.push({ type: 'freed', unitId: u.id });
+    }
     for (const src of state.units) {
-      if (!src.aura || !alive(src) || src.side === u.side || !alive(u)) continue;
+      if (!src.aura || !alive(src) || src.side === u.side || !alive(u) || u.statuses.warded) continue;
       if (manhattan(src.x, src.y, u.x, u.y) > src.aura.range) continue;
       u = hurt(u, src.aura.damage);
       log.push({ type: 'aura', unitId: u.id, sourceId: src.id, damage: src.aura.damage, downed: !alive(u) });
@@ -680,13 +793,19 @@ export function endTurn(s: BattleState, rng?: Rng): BattleState {
         log.push({ type: 'vanish', unitId: u.id });
       }
     }
-    u = { ...u, moveLeft: effectiveMove(u) };
+    u = { ...u, moveLeft: Math.max(0, effectiveMove(u) - (u.statuses.prone ? PRONE_MOVE : 0)) };
     if (alive(u) && u.statuses.dancing && rng) {
-      const path = stumble(mapUnit(state, u.id, () => u), u, rng);
+      const { path, bumped } = stumble(mapUnit(state, u.id, () => u), u, rng);
       if (path.length) {
         const [x, y] = path[path.length - 1]!;
         u = { ...u, x, y };
         log.push({ type: 'dance', unitId: u.id, path });
+      }
+      if (bumped) {
+        // Danced into someone: both go down.
+        u = { ...u, statuses: { ...u.statuses, prone: 1 } };
+        state = mapUnit(state, bumped, (v) => ({ ...v, statuses: { ...v.statuses, prone: Math.max(1, v.statuses.prone ?? 0) } }));
+        log.push({ type: 'bump', unitId: u.id, otherId: bumped });
       }
     }
     const locked = alive(u) && (!!u.statuses.stunned || !!u.statuses.petrified);

@@ -67,9 +67,21 @@ const STATUS_ICON: Record<keyof Statuses, string> = {
   confused: 'spell-swirl',
   lucky: 'spell-sparkles',
   enraged: 'spell-fire',
+  frozen: 'spell-ice',
+  prone: 'spell-push',
+  hoisted: 'spell-feather',
+  agony: 'spell-skull',
+  cursed: 'spell-break',
+  warded: 'spell-light',
+  bats: 'spell-bat',
+  sapped: 'spell-skull',
+  rooted: 'spell-vine',
+  roped: 'spell-vine',
+  imperius: 'spell-swirl',
+  dazzled: 'spell-firework',
 };
 /** Good conditions are drawn green, bad ones gold. */
-const GOOD: (keyof Statuses)[] = ['shield', 'steadfast', 'hidden', 'reflecting', 'animagus', 'lucky'];
+const GOOD: (keyof Statuses)[] = ['shield', 'steadfast', 'hidden', 'reflecting', 'animagus', 'lucky', 'warded'];
 
 interface BattleData {
   encounterId?: string;
@@ -91,6 +103,8 @@ export class BattleScene extends Phaser.Scene {
   private tokens = new Map<string, Phaser.GameObjects.Container>();
   private header!: Phaser.GameObjects.Text;
   private order!: Phaser.GameObjects.Container;
+  /** Rock sprites by tile, so Reducto can blow them away. */
+  private rocks = new Map<string, Phaser.GameObjects.GameObject[]>();
   private hint!: Phaser.GameObjects.Text;
   private bar!: Phaser.GameObjects.Container;
   private endTurnBtn!: Button;
@@ -122,6 +136,7 @@ export class BattleScene extends Phaser.Scene {
     this.state = buildBattle(def, this.run, i18n.locale);
     this.rng = Rng.fromState(this.run.rngState);
     this.tokens.clear();
+    this.rocks.clear();
     this.busy = false;
     this.finished = false;
     this.action = 'strike';
@@ -145,12 +160,13 @@ export class BattleScene extends Phaser.Scene {
     const props = ['obs-stones', 'obs-tree', 'obs-deadwood', 'obs-tomb'];
     this.state.blocked.forEach(([bx, by], i) => {
       const [cx, cy] = this.tileCenter(bx, by);
-      this.add.ellipse(cx, cy + 24, 56, 16, 0x000000, 0.35).setDepth(1 + by);
-      this.add
+      const shadow = this.add.ellipse(cx, cy + 24, 56, 16, 0x000000, 0.35).setDepth(1 + by);
+      const rock = this.add
         .image(cx, cy + 4, `icon-${props[(bx * 7 + by * 3 + i) % props.length]}`)
         .setDisplaySize(60, 60)
         .setTint(hex(palette.slateLight))
         .setDepth(1.5 + by);
+      this.rocks.set(`${bx},${by}`, [shadow, rock]);
     });
     this.highlight = this.add.graphics();
     this.groundItems = this.add.container(0, 0).setDepth(1.8);
@@ -326,7 +342,7 @@ export class BattleScene extends Phaser.Scene {
 
   private player(): Unit | undefined {
     const u = currentUnit(this.state);
-    return u.side === 'player' ? u : undefined;
+    return u.side === 'player' && !u.statuses.imperius ? u : undefined;
   }
 
   /** Whether the bar button for `a` can be used right now. */
@@ -541,7 +557,8 @@ export class BattleScene extends Phaser.Scene {
     if (this.state.result) return this.showResult();
 
     const active = currentUnit(this.state);
-    const mine = active.side === 'player';
+    // A friend under the Imperius Curse is not yours to command this turn.
+    const mine = active.side === 'player' && !active.statuses.imperius;
     const coming = this.state.reinforcements.find((r) => r.round > this.state.round);
     const warning = coming ? ` · ${t('battle.reinforce', { n: coming.round })}` : '';
     this.header.setText(`${t('battle.round', { n: this.state.round })} · ${t('battle.turn', { name: active.name })}${warning}`);
@@ -697,6 +714,17 @@ export class BattleScene extends Phaser.Scene {
         }
         continue;
       }
+      if (ev.type === 'freed') {
+        await this.pop(u, t('battle.freed'), palette.success, 20);
+        continue;
+      }
+      if (ev.type === 'bump') {
+        const other = this.state.units.find((v) => v.id === ev.otherId)!;
+        this.updateToken(other);
+        void this.pop(other, t('status.prone'), palette.goldBright, 20);
+        await this.pop(u, t('status.prone'), palette.goldBright, 20);
+        continue;
+      }
       if (ev.type === 'stunned') await this.pop(u, t('status.stunned'), palette.goldBright);
       else if (ev.type === 'wandBack') await this.pop(u, t('battle.wandBack'), palette.success, 20);
       else if (ev.type === 'vanish') await this.pop(u, t('battle.vanish'), palette.muted, 20);
@@ -776,6 +804,7 @@ export class BattleScene extends Phaser.Scene {
     if (o.fumbled) {
       this.swingWand(o.attackerId);
       await this.pop(attacker, t('bonus.fumbled'), palette.muted);
+      await this.playStray(o.stray);
       return;
     }
     const fx = attacker.statuses.animagus ? 'bite' : o.punch ? 'punch' : 'strike';
@@ -799,6 +828,7 @@ export class BattleScene extends Phaser.Scene {
       // Confused: a wave of the wand, a puff of smoke, nothing else.
       this.swingWand(o.casterId);
       await this.pop(c, t('bonus.fumbled'), palette.muted);
+      await this.playStray(o.stray);
       return;
     }
     if (o.check && def.kind !== 'save') {
@@ -814,7 +844,7 @@ export class BattleScene extends Phaser.Scene {
       const tok = this.tokens.get(o.casterId)!;
       await castFx(this, o.spellId, [tok.x, tok.y - 22], [tok.x, tok.y - 22]);
     } else {
-      await this.castVisual(o.casterId, o.targetId, o.spellId, { radius: def.area });
+      await this.castVisual(o.casterId, o.targetId, o.spellId, { radius: typeof def.area === 'number' ? def.area : undefined });
     }
     if (o.reflected) {
       await this.pop(aimed, t('bonus.reflected'), palette.goldBright, 22);
@@ -824,6 +854,8 @@ export class BattleScene extends Phaser.Scene {
     }
     if (!o.landed) {
       await this.pop(centre, t('battle.resisted'), palette.muted);
+      if (o.stray) await this.pop(c, t('battle.ricochet'), palette.critFailure, 20);
+      await this.playStray(o.stray);
       return;
     }
     await Promise.all(o.hits.map((h, i) => this.playHit(h, i * 90)));
@@ -833,6 +865,15 @@ export class BattleScene extends Phaser.Scene {
       this.tokens.set(snake.id, this.makeToken(snake));
       await this.pop(snake, t('battle.summoned'), palette.success, 20);
     }
+  }
+
+  /** A fumble or a ricochet that struck someone else. */
+  private async playStray(stray?: { unitId: string; damage: number }): Promise<void> {
+    if (!stray) return;
+    const v = this.unit(stray.unitId);
+    this.updateToken({ ...v, hp: Math.max(0, v.hp - stray.damage) });
+    this.flinch(v.id);
+    await this.pop(v, `−${stray.damage}`, palette.critFailure);
   }
 
   /** One unit reached by a spell: knockback, flying wand, numbers and conditions. */
@@ -853,7 +894,22 @@ export class BattleScene extends Phaser.Scene {
     if (h.collidedWith) {
       const other = this.unit(h.collidedWith);
       this.flinch(h.collidedWith);
-      void this.pop(other, '−2', palette.critFailure);
+      void this.pop(other, t('bonus.collision'), palette.critFailure, 20);
+    }
+    if (h.shattered) {
+      // Reducto: the rock is gone.
+      const key = `${h.shattered[0]},${h.shattered[1]}`;
+      for (const o of this.rocks.get(key) ?? []) this.tweens.add({ targets: o, alpha: 0, scale: 1.4, duration: 260, onComplete: () => o.destroy() });
+      this.rocks.delete(key);
+      this.cameras.main.shake(160, 0.006);
+    }
+    for (const th of h.thrown ?? []) {
+      void this.tweenTo(th.unitId, th.to[0], th.to[1], 220, 'Cubic.Out');
+      this.state = { ...this.state, units: this.state.units.map((v) => (v.id === th.unitId ? { ...v, x: th.to[0], y: th.to[1] } : v)) };
+    }
+    for (const id of h.splashed ?? []) {
+      this.flinch(id);
+      void this.pop(this.unit(id), '−1', palette.critFailure, 20);
     }
     const hp = h.revived ? h.healed : Math.max(0, Math.min(u.maxHp, u.hp - h.damage + h.healed));
     this.updateToken({ ...u, hp, statuses: { ...u.statuses, ...Object.fromEntries(h.statuses.map((k) => [k, 1])) } });

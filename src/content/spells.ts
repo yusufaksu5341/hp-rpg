@@ -6,20 +6,43 @@ import type { Locale } from '../i18n/i18n';
 export type SpellKind = 'attack' | 'save' | 'heal' | 'ward' | 'utility';
 export type Rarity = 'common' | 'uncommon' | 'rare';
 /** 'self' spells target the caster; 'fallen' targets a downed ally. */
-export type SpellTarget = 'enemy' | 'ally' | 'self' | 'fallen';
+export type SpellTarget = 'enemy' | 'ally' | 'self' | 'fallen' | 'any';
+/**
+ * Effects can be limited to some targets: allies or enemies (for 'any' spells),
+ * units weak to the spell (spiders, Dementors), creatures of fear (anything with
+ * an aura), big ones (giants, bosses) and their opposites.
+ */
+export type When = 'ally' | 'enemy' | 'weak' | 'notWeak' | 'fearsome' | 'notFearsome' | 'big';
 
 /** One rule a spell applies to whoever it hits. Run by src/combat/effects.ts. */
-export type Effect =
-  | { type: 'status'; status: StatusId; turns: number; chance?: number }
-  | { type: 'disarm'; chance: number; distance: number }
-  | { type: 'push'; tiles: number }
+export type Effect = (
+  | { type: 'status'; status: StatusId; turns: number; chance?: number; twoForBig?: boolean }
+  | { type: 'disarm'; chance: number; distance: number; helpless?: number }
+  | { type: 'push'; tiles: number; slam?: number }
   | { type: 'pull'; tiles: number }
   | { type: 'cleanse'; statuses: StatusId[] | 'harmful' }
   | { type: 'revive'; hp: number }
   | { type: 'summon'; unit: 'snake'; turns: number }
   | { type: 'rubble'; damage: number }
   | { type: 'pierce' }
-  | { type: 'cooldown'; turns: number };
+  | { type: 'cooldown'; turns: number }
+  /** Avada Kedavra: anyone but a boss dies; a boss loses this share of its maximum health. */
+  | { type: 'kill'; bossFraction: number }
+  /** Friends of the caster around the caster or the target get a status or lose some. */
+  | { type: 'allies'; around: 'caster' | 'target'; radius: number; status?: StatusId; turns?: number; cleanse?: StatusId[] }
+  /** Lumos: every hidden foe within the spell's range of the caster is seen. */
+  | { type: 'reveal' }
+  /** Reducto: a rock next to the target is blown apart and the debris hurts. */
+  | { type: 'shatter'; damage: number }
+  /** Expulso: everyone next to the target is thrown this far away from it. */
+  | { type: 'burst'; tiles: number }
+  /** Oppugno: the caster's foes next to the target take this much. */
+  | { type: 'splash'; damage: number }
+  /** Accio: a wand lying on the ground flies to the caster instead. */
+  | { type: 'snatch' }
+  /** Dolohov: maximum health drops for the rest of the battle. */
+  | { type: 'sap'; amount: number }
+) & { when?: When };
 
 export interface SpellDef {
   id: string;
@@ -41,8 +64,16 @@ export interface SpellDef {
   save?: AbilityId;
   /** Heal dice or flat shield points. */
   amount?: string;
-  /** Also hits everyone (friend or foe) within this many tiles of the target. */
-  area?: number;
+  /** Also hits everyone (friend or foe) within this many tiles of the target; 'line' hits the straight line from the caster. */
+  area?: number | 'line';
+  /** Episkey: only mends up to half of maximum health. */
+  healCap?: 'half';
+  /** Works without a wand: while disarmed or silenced too (house-elf magic). */
+  wandless?: boolean;
+  /** Damage only lands on these targets (the Patronus harms nothing but Dementors). */
+  damageWhen?: When;
+  /** Confringo: a miss bounces into someone near the caster. */
+  ricochet?: boolean;
   effects?: Effect[];
   name: Partial<Record<Locale, string>> & { en: string };
   /** One line on what makes the spell different. */
@@ -57,8 +88,11 @@ export interface SpellDef {
 }
 
 const KINDS: SpellKind[] = ['attack', 'save', 'heal', 'ward', 'utility'];
-const TARGETS: SpellTarget[] = ['enemy', 'ally', 'self', 'fallen'];
-const EFFECTS = ['status', 'disarm', 'push', 'pull', 'cleanse', 'revive', 'summon', 'rubble', 'pierce', 'cooldown'];
+const TARGETS: SpellTarget[] = ['enemy', 'ally', 'self', 'fallen', 'any'];
+const EFFECTS = [
+  'status', 'disarm', 'push', 'pull', 'cleanse', 'revive', 'summon', 'rubble', 'pierce', 'cooldown',
+  'kill', 'allies', 'reveal', 'shatter', 'burst', 'splash', 'snatch', 'sap',
+];
 
 export function parseSpell(raw: unknown): SpellDef {
   const s = raw as SpellDef;
