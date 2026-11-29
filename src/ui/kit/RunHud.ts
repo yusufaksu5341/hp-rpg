@@ -55,7 +55,11 @@ export function drawRunHud(scene: Phaser.Scene, state: GameState, tooltip: Toolt
     .text(330, 36, need === null ? t('inventory.maxLevel') : `${state.xp ?? 0} / ${need} XP`, { fontFamily: fonts.body, fontSize: '14px', color: palette.parchment })
     .setDepth(21);
   scene.add
-    .text(470, 22, t('inventory.actShort', { n: state.act ?? 1 }), { fontFamily: fonts.display, fontSize: '16px', color: palette.bone })
+    .text(470, 10, t('inventory.actShort', { n: state.act ?? 1 }), { fontFamily: fonts.display, fontSize: '16px', color: palette.bone })
+    .setDepth(21);
+  const honour = state.honour ?? 10;
+  scene.add
+    .text(470, 36, t('inventory.honour', { n: honour }), { fontFamily: fonts.body, fontSize: '14px', color: honour >= 7 ? palette.parchment : palette.failure })
     .setDepth(21);
   const bag = new Button(scene, 640, 32, t('inventory.open'), () => openInventory(scene), { width: 150, height: 40, fontSize: 16 });
   bag.setDepth(22).setData('ui', true);

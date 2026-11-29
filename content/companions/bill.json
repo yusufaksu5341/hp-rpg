@@ -9,6 +9,7 @@
   "en": "Curse-breaker for Gringotts, with a fang earring and a dragon-hide boot. Undoes what others put up.",
   "tr": "Gringotts'in lanet kırıcısı; ejderha derisi botlu, diş küpeli. Başkalarının kurduğunu bozar."
  },
+ "minHonour": 6,
  "maxHp": 22,
  "ac": 14,
  "move": 4,

@@ -5,7 +5,8 @@
 //   gain("galleons"|"hp"|"max_hp", n)
 //   learn_spell(id | "random") -> true if learned
 //   boon(id | "random")       -> true if gained
-//   has_spell(id), galleons(), recruit(companion id) -> true if joined, party_full()
+//   has_spell(id), galleons(), recruit(companion id) -> true if joined (false if full or honour too low), party_full()
+//   honour(delta) changes honour (0-10)
 //   # battle:<encounter> pauses for a battle; the result lands in battle_result
 //   choice tag #check:<skill>:<dc> shows the odds; # bg:<id> changes the backdrop
 
@@ -24,6 +25,7 @@ EXTERNAL has_flag(id)
 EXTERNAL stat(id, delta)
 EXTERNAL item(id, count)
 EXTERNAL act()
+EXTERNAL honour(delta)
 
 VAR race = ""
 VAR player_name = ""

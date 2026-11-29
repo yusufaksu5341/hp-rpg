@@ -56,7 +56,7 @@ export class InventoryScene extends Phaser.Scene {
     this.add.text(x + 84, y + 4, p.name, { fontFamily: fonts.display, fontSize: '22px', color: palette.bone });
     this.add.text(x + 84, y + 34, `${t(`race.${p.race}.name`)} · ${t('inventory.level', { n: p.level })}`, { fontFamily: fonts.body, fontSize: '16px', color: palette.parchment });
     const need = nextLevelXp(p.level);
-    this.add.text(x + 84, y + 56, `${state.hp}/${state.maxHp} HP · ${need === null ? t('inventory.maxLevel') : `${state.xp ?? 0}/${need} XP`} · ${state.galleons} G`, {
+    this.add.text(x + 84, y + 56, `${state.hp}/${state.maxHp} HP · ${need === null ? t('inventory.maxLevel') : `${state.xp ?? 0}/${need} XP`} · ${state.galleons} G · ${t('inventory.honour', { n: state.honour ?? 10 })}`, {
       fontFamily: fonts.body, fontSize: '15px', color: palette.goldBright,
     });
     this.add.text(x, y + 96, t('inventory.abilities'), { fontFamily: fonts.display, fontSize: '19px', color: palette.gold });

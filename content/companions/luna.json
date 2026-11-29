@@ -9,6 +9,7 @@
   "en": "Ravenclaw who believes in Nargles and sees the things others miss. Her Reductor Curse is no joke.",
   "tr": "Nargıllara inanan ve başkalarının kaçırdığını gören Ravenclaw. Ufalama Laneti şaka değil."
  },
+ "minHonour": 7,
  "maxHp": 15,
  "ac": 13,
  "move": 4,

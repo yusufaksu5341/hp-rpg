@@ -9,6 +9,7 @@
   "en": "Keeper of Keys at Hogwarts. Stands in front, takes the hits, and worries about the creatures.",
   "tr": "Hogwarts'ın Anahtarlar Muhafızı. Önde durur, darbeleri karşılar ve yaratıklar için endişelenir."
  },
+ "minHonour": 8,
  "maxHp": 32,
  "ac": 11,
  "move": 3,

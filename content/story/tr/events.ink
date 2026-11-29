@@ -16,6 +16,7 @@ EXTERNAL has_flag(id)
 EXTERNAL stat(id, delta)
 EXTERNAL item(id, count)
 EXTERNAL act()
+EXTERNAL honour(delta)
 
 VAR race = ""
 VAR player_name = ""

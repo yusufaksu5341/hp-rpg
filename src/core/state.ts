@@ -1,6 +1,8 @@
 export type { House, Look } from './look';
 /** Bump when the shape of GameState changes, and add a migration in save.ts. */
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
+/** Honour a run starts with, and the most it can hold. */
+export const HONOUR_MAX = 10;
 
 /** The run is two acts: spring 1996, then the 1996–97 school year. */
 export const ACTS = 2;
@@ -69,7 +71,7 @@ export type RunStatus = 'active' | 'won' | 'dead';
 export type Pending =
   | { type: 'event'; eventId: string; origin?: boolean }
   | { type: 'battle'; encounterId: string; tier: 'battle' | 'elite' | 'boss' }
-  | { type: 'reward'; tier: 'battle' | 'elite' | 'boss'; gold: number; spells: string[]; boon: string | null; fallen: string[] }
+  | { type: 'reward'; tier: 'battle' | 'elite' | 'boss'; gold: number; spells: string[]; boon: string | null; fallen: string[]; left?: string[] }
   | { type: 'rest'; spells: string[] }
   | { type: 'shop'; spells: string[]; boon: string | null; items?: string[]; sold: string[] }
   | { type: 'treasure'; boon: string | null }
@@ -100,6 +102,8 @@ export interface GameState {
   act: number;
   /** Encounter id of the boss waiting at the end of this act. */
   boss: string;
+  /** 0 to 10. Dark magic costs honour, and good people will not follow a dishonoured wizard. */
+  honour: number;
   flags: Record<string, FlagValue>;
   factions: Record<string, number>;
   map: RunMap;
@@ -183,6 +187,7 @@ export function createNewGame(opts: {
     party: [],
     items: { ...(opts.items ?? {}) },
     xp: 0,
+    honour: HONOUR_MAX,
     act: 1,
     boss: opts.boss ?? 'bellatrix',
     flags: {},

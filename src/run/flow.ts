@@ -1,3 +1,4 @@
+import { settleHonour } from './honour';
 import { ENCOUNTERS, chooseEncounter } from '../combat/encounters';
 import { ITEMS, item } from '../content/items';
 import { RACES } from '../content/races';
@@ -75,12 +76,14 @@ export function finishBattle(
   result: 'won' | 'lost',
   hp: Record<string, number>,
   items?: Record<string, number>,
+  dishonour = 0,
 ): GameState {
   const p = state.pending;
   if (p?.type !== 'battle') throw new Error('No battle in progress');
   if (result === 'lost') return { ...state, hp: 0, status: 'dead', pending: undefined };
   const { state: withParty, fallen } = applyBattleHp(state, hp);
-  const after = gainXp(afterBattle({ ...withParty, items: items ?? withParty.items }, hp.player ?? state.hp), XP_FOR[p.tier]);
+  const { state: settled, left } = settleHonour(withParty, dishonour);
+  const after = gainXp(afterBattle({ ...settled, items: items ?? settled.items }, hp.player ?? state.hp), XP_FOR[p.tier]);
   const { state: s, value } = withRng(after, (rng) => ({
     gold: battleGold(rng, p.tier),
     // Named foes teach their own spell; every win also leaves spellbooks to pick from.
@@ -90,7 +93,7 @@ export function finishBattle(
     ],
     boon: p.tier === 'battle' ? null : randomBoon(after, rng),
   }));
-  return { ...s, pending: { type: 'reward', tier: p.tier, ...value, fallen } };
+  return { ...s, pending: { type: 'reward', tier: p.tier, ...value, fallen, ...(left.length ? { left } : {}) } };
 }
 
 /** Take the reward: gold always, the chosen spell (or none), and the boon if there is one. */

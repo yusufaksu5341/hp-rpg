@@ -13,6 +13,8 @@ export const saves = new SaveSystem(storage, {
   migrations: {
     // v3 -> v4: two acts, a boss per act, experience and a bag of items.
     3: (old) => ({ ...(old as object), version: 4, act: 1, boss: 'bellatrix', xp: 0, items: { wiggenweld: 1 } }),
+    // v4 -> v5: honour.
+    4: (old) => ({ ...(old as object), version: 5, honour: 10 }),
   },
 });
 export const savesArePersistent = persistent;

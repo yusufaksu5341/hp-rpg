@@ -9,6 +9,7 @@
   "en": "Auror and Metamorphmagus. Trips over everything, then turns into someone else.",
   "tr": "Seherbaz ve Metamorfmagus. Her şeye takılır, sonra başka biri oluverir."
  },
+ "minHonour": 6,
  "maxHp": 17,
  "ac": 14,
  "move": 5,

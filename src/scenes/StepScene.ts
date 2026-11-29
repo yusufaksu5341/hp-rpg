@@ -9,6 +9,7 @@ import { claimReward, leaveStep, restChoice, shopBuy, shopPrice, type ShopItem }
 import { XP_FOR, claimLevelUp, levelHp } from '../run/progress';
 import { REST_HEAL, REST_HEAL_LATE } from '../run/run';
 import { item, itemDesc, itemName } from '../content/items';
+import { spell } from '../content/spells';
 import { ABILITY_IDS } from '../core/state';
 import { paintingBackdrop } from '../ui/Backdrop';
 import { describeBoon } from '../ui/describe';
@@ -76,15 +77,17 @@ export class StepScene extends Phaser.Scene {
     this.heading(t('reward.title'), `${t('reward.gold', { n: p.gold })} · ${t('reward.xp', { n: XP_FOR[p.tier] })}`);
     const notes = [
       ...(p.boon ? [t('reward.boon', { name: describeBoon(p.boon).title })] : []),
+      ...(p.left?.length ? [t('reward.left', { names: p.left.map((id) => companionName(id, i18n.locale)).join(', ') })] : []),
       ...(p.fallen?.length ? [t('reward.fallen', { names: p.fallen.map((id) => companionName(id, i18n.locale)).join(', ') })] : []),
     ];
+    const bad = (p.left?.length ? 1 : 0) + (p.fallen?.length ? 1 : 0);
     notes.forEach((line, i) => {
-      const fallen = i === notes.length - 1 && !!p.fallen?.length;
+      const fallen = i >= notes.length - bad;
       this.add.text(width / 2, 188 + i * 26, line, { fontFamily: fonts.body, fontSize: '20px', color: fallen ? palette.failure : palette.parchment }).setOrigin(0.5, 0);
     });
     if (p.spells.length) {
       this.add.text(width / 2, 232, t('reward.pickSpell'), { fontFamily: fonts.body, fontSize: '20px', color: palette.bone }).setOrigin(0.5, 0);
-      this.cards(p.spells, 270, (id) => advance(this, claimReward(getState(), id)));
+      this.cards(p.spells, 270, (id) => advance(this, claimReward(getState(), id)), (id) => (spell(id).unforgivable ? t('spell.unforgivableWarn') : undefined));
     }
     new Button(this, width / 2, height - 50, t('reward.skip'), () => advance(this, claimReward(state, null)), { width: 280, variant: 'ghost' });
   }

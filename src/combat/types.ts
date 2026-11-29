@@ -146,6 +146,8 @@ export interface BattleState {
   hazard?: number;
   /** Act two: Dementor gloom, the party regains willpower only every other round. */
   gloom?: boolean;
+  /** Unforgivable Curses the party has cast this battle. */
+  dishonour?: number;
 }
 
 export type TurnEvent =

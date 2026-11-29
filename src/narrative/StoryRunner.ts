@@ -5,12 +5,13 @@ import { isSkillId, skillModifier, type SkillId } from '../core/skills';
 import { ABILITY_IDS, changeAbility, changeGalleons, changeHp, changeMaxHp, type AbilityId, type FlagValue, type GameState } from '../core/state';
 import { addBoon, addItem, gainGalleons, learnSpell, randomBoon, spellChoices } from '../run/run';
 import { MAX_COMPANIONS, canRecruit, recruit } from '../run/party';
+import { changeHonour, honourAllows } from '../run/honour';
 
 export type Beat =
   | { kind: 'text'; speaker?: string; text: string; tags: string[] }
   | { kind: 'roll'; skill: SkillId; modifier: number; check: SkillCheckResult }
   | { kind: 'battle'; id: string }
-  | { kind: 'reward'; reward: 'spell' | 'boon' | 'companion' | 'galleons' | 'hp' | 'max_hp' | 'stat' | 'item'; id?: string; amount?: number };
+  | { kind: 'reward'; reward: 'spell' | 'boon' | 'companion' | 'galleons' | 'hp' | 'max_hp' | 'stat' | 'item' | 'refused' | 'honour'; id?: string; amount?: number };
 
 export interface ChoiceView {
   index: number;
@@ -226,6 +227,11 @@ export class StoryRunner {
       (id: unknown) => {
         const cid = String(id);
         if (!canRecruit(this.gameState, cid)) return false;
+        if (!honourAllows(this.gameState, cid)) {
+          // They have heard what you did with your wand.
+          this.pending.push({ kind: 'reward', reward: 'refused', id: cid });
+          return false;
+        }
         this.gameState = recruit(this.gameState, cid);
         this.pending.push({ kind: 'reward', reward: 'companion', id: cid });
         return true;
@@ -247,6 +253,14 @@ export class StoryRunner {
       (id: unknown, count: unknown) => {
         this.gameState = addItem(this.gameState, String(id), Number(count));
         this.pending.push({ kind: 'reward', reward: 'item', id: String(id), amount: Number(count) });
+      },
+      false,
+    );
+    this.story.BindExternalFunction(
+      'honour',
+      (delta: unknown) => {
+        this.gameState = changeHonour(this.gameState, Number(delta));
+        this.pending.push({ kind: 'reward', reward: 'honour', amount: Number(delta) });
       },
       false,
     );

@@ -1,3 +1,4 @@
+import { LEARN_COST, changeHonour } from './honour';
 import { BOONS, boon, totalMods } from '../content/boons';
 import { chooseBoss } from '../combat/encounters';
 import { ITEMS } from '../content/items';
@@ -74,7 +75,10 @@ export function gainGalleons(state: GameState, amount: number): GameState {
 
 export function learnSpell(state: GameState, id: string): GameState {
   if (!SPELLS[id]) throw new Error(`Unknown spell ${id}`);
-  return state.spells.includes(id) ? state : { ...state, spells: [...state.spells, id] };
+  if (state.spells.includes(id)) return state;
+  const learned = { ...state, spells: [...state.spells, id] };
+  // Taking up an Unforgivable Curse stains your name.
+  return SPELLS[id]!.unforgivable ? changeHonour(learned, -LEARN_COST) : learned;
 }
 
 /** Add (or with a negative count, use up) consumables. */

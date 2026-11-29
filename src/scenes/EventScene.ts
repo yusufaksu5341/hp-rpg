@@ -1,3 +1,4 @@
+import { settleHonour } from '../run/honour';
 import { item, itemName } from '../content/items';
 import type { AbilityId } from '../core/state';
 import Phaser from 'phaser';
@@ -28,6 +29,8 @@ export interface BattleDone {
   rngState: number;
   /** Consumables left after the fight. */
   items: Record<string, number>;
+  /** Unforgivable Curses the party cast. */
+  dishonour: number;
 }
 
 /** Plays the pending Ink event: narration, choices, dice, rewards and event battles. */
@@ -106,8 +109,10 @@ export class EventScene extends Phaser.Scene {
         // Losing an event fight leaves you beaten, not dead. Fallen companions are gone either way.
         const playerHp = done.result === 'lost' ? 1 : (done.hp.player ?? this.runner.state.hp);
         const { state: withParty, fallen } = applyBattleHp(this.runner.state, done.hp);
-        this.runner.setState({ ...changeHp({ ...withParty, hp: playerHp }, 0), rngState: done.rngState, items: done.items });
+        const { state: settled, left } = settleHonour(withParty, done.dishonour);
+        this.runner.setState({ ...changeHp({ ...settled, hp: playerHp }, 0), rngState: done.rngState, items: done.items });
         for (const id of fallen) await this.banner(t('party.fallen', { name: companionName(id, i18n.locale) }), 'foe-hood', palette.failure);
+        for (const id of left) await this.banner(t('party.left', { name: companionName(id, i18n.locale) }), 'foe-hood', palette.failure);
         this.runner.resumeAfterBattle(done.result);
         this.persist();
         return;
@@ -119,6 +124,13 @@ export class EventScene extends Phaser.Scene {
   private toast(beat: Extract<Beat, { kind: 'reward' }>): Promise<void> {
     let text = '';
     let icon = 'boon';
+    if (beat.reward === 'refused') {
+      return this.banner(t('party.refused', { name: companionName(beat.id!, i18n.locale) }), 'foe-hood', palette.failure);
+    }
+    if (beat.reward === 'honour') {
+      const n = beat.amount ?? 0;
+      return this.banner(t('event.honour', { n: n > 0 ? `+${n}` : String(n) }), 'boon', n > 0 ? palette.goldBright : palette.failure);
+    }
     if (beat.reward === 'companion') {
       text = t('party.joined', { name: companionName(beat.id!, i18n.locale) });
       icon = 'boon';

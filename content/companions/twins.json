@@ -9,6 +9,7 @@
   "en": "Joke-shop owners and walking explosions. They fight as one, laughing.",
   "tr": "Şaka dükkanı sahipleri ve yürüyen patlamalar. Gülerek, tek kişi gibi dövüşürler."
  },
+ "minHonour": 6,
  "maxHp": 20,
  "ac": 13,
  "move": 4,

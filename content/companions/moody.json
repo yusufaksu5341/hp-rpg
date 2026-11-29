@@ -9,6 +9,7 @@
   "en": "Retired Auror with a magical eye and a wooden leg. Half the cells in Azkaban are his work.",
   "tr": "Sihirli gözlü, tahta bacaklı emekli Seherbaz. Azkaban'daki hücrelerin yarısı onun eseri."
  },
+ "minHonour": 6,
  "maxHp": 24,
  "ac": 14,
  "move": 3,

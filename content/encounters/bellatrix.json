@@ -122,5 +122,8 @@
    "en": "A witness says Bellatrix Lestrange laughed as she passed the telephone box. Aurors who fought her before say she has never once duelled well without her wand in her hand.",
    "tr": "Bir tanık, Bellatrix Lestrange'ın telefon kulübesinin önünden geçerken güldüğünü söylüyor. Onunla daha önce dövüşen Seherbazlar, asası elinde değilken hiç iyi düello yapamadığını anlatıyor."
   }
- }
+ },
+ "teaches": [
+  "avada_kedavra"
+ ]
 }

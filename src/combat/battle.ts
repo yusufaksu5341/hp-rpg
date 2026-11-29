@@ -35,6 +35,8 @@ export const BITE = '2d6+2';
 export const ANIMAGUS_MOVE = 2;
 /** A boss in its second phase hits this much harder. */
 export const ENRAGE_DAMAGE = 3;
+/** Cooldown that never runs out within a battle. */
+const ONCE = 999;
 /** Ambushers add this to their initiative. */
 export const AMBUSH_INITIATIVE = 5;
 
@@ -486,8 +488,10 @@ export function cast(
     shield: 0,
     downed: false,
   };
-  const cooldown = Math.max(1, def.cooldown + (c.mods?.cooldown ?? 0));
-  let state = mapUnit(s, casterId, (u) => ({
+  const cooldown = def.oncePerBattle ? ONCE : Math.max(1, def.cooldown + (c.mods?.cooldown ?? 0));
+  // The party pays for every Unforgivable in honour once the fight is over.
+  const stained = def.unforgivable && c.side === 'player' ? { dishonour: (s.dishonour ?? 0) + 1 } : {};
+  let state = mapUnit({ ...s, ...stained }, casterId, (u) => ({
     ...u,
     wp: u.wp - empower,
     acted: u.acted || spellCost(def) === 'action',

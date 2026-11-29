@@ -16,6 +16,8 @@ export interface CompanionDef
   spells: string[];
   look: Look;
   size?: number;
+  /** Honour the player needs before they will join (or stay). */
+  minHonour: number;
 }
 
 export function parseCompanion(raw: unknown): CompanionDef {
@@ -24,6 +26,7 @@ export function parseCompanion(raw: unknown): CompanionDef {
   if (!(c.maxHp > 0) || !(c.ac > 0) || !(c.move > 0)) throw new Error(`Companion ${c.id}: bad stats`);
   for (const s of c.spells) if (!SPELLS[s]) throw new Error(`Companion ${c.id}: unknown spell ${s}`);
   if (!c.look?.head) throw new Error(`Companion ${c.id}: missing look`);
+  if (!Number.isInteger(c.minHonour)) throw new Error(`Companion ${c.id}: missing minHonour`);
   return c;
 }
 

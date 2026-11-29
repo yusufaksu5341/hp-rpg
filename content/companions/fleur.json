@@ -9,6 +9,7 @@
   "en": "Triwizard champion working at Gringotts to improve her English. Part veela, all nerve.",
   "tr": "İngilizcesini geliştirmek için Gringotts'te çalışan Üçbüyücü şampiyonu. Biraz veela, tamamen cesaret."
  },
+ "minHonour": 6,
  "maxHp": 18,
  "ac": 14,
  "move": 4,

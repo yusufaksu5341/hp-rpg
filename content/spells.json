@@ -856,7 +856,8 @@
    "en": "Risky. Agony: heavy damage and the target loses its next turn.",
    "tr": "Riskli. Işkence: ağır hasar ve hedef bir sonraki turunu kaybeder."
   },
-  "incantation": "Crucio"
+  "incantation": "Crucio",
+  "unforgivable": true
  },
  {
   "id": "dolohov_curse",
@@ -1663,7 +1664,8 @@
    "en": "Risky. The target does nothing but stand and stare: no actions or spells for 2 turns.",
    "tr": "Riskli. Hedef sadece durup bakar: 2 tur eylem ve büyü yok."
   },
-  "incantation": "Imperio"
+  "incantation": "Imperio",
+  "unforgivable": true
  },
  {
   "id": "avada_kedavra",
@@ -1692,6 +1694,8 @@
    "en": "Risky. A flash of green light that goes straight through any shield.",
    "tr": "Riskli. Her kalkanı delip geçen yeşil bir ışık."
   },
-  "incantation": "Avada Kedavra"
+  "incantation": "Avada Kedavra",
+  "unforgivable": true,
+  "oncePerBattle": true
  }
 ]

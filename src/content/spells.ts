@@ -50,6 +50,10 @@ export interface SpellDef {
   incantation: string;
   /** Risky, powerful spells: roll a d20 to land them, and they hit at full power if they do. */
   gamble?: boolean;
+  /** Avada Kedavra, Crucio, Imperio: no shield or Protego stops them, and using them costs honour. */
+  unforgivable?: boolean;
+  /** Can only be cast once in each battle. */
+  oncePerBattle?: boolean;
 }
 
 const KINDS: SpellKind[] = ['attack', 'save', 'heal', 'ward', 'utility'];

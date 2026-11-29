@@ -888,10 +888,10 @@ export class BattleScene extends Phaser.Scene {
     const { width, height } = this.scale;
     new Button(this, width / 2, height - 52, t('battle.continue'), () => {
       if (this.fromEvent) {
-        const done: BattleDone = { result: won ? 'won' : 'lost', hp, rngState, items: this.state.items };
+        const done: BattleDone = { result: won ? 'won' : 'lost', hp, rngState, items: this.state.items, dishonour: this.state.dishonour ?? 0 };
         this.game.events.emit(BATTLE_DONE, done);
       } else {
-        advance(this, finishBattle({ ...getState(), rngState }, won ? 'won' : 'lost', hp, this.state.items));
+        advance(this, finishBattle({ ...getState(), rngState }, won ? 'won' : 'lost', hp, this.state.items, this.state.dishonour ?? 0));
       }
     }, { width: 260 }).setDepth(20);
   }

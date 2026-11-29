@@ -9,6 +9,7 @@
   "en": "The youngest Weasley. Quick on a broom, quicker with a wand, and famous for her Bat-Bogey Hex.",
   "tr": "Weasley'lerin en küçüğü. Süpürgede hızlı, asada daha hızlı; Yarasa Sümük Laneti ile ünlü."
  },
+ "minHonour": 6,
  "maxHp": 16,
  "ac": 14,
  "move": 5,

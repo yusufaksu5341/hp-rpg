@@ -9,6 +9,7 @@
   "en": "Senior Auror who leads the Ministry's hunt for Sirius in the wrong direction. Deep voice, steady shield.",
   "tr": "Bakanlığın Sirius avını yanlış yöne çeken kıdemli Seherbaz. Derin sesli, sağlam kalkanlı."
  },
+ "minHonour": 7,
  "maxHp": 23,
  "ac": 14,
  "move": 4,

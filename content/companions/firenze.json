@@ -9,6 +9,7 @@
   "en": "A centaur exiled from his herd for teaching at Hogwarts. Reads the stars and shoots straight.",
   "tr": "Hogwarts'ta ders verdiği için sürüsünden kovulan bir at adam. Yıldızları okur, oku dosdoğru atar."
  },
+ "minHonour": 5,
  "maxHp": 24,
  "ac": 13,
  "move": 5,

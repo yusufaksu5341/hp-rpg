@@ -9,6 +9,7 @@
   "en": "Gryffindor who is braver than anyone expects, and better with plants than anyone alive.",
   "tr": "Herkesin sandığından cesur, bitkilerde ise yaşayan herkesten iyi bir Gryffindor."
  },
+ "minHonour": 7,
  "maxHp": 21,
  "ac": 12,
  "move": 4,
