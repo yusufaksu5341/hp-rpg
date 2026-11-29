@@ -1,25 +1,9 @@
 import Phaser from 'phaser';
 import { i18n, t } from '../../i18n';
-import { ENCOUNTERS } from '../../combat/encounters';
-import { spellName } from '../../content/spells';
 import type { ProphetDef } from '../../run/prophet';
 import { fonts, hex, palette } from '../theme';
 
 export { prophetFor } from '../../run/prophet';
-
-/** What the story does for you, spelled out under the article (empty for plain news). */
-export function prophetTip(news: ProphetDef): string {
-  const e = news.effect;
-  if (!e) return '';
-  if (e.type === 'boss') {
-    const def = ENCOUNTERS[e.encounter]!;
-    const boss = def.enemies[0]!.name[i18n.locale] ?? def.enemies[0]!.name.en;
-    return t('prophet.tipBoss', { boss, spell: spellName(def.weakness!, i18n.locale) });
-  }
-  if (e.type === 'hint') return t('prophet.tipEvent');
-  if (e.type === 'prices') return t(e.percent > 0 ? 'prophet.tipPricesUp' : 'prophet.tipPricesDown', { n: Math.abs(e.percent) });
-  return t('prophet.tipGalleons', { n: e.amount });
-}
 
 /** An owl drops the Daily Prophet: a front page with one headline. Click to put it down. */
 export function showProphet(scene: Phaser.Scene, news: ProphetDef, act = 1): Promise<void> {
@@ -60,14 +44,10 @@ export function showProphet(scene: Phaser.Scene, news: ProphetDef, act = 1): Pro
       wordWrap: { width: w - 120 },
     })
     .setOrigin(0.5, 0);
-  const tipText = prophetTip(news);
-  const tip = scene.add
-    .text(width / 2, y + h - 70, tipText, { fontFamily: fonts.body, fontSize: '16px', color: palette.inkRed, align: 'center', wordWrap: { width: w - 100 } })
-    .setOrigin(0.5);
   const hint = scene.add
     .text(width / 2, y + h - 34, t('ui.continue'), { fontFamily: fonts.body, fontSize: '15px', color: palette.inkFaded })
     .setOrigin(0.5);
-  layer.add([scrim, page, g, owl, mast, date, headline, body, tip, hint]);
+  layer.add([scrim, page, g, owl, mast, date, headline, body, hint]);
   layer.setAlpha(0).setScale(0.9);
   layer.setPosition((width * 0.1) / 2, (height * 0.1) / 2);
   scene.tweens.add({ targets: layer, alpha: 1, scale: 1, x: 0, y: 0, duration: 320, ease: 'Back.Out' });
