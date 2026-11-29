@@ -49,7 +49,7 @@ function scripted(...faces: number[]): Rng {
 }
 
 describe('Stupefy', () => {
-  it('any hit wakes the stunned, for 50% more', () => {
+  it('any hit wakes the stunned, for 3 more', () => {
     let s = cast(battle(), new Rng(1), 'mage', 'stupefy', 'foe').state;
     s = refresh(s);
     const r = cast(s, new Rng(1), 'mage', 'incendio', 'foe');

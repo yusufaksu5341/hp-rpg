@@ -35,7 +35,7 @@ export interface UnitSpec {
   mods?: { damage?: number; range?: number; cooldown?: number; enemyAttack?: number };
   /** Damage multiplier per spell id, e.g. Inferi fear fire: { incendio: 2 }. */
   weakTo?: Record<string, number>;
-  /** Only these spells really hurt; anything else does at most 1 damage (Dementors). */
+  /** Only these spells really hurt; anything else does half damage (Dementors). */
   onlyHurtBy?: string[];
   /** Hurts every enemy within `range` at the start of that enemy's turn. */
   aura?: { damage: number; range: number };
@@ -58,7 +58,7 @@ export interface UnitSpec {
 
 /** Turns left on each condition (shield: hit points left; reflecting: charges). */
 export interface Statuses {
-  /** Loses the next turn and takes 50% more damage. */
+  /** Loses the next turn; the first hit wakes it and deals 3 more. */
   stunned?: number;
   /** Turned to stone: loses turns, but takes half damage. */
   petrified?: number;

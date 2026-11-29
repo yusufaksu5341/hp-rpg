@@ -105,14 +105,14 @@ describe('ordinary spells', () => {
     expect(unit(state, 'mage').cooldowns.stupefy).toBeGreaterThan(0);
   });
 
-  it('a stunned enemy loses its turn and is exposed: +50% damage', () => {
+  it('a stunned enemy loses its turn and is exposed: 3 more damage', () => {
     let s = cast(battle([mage, foe]), new Rng(1), 'mage', 'stupefy', 'foe').state;
     s = endTurn(s);
     expect(s.log).toContainEqual({ type: 'stunned', unitId: 'foe' });
     expect(currentUnit(s).id).toBe('mage');
     s = { ...s, units: s.units.map((u) => (u.id === 'foe' ? { ...u, statuses: { stunned: 1 } } : u)) };
     const p = spellPreview(s, 'mage', 'incendio', 'foe');
-    expect(p.damage).toBe(Math.round(2 * 1.5));
+    expect(p.damage).toBe(2 + 3);
     expect(p.bonuses).toContain('exposed');
   });
 

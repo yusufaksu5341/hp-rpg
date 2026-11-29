@@ -24,8 +24,8 @@
    "tr": "Sersemletme Büyüsü"
   },
   "desc": {
-   "en": "Knocks the target out for a turn; any hit wakes it, for 50% more. Giants and bosses need two Stunners in one round.",
-   "tr": "Hedefi bir tur bayıltır; herhangi bir vuruş onu %50 fazla hasarla uyandırır. Devler ve bosslar için aynı turda iki Stupefy gerekir."
+   "en": "Knocks the target out for a turn; any hit wakes it, for 3 more. Giants and bosses need two Stunners in one round.",
+   "tr": "Hedefi bir tur bayıltır; herhangi bir vuruş onu 3 fazla hasarla uyandırır. Devler ve bosslar için aynı turda iki Stupefy gerekir."
   },
   "incantation": "Stupefy"
  },
@@ -884,7 +884,7 @@
  {
   "id": "crucio",
   "icon": "spell-skull",
-  "kind": "attack",
+  "kind": "save",
   "target": "enemy",
   "range": 3,
   "cooldown": 5,
@@ -906,11 +906,13 @@
    "tr": "Cruciatus Laneti"
   },
   "desc": {
-   "en": "Unforgivable. Agony for 3 turns: 3 damage a turn and no bonus actions. No shield or Protego stops it.",
-   "tr": "Affedilmez. 3 tur ıstırap: tur başına 3 hasar ve bonus eylem yok. Hiçbir kalkan ya da Protego durduramaz."
+   "en": "Unforgivable. Risky (Constitution resists). Agony for 3 turns: 3 damage a turn and no bonus actions. No shield or Protego stops it.",
+   "tr": "Affedilmez. Riskli (Dayanıklılık direnir). 3 tur ıstırap: tur başına 3 hasar ve bonus eylem yok. Hiçbir kalkan ya da Protego durduramaz."
   },
   "incantation": "Crucio",
-  "unforgivable": true
+  "unforgivable": true,
+  "save": "con",
+  "gamble": true
  },
  {
   "id": "dolohov_curse",
@@ -1779,8 +1781,8 @@
    "tr": "Öldürme Laneti"
   },
   "desc": {
-   "en": "Unforgivable. Risky, once a battle. A flash of green light: anyone but a boss dies, a boss loses half its health. Nothing blocks it. Costs honour.",
-   "tr": "Affedilmez. Riskli, savaşta bir kez. Yeşil bir ışık: boss dışında herkes ölür, bir boss canının yarısını kaybeder. Hiçbir şey durduramaz. Onura mal olur."
+   "en": "Unforgivable. Risky, once a battle. A flash of green light: anyone dies, except a boss or the hero, who lose half their health. Nothing blocks it. Costs honour.",
+   "tr": "Affedilmez. Riskli, savaşta bir kez. Yeşil bir ışık: herkes ölür; yalnızca bosslar ve kahraman canının yarısını kaybeder. Hiçbir şey durduramaz. Onura mal olur."
   },
   "incantation": "Avada Kedavra",
   "unforgivable": true,

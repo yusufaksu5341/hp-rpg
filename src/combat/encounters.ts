@@ -44,7 +44,7 @@ export const knowsBossFlag = (id: string) => `knows_boss:${id}`;
 
 /** Now that every foe gets a turn, act-one foes are softened; act two keeps its danger in how they fight. */
 export function actScale(act: number): { hp: number; damage: number } {
-  return act >= 2 ? { hp: 0.95, damage: 0 } : { hp: 0.7, damage: -2 };
+  return act >= 2 ? { hp: 0.85, damage: 0 } : { hp: 0.8, damage: -1 };
 }
 
 /** Round on which act-two reinforcements Apparate in. */

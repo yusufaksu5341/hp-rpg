@@ -221,8 +221,8 @@ export function applyEffect(ctx: EffectContext, e: Effect): BattleState {
       return mapUnit(s, t.id, (u) => strip(u, list));
     }
     case 'kill': {
-      // No counter-curse: anyone but a boss dies outright.
-      const amount = t.boss ? Math.ceil(t.maxHp * e.bossFraction) : t.hp;
+      // No counter-curse: anyone dies outright, except a boss or the hero, who are only half-killed.
+      const amount = t.boss || t.id === 'player' ? Math.ceil(t.maxHp * e.bossFraction) : t.hp;
       hit.damage += amount;
       hit.bonuses.push('killed');
       return mapUnit(s, t.id, (u) => hurt(u, amount, true));

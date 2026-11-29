@@ -31,6 +31,8 @@ export const FLANK_DAMAGE = 2;
 export const BURN_DAMAGE = 2;
 export const BLEED_DAMAGE = 3;
 export const SUNDER_DAMAGE = 2;
+/** A hit on a Stunned unit wakes it, with this much extra. */
+export const EXPOSED_DAMAGE = 3;
 /** A disarmed wizard punches. */
 export const PUNCH = '1d4';
 /** Padfoot's bite. */
@@ -367,7 +369,7 @@ export function finalDamage(
   }
   if (!spellId && target.mods?.enemyAttack) damage = Math.max(1, damage + target.mods.enemyAttack);
   if (target.statuses.stunned) {
-    damage = Math.round(damage * 1.5);
+    damage += EXPOSED_DAMAGE;
     bonuses.push('exposed');
   }
   if (target.statuses.petrified) {
@@ -380,7 +382,8 @@ export function finalDamage(
     if (mult > 1) bonuses.push('weak');
   }
   if (target.onlyHurtBy && !(spellId && target.onlyHurtBy.includes(spellId)) && damage > 1) {
-    damage = 1;
+    // Dementors cannot really be hurt, only held back: everything but a Patronus does half.
+    damage = Math.ceil(damage / 2);
     bonuses.push('resisted');
   }
   return { damage: Math.max(0, damage), bonuses };
@@ -504,7 +507,7 @@ export function previewHits(s: BattleState, casterId: string, spellId: string, t
     if (def.kind === 'ward') hit.shield = Number(def.amount) + empower * EMPOWER_HEAL;
     for (const e of def.effects ?? []) if (e.type === 'status' && reaches(e.when, c, u, spellId)) hit.statuses.push(e.status);
     const kill = def.effects?.find((e) => e.type === 'kill');
-    if (kill?.type === 'kill' && alive(u) && reaches(kill.when, c, u, spellId)) hit.damage = u.boss ? Math.ceil(u.maxHp * kill.bossFraction) : u.hp;
+    if (kill?.type === 'kill' && alive(u) && reaches(kill.when, c, u, spellId)) hit.damage = u.boss || u.id === 'player' ? Math.min(u.hp, Math.ceil(u.maxHp * kill.bossFraction)) : u.hp;
     hit.downed = alive(u) && hit.damage >= u.hp;
     return hit;
   });
