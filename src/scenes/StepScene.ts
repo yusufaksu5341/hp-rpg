@@ -89,7 +89,7 @@ export class StepScene extends Phaser.Scene {
       this.add.text(width / 2, 232, t('reward.pickSpell'), { fontFamily: fonts.body, fontSize: '20px', color: palette.bone }).setOrigin(0.5, 0);
       this.cards(p.spells, 270, (id) => advance(this, claimReward(getState(), id)), (id) => (spell(id).unforgivable ? t('spell.unforgivableWarn') : undefined));
     }
-    new Button(this, width / 2, height - 50, t('reward.skip'), () => advance(this, claimReward(state, null)), { width: 280, variant: 'ghost' });
+    new Button(this, width / 2, height - 50, t(p.spells.length ? 'reward.skip' : 'battle.continue'), () => advance(this, claimReward(state, null)), { width: 280, variant: 'ghost' });
   }
 
   private rest(state: GameState, p: Extract<NonNullable<GameState['pending']>, { type: 'rest' }>): void {

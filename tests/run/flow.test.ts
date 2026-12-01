@@ -27,16 +27,22 @@ describe('run flow', () => {
     expect(() => enterNode(s, 7, 0)).toThrow(/current step/);
   });
 
-  it('every win offers spellbooks: two after ordinary fights, three after elites', () => {
+  it('ordinary fights only sometimes leave two spellbooks; elites leave two, bosses three', () => {
     const plain = finishBattle(at('battle'), 'won', { player: 12 });
     expect(plain.hp).toBe(12 + Math.ceil(plain.maxHp * 0.15));
-    expect(plain.pending?.type === 'reward' && plain.pending.spells).toHaveLength(2);
     expect(plain.xp).toBe(10);
+    // Over many seeds about a quarter of ordinary wins offer spells, always two.
+    const offers = Array.from({ length: 60 }, (_, i) => finishBattle({ ...at('battle'), rngState: i * 7919 }, 'won', { player: 12 }).pending)
+      .map((p) => (p?.type === 'reward' ? p.spells.length : -1));
+    expect(offers.every((n) => n === 0 || n === 2)).toBe(true);
+    const share = offers.filter((n) => n === 2).length / offers.length;
+    expect(share).toBeGreaterThan(0.1);
+    expect(share).toBeLessThan(0.45);
     const won = finishBattle(at('elite'), 'won', { player: 12 });
     const p = won.pending;
     expect(p?.type).toBe('reward');
     if (p?.type !== 'reward') return;
-    expect(p.spells).toHaveLength(3);
+    expect(p.spells).toHaveLength(2);
     const claimed = claimReward(won, p.spells[0]!);
     expect(claimed.spells).toContain(p.spells[0]);
     expect(claimed.galleons).toBe(won.galleons + p.gold);

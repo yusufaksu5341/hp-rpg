@@ -1,4 +1,5 @@
 import { settleHonour } from './honour';
+import { chance } from '../combat/effects';
 import { ENCOUNTERS, chooseEncounter } from '../combat/encounters';
 import { ITEMS, item } from '../content/items';
 import { RACES } from '../content/races';
@@ -54,7 +55,7 @@ export function enterNode(state: GameState, row: number, col: number): GameState
       case 'shop':
         return {
           type: 'shop',
-          spells: spellChoices(moved, rng, 3).map((x) => x.id),
+          spells: spellChoices(moved, rng, 2).map((x) => x.id),
           boon: randomBoon(moved, rng),
           items: shopItems(rng),
           sold: [],
@@ -65,6 +66,16 @@ export function enterNode(state: GameState, row: number, col: number): GameState
   });
   const marked = pending.type === 'event' ? markSeen(s, pending.eventId) : s;
   return { ...marked, pending };
+}
+
+/** Chance an ordinary fight leaves spellbooks behind; elites and bosses always do. */
+export const SPELLBOOK_CHANCE = 0.25;
+
+/** Spells to choose from after a win: most ordinary fights leave none. */
+function spellBooks(state: GameState, rng: Rng, tier: 'battle' | 'elite' | 'boss') {
+  if (tier === 'boss') return spellChoices(state, rng, 3);
+  if (tier === 'elite') return spellChoices(state, rng, 2);
+  return chance(rng, SPELLBOOK_CHANCE) ? spellChoices(state, rng, 2) : [];
 }
 
 /**
@@ -89,7 +100,7 @@ export function finishBattle(
     // Named foes teach their own spell; every win also leaves spellbooks to pick from.
     spells: [
       ...(ENCOUNTERS[p.encounterId]?.teaches ?? []).filter((id) => !after.spells.includes(id)),
-      ...spellChoices(after, rng, p.tier === 'battle' ? 2 : 3).map((x) => x.id),
+      ...spellBooks(after, rng, p.tier).map((x) => x.id),
     ],
     boon: p.tier === 'battle' ? null : randomBoon(after, rng),
   }));

@@ -6,8 +6,8 @@ export const MAP_COLS = 7;
 const PATHS = 6;
 
 const WEIGHTS: { kind: NodeKind; weight: number; minRow: number }[] = [
-  { kind: 'battle', weight: 45, minRow: 0 },
-  { kind: 'event', weight: 25, minRow: 1 },
+  { kind: 'battle', weight: 38, minRow: 0 },
+  { kind: 'event', weight: 32, minRow: 1 },
   { kind: 'elite', weight: 9, minRow: 4 },
   { kind: 'rest', weight: 9, minRow: 5 },
   { kind: 'shop', weight: 8, minRow: 2 },
@@ -15,8 +15,8 @@ const WEIGHTS: { kind: NodeKind; weight: number; minRow: number }[] = [
 
 /** Act two is wartime: more elite fights and Death Eater patrols, fewer safe places to rest. */
 const WEIGHTS_LATE: { kind: NodeKind; weight: number; minRow: number }[] = [
-  { kind: 'battle', weight: 46, minRow: 0 },
-  { kind: 'event', weight: 22, minRow: 1 },
+  { kind: 'battle', weight: 40, minRow: 0 },
+  { kind: 'event', weight: 28, minRow: 1 },
   { kind: 'elite', weight: 18, minRow: 2 },
   { kind: 'rest', weight: 6, minRow: 5 },
   { kind: 'shop', weight: 8, minRow: 2 },
