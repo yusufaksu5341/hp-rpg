@@ -3,6 +3,7 @@ import type { StringKey } from './en';
 /** Turkish UI strings. Missing keys fall back to English. */
 export const tr: Partial<Record<StringKey, string>> = {
   'game.title': 'Asa ve Kader',
+  'menu.coffee': 'Bana kahve ısmarla',
   'menu.language': 'Dil: {lang}',
   'outcome.critical_success': 'Kritik başarı!',
   'outcome.success': 'Başarı',

@@ -5,6 +5,8 @@ import { paintingBackdrop } from '../ui/Backdrop';
 import { Button } from '../ui/kit/Button';
 import { fonts, palette } from '../ui/theme';
 
+const COFFEE_URL = 'https://buymeacoffee.com/meitrysomethings';
+
 export class TitleScene extends Phaser.Scene {
   constructor() {
     super('Title');
@@ -49,6 +51,11 @@ export class TitleScene extends Phaser.Scene {
         wordWrap: { width: width - 80 },
       })
       .setOrigin(0.5, 1);
+
+    // Support the developer: opens the Buy Me a Coffee page in a new tab.
+    new Button(this, 130, 40, t('menu.coffee'), () => {
+      window.open(COFFEE_URL, '_blank', 'noopener');
+    }, { variant: 'ghost', fontSize: 18, width: 230 });
 
     new Button(
       this,

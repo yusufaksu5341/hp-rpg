@@ -2,6 +2,7 @@
 export const en = {
   'game.title': 'Wand and Fate',
   'menu.language': 'Language: {lang}',
+  'menu.coffee': 'Buy me a coffee',
   'lang.en': 'English',
   'lang.tr': 'Türkçe',
   'outcome.critical_success': 'Critical success!',
