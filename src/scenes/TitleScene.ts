@@ -27,7 +27,7 @@ export class TitleScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setShadow(0, 4, '#000', 12, true, true);
 
-    let y = height - 250;
+    let y = height - 290;
     if (hasActiveRun()) {
       new Button(this, width / 2, y, t('menu.continue'), () => {
         const state = continueGame();
@@ -36,6 +36,10 @@ export class TitleScene extends Phaser.Scene {
       y += 70;
     }
     new Button(this, width / 2, y, t('menu.newRun'), () => go(this, 'Creator'), { width: 280 });
+    // Support the developer: opens the Buy Me a Coffee page in a new tab.
+    new Button(this, width / 2, y + 70, t('menu.coffee'), () => {
+      window.open(COFFEE_URL, '_blank', 'noopener');
+    }, { variant: 'ghost', width: 280 });
 
     if (!savesArePersistent) {
       this.add
@@ -51,11 +55,6 @@ export class TitleScene extends Phaser.Scene {
         wordWrap: { width: width - 80 },
       })
       .setOrigin(0.5, 1);
-
-    // Support the developer: opens the Buy Me a Coffee page in a new tab.
-    new Button(this, 130, 40, t('menu.coffee'), () => {
-      window.open(COFFEE_URL, '_blank', 'noopener');
-    }, { variant: 'ghost', fontSize: 18, width: 230 });
 
     new Button(
       this,
