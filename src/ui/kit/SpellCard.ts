@@ -5,7 +5,7 @@ import { fonts, hex, palette } from '../theme';
 import { drawPanel } from './Panel';
 
 export const CARD_W = 250;
-export const CARD_H = 275;
+export const CARD_H = 300;
 
 /** Clickable spell card: icon, name, incantation and rules. */
 export function spellCard(
@@ -37,10 +37,15 @@ export function spellCard(
     .setOrigin(0.5, 0);
   const body = scene.add
     .text(16, inc.y + inc.height + 8, d.lines.join('\n'), { fontFamily: fonts.body, fontSize: '16px', color: palette.parchment, lineSpacing: 2, wordWrap: { width: CARD_W - 32 } });
+  // Long rules shrink to fit, so they never spill out of the card or under the footer.
+  const room = CARD_H - body.y - (footer ? 40 : 14);
+  for (let size = 15; body.height > room && size >= 11; size--) body.setFontSize(size);
   const parts: Phaser.GameObjects.GameObject[] = [g, icon, title, inc, body];
   if (footer) {
     parts.push(
-      scene.add.text(CARD_W / 2, CARD_H - 14, footer, { fontFamily: fonts.display, fontSize: '17px', color: palette.goldBright }).setOrigin(0.5, 1),
+      scene.add
+        .text(CARD_W / 2, CARD_H - 12, footer, { fontFamily: fonts.display, fontSize: '16px', color: palette.goldBright, align: 'center', wordWrap: { width: CARD_W - 20 } })
+        .setOrigin(0.5, 1),
     );
   }
   const card = scene.add.container(x, y, parts).setSize(CARD_W, CARD_H);

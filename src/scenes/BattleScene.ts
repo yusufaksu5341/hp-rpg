@@ -258,7 +258,13 @@ export class BattleScene extends Phaser.Scene {
         c.setData('wand', wand);
       }
       // Padfoot: shown while Sirius is in dog form.
-      const dog = this.add.image(0, -6, 'icon-foe-wolf').setDisplaySize(64, 64).setTint(0x2a2a2a).setVisible(false);
+      // A pale outline behind the black dog keeps him visible on dark ground.
+      const dog = this.add
+        .container(0, -10, [
+          this.add.image(0, 0, 'icon-foe-wolf').setDisplaySize(76, 76).setTint(hex(palette.bone)).setAlpha(0.85),
+          this.add.image(0, 0, 'icon-foe-wolf').setDisplaySize(68, 68).setTint(0x34323a),
+        ])
+        .setVisible(false);
       c.add(dog);
       c.setData('dog', dog);
     } else {
@@ -314,7 +320,7 @@ export class BattleScene extends Phaser.Scene {
     if (alive(u) && c.input && !c.input.enabled) c.setInteractive();
     if (alive(u) && !this.tweens.isTweening(c)) c.setAlpha(u.statuses.hidden ? 0.45 : 1).setScale(1);
     const sprite = c.getData('sprite') as Phaser.GameObjects.Sprite | undefined;
-    const dog = c.getData('dog') as Phaser.GameObjects.Image | undefined;
+    const dog = c.getData('dog') as Phaser.GameObjects.Container | undefined;
     const wand = c.getData('wand') as Phaser.GameObjects.Image | undefined;
     // Sprites appear once their textures are built; only toggle them after that.
     if (sprite?.getData('lpcKey')) sprite.setVisible(!u.statuses.animagus);
